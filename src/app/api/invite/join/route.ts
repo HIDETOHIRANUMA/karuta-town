@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 import { adminClient, check, serviceClient, subjectOf, userClient } from '@/lib/server/backend';
 import { LIMITS } from '@/lib/server/env';
-import { body, clientAddress, handle, HttpError, json } from '@/lib/server/http';
-import { hashSubject, spend } from '@/lib/server/limits';
+import { body, handle, HttpError, json } from '@/lib/server/http';
+import { addressOf, spend } from '@/lib/server/limits';
 import { hashSeatCode, oneTimePassword } from '@/lib/server/seats';
 
 // Someone opens a deck's invite link. Signed in, they join with their own account.
@@ -14,7 +14,7 @@ export async function POST(req: Request) {
     const name = String(input.name ?? '').trim();
     if (!/^[A-Za-z0-9_-]{16}$/.test(code)) throw new HttpError(400, 'bad-code');
     if (!name || [...name].length > 20) throw new HttpError(400, 'bad-name');
-    await spend(`ip:${hashSubject(clientAddress(req))}`, 'join', LIMITS.joinPerIp);
+    await spend(addressOf(req), 'join', LIMITS.joinPerIp);
 
     const db = serviceClient();
     const { data: invite } = await db.from('deck_invites').select('deck_id').eq('code_hash', hashSeatCode(code)).maybeSingle<{ deck_id: string }>();

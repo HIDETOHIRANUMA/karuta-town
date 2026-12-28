@@ -2,10 +2,24 @@
 // picture needs and leaves the rest behind: EXIF (the place, the time, the camera), XMP,
 // comments, thumbnails, colour profiles, and anything hidden after the end.
 
+/** What a browser may send and the database keeps for one card. */
+export const MAX_PHOTO_BYTES = 300_000;
+
 export type Picture = { bytes: Uint8Array; width: number; height: number };
 
 const MAX_SIDE = 4096;
 const isFrame = (marker: number) => marker >= 0xc0 && marker <= 0xcf && marker !== 0xc4 && marker !== 0xc8 && marker !== 0xcc;
+/** Tables (quantization, Huffman, arithmetic), the restart interval, and the start of a scan. */
+const NEEDED = new Set([0xdb, 0xc4, 0xcc, 0xdd, 0xda]);
+
+/** The two notes that say how the colours are meant, in their plain form; null for any other note. */
+function colourNote(segment: Uint8Array): Uint8Array | null {
+  const marker = segment[1];
+  const name = String.fromCharCode(...segment.subarray(4, 9));
+  // JFIF: version, units and density, and no thumbnail after them.
+  if (marker === 0xe0 && name === 'JFIF\0' && segment.length >= 18) return Uint8Array.of(0xff, 0xe0, 0, 16, ...segment.subarray(4, 16), 0, 0);
+  return marker === 0xee && name === 'Adobe' && segment.length === 16 ? segment : null;
+}
 
 /** The same picture with nothing but the picture in it, or null when it is not a sound JPEG. */
 export function cleanJpeg(file: Uint8Array): Picture | null {
@@ -13,6 +27,7 @@ export function cleanJpeg(file: Uint8Array): Picture | null {
   const kept: Uint8Array[] = [file.subarray(0, 2)];
   let width = 0;
   let height = 0;
+  const noted = new Set<number>();
   let at = 2;
   while (at + 4 <= file.length) {
     if (file[at] !== 0xff) return null;
@@ -30,9 +45,13 @@ export function cleanJpeg(file: Uint8Array): Picture | null {
       width = (file[at + 7] << 8) | file[at + 8];
       if (!width || !height || width > MAX_SIDE || height > MAX_SIDE) return null;
     }
-    // APP0 (JFIF) and APP14 (Adobe) say how to read the colours; the other APPs and comments go.
-    const wanted = marker === 0xe0 || marker === 0xee || !((marker >= 0xe0 && marker <= 0xef) || marker === 0xfe);
-    if (wanted) kept.push(file.subarray(at, end));
+    const segment = file.subarray(at, end);
+    if (NEEDED.has(marker) || isFrame(marker)) kept.push(segment);
+    else {
+      const note = noted.has(marker) ? null : colourNote(segment);
+      if (note) kept.push(note);
+      noted.add(marker);
+    }
     at = end;
     if (marker !== 0xda) continue;
 

@@ -1,7 +1,6 @@
 import { check, serviceClient } from '@/lib/server/backend';
 import { clipStore } from '@/lib/server/clips';
-import { body, clientAddress, handle, HttpError, json, uuid } from '@/lib/server/http';
-import { hashSubject } from '@/lib/server/limits';
+import { body, handle, HttpError, json, uuid } from '@/lib/server/http';
 import { voiceCard } from '@/lib/server/voice';
 import type { Deck, Reading } from '@/lib/types';
 
@@ -28,6 +27,6 @@ export async function POST(req: Request) {
       'card',
     );
     const readings = check(await db.from('readings').select('surface, reading').eq('deck_id', deck.id), 'readings') as Pick<Reading, 'surface' | 'reading'>[];
-    return json(await voiceCard({ ...card, readings, lang: deck.lang }, { voice: deck.voice, pace: deck.pace }, clipStore({ deck: deck.id, ip: hashSubject(clientAddress(req)) })));
+    return json(await voiceCard({ ...card, readings, lang: deck.lang }, { voice: deck.voice, pace: deck.pace }, clipStore({ deck: deck.id, visitor: req })));
   });
 }

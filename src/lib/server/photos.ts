@@ -4,9 +4,6 @@ import { check, serviceClient, subjectOf, userClient } from './backend';
 import { env, LIMITS } from './env';
 import { HttpError } from './http';
 
-/** What the browser sends is already smaller than this (lib/client/photo.ts). */
-export const MAX_PHOTO_BYTES = 400_000;
-
 /** The card, if the caller may change its photo: its author, or the deck's owner. */
 export async function cardForPhoto(req: Request, cardId: string) {
   const { client, jwt } = userClient(req);

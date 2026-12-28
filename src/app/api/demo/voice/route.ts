@@ -2,8 +2,7 @@ import { SAMPLE_DECKS } from '@/content/sample-decks';
 import { MAX_CARD_TEXT } from '@/lib/card-check';
 import { isValidReading, isValidSurface, type ReadingEntry } from '@/lib/reading-book';
 import { clipStore } from '@/lib/server/clips';
-import { body, clientAddress, handle, HttpError, json } from '@/lib/server/http';
-import { hashSubject } from '@/lib/server/limits';
+import { body, handle, HttpError, json } from '@/lib/server/http';
 import { voiceCard } from '@/lib/server/voice';
 
 export const maxDuration = 60;
@@ -24,7 +23,7 @@ export async function POST(req: Request) {
     const card = (standIn && input.card) || { text: deck.cards[0].text };
     if (card.text.length > MAX_CARD_TEXT[deck.lang]) throw new HttpError(400, 'too-long');
     return json(
-      await voiceCard({ text: card.text, yomi: card.yomi, readings, lang: deck.lang }, { voice: card.voice ?? deck.voice, pace: card.pace ?? 'slow' }, clipStore({ ip: hashSubject(clientAddress(req)) })),
+      await voiceCard({ text: card.text, yomi: card.yomi, readings, lang: deck.lang }, { voice: card.voice ?? deck.voice, pace: card.pace ?? 'slow' }, clipStore({ visitor: req })),
     );
   });
 }

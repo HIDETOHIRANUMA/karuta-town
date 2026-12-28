@@ -18,6 +18,17 @@ describe('cleanJpeg', () => {
     expect([out.width, out.height]).toEqual([1200, 900]);
     expect(out.bytes).toEqual(jpeg(jfif, tables, frame(1200, 900), scan));
   });
+  it('keeps the two notes about colour, once and in their plain form', () => {
+    const adobe = segment(0xee, [...words('Adobe'), 0, 100, 0, 0, 0, 0, 1]);
+    const thumbnail = segment(0xe0, [...words('JFIF'), 0, 1, 2, 0, 0, 1, 0, 1, 1, 1, 9, 9, 9]);
+    const long = segment(0xee, [...words('Adobe'), 0, 100, 0, 0, 0, 0, 1, ...words('by Mei, room 4')]);
+    const plain = jpeg(jfif, adobe, tables, frame(8, 8), scan);
+    expect(cleanJpeg(jpeg(thumbnail, jfif, segment(0xe0, words('JFXX a small face')), adobe, adobe, tables, frame(8, 8), scan))!.bytes).toEqual(plain);
+    expect(cleanJpeg(jpeg(long, tables, frame(8, 8), scan))!.bytes).toEqual(jpeg(tables, frame(8, 8), scan));
+  });
+  it('drops segments no picture needs', () => {
+    expect(cleanJpeg(jpeg(segment(0xf0, words('hidden')), tables, frame(8, 8), scan))!.bytes).toEqual(jpeg(tables, frame(8, 8), scan));
+  });
   it('drops anything hidden after the end of the picture', () => {
     const plain = jpeg(tables, frame(8, 8), scan);
     expect(cleanJpeg(Uint8Array.from([...plain, ...words('<script>')]))!.bytes).toEqual(plain);

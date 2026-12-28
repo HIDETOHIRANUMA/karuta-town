@@ -1,7 +1,7 @@
 import { adminClient, check, serviceClient } from '@/lib/server/backend';
 import { LIMITS } from '@/lib/server/env';
-import { body, clientAddress, handle, HttpError, json, uuid } from '@/lib/server/http';
-import { hashSubject, spend } from '@/lib/server/limits';
+import { body, handle, HttpError, json, uuid } from '@/lib/server/http';
+import { addressOf, spend } from '@/lib/server/limits';
 import { oneTimePassword, seatCodeMatches, seatEmail } from '@/lib/server/seats';
 
 // A child scans a seat card. The server checks the code, makes (or reuses) the seat's guest
@@ -11,7 +11,7 @@ export async function POST(req: Request) {
     const input = await body<{ seatId?: string; code?: string }>(req);
     const seatId = uuid(input.seatId, 'seatId');
     const code = String(input.code ?? '');
-    await spend(`ip:${hashSubject(clientAddress(req))}`, 'join', LIMITS.joinPerIp);
+    await spend(addressOf(req), 'join', LIMITS.joinPerIp);
 
     const db = serviceClient();
     const { data: seat } = await db

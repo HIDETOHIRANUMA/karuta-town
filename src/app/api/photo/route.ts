@@ -1,8 +1,8 @@
-import { cleanJpeg } from '@/lib/jpeg';
+import { cleanJpeg, MAX_PHOTO_BYTES } from '@/lib/jpeg';
 import { LIMITS } from '@/lib/server/env';
 import { handle, HttpError, json, uuid } from '@/lib/server/http';
 import { spend } from '@/lib/server/limits';
-import { cardForPhoto, MAX_PHOTO_BYTES, savePhoto } from '@/lib/server/photos';
+import { cardForPhoto, savePhoto } from '@/lib/server/photos';
 
 // A photo for a card. The browser has already made it small and left the camera's notes
 // (place, time, device) behind; the server does not take its word for it.

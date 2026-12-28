@@ -39,7 +39,7 @@ export function uuid(v: unknown, name = 'id'): string {
   return v;
 }
 
-/** A coarse client address for rate limits, hashed before it is stored. */
+/** The visitor's address, for the daily limits. Never stored as it is: see addressOf in limits.ts. */
 export function clientAddress(req: Request): string {
   const fwd = req.headers.get('x-forwarded-for');
   return (fwd?.split(',')[0] ?? req.headers.get('x-real-ip') ?? 'unknown').trim();

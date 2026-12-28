@@ -155,8 +155,19 @@ describe.skipIf(!url)('database rules', () => {
   it('sends an approved card back to the owner when its writer edits it', async () => {
     expect(await code(as('teacher', (c) => c.query(`update public.cards set approved_at = now() where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
     await as('mei', (c) => c.query(`update public.cards set text = '水上の 橋をわたって 学校へ' where deck_id = $1 and letter = 'み'`, [deckId]));
-    const approved = await as('teacher', async (c) => (await c.query(`select approved_at from public.cards where deck_id = $1 and letter = 'み'`, [deckId])).rows[0].approved_at);
-    expect(approved).toBeNull();
+    const approved = async () => (await as('teacher', async (c) => (await c.query(`select approved_at from public.cards where deck_id = $1 and letter = 'み'`, [deckId])).rows[0].approved_at)) !== null;
+    expect(await approved()).toBe(false);
+    // The name printed on the card is part of what the owner approved.
+    const approve = () => as('teacher', (c) => c.query(`update public.cards set approved_at = now() where deck_id = $1 and letter = 'み'`, [deckId]));
+    const rename = (who: Who, name: string) => as(who, (c) => c.query(`update public.cards set pen_name = $2 where deck_id = $1 and letter = 'み'`, [deckId, name]));
+    await approve();
+    await rename('mei', 'こうちょうせんせい');
+    expect(await approved()).toBe(false);
+    await approve();
+    await rename('mei', 'こうちょうせんせい');
+    expect(await approved()).toBe(true);
+    await rename('teacher', 'めい（4年）');
+    expect(await approved()).toBe(true);
   });
 
   it('lets only the server put a photo on a card, and only the owner approve it', async () => {
@@ -278,6 +289,7 @@ describe.skipIf(!url)('database rules', () => {
     expect((await as('mei', (c) => c.query(`select id from public.cards where deck_id = $1`, [sandbox]))).rowCount).toBe(0);
     // The server keeps the clips it voiced, and deletes the whole deck at cleanup time.
     expect(await code(as('server', (c) => c.query(`insert into public.voice_clips (key, voice, audio, starts_ms, duration_ms, cpu_ms) values (repeat('e', 64), 'martha', 'SUQz', '{60,410}', 900, 1200)`)))).toBe('ok');
+    expect((await as('server', (c) => c.query(`update public.voice_clips set last_used = current_date where key = repeat('e', 64) and last_used = current_date`))).rowCount).toBe(1);
     expect(await code(as('server', (c) => c.query(`insert into public.seats (deck_id, nickname, code_hash) values ($1, 'Sam', repeat('c', 64))`, [sandbox])))).toBe('ok');
     expect(await code(as('server', (c) => c.query(
       `insert into public.deck_invites (deck_id, code_hash) values ($1, repeat('d', 64))

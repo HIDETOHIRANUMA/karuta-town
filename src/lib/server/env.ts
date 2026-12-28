@@ -12,7 +12,7 @@ function need(name: string): string {
 export const env = {
   backendUrl: () => need('AMPLIFY_BACKEND_URL'),
   publishableKey: () => need('AMPLIFY_BACKEND_PUBLISHABLE_KEY'),
-  /** HMAC key for seat codes, so a leaked code hash can't be guessed back offline, and for photo links. */
+  /** HMAC key for seat codes (so a leaked hash can't be guessed back offline), photo links and visitors' addresses. */
   seatSecret: () => need('KT_SEAT_SECRET'),
   cleanupSecret: () => need('KT_CLEANUP_SECRET'),
 };
@@ -22,7 +22,7 @@ export const env = {
  * is used up, that part of the app pauses until the next month. So these limits guard the
  * month, not a wallet. Only new clips count; one that is already there costs nothing.
  *
- * Voicing a card takes one to three seconds of processor time. The plan has five hours of it a
+ * Voicing a card takes one to six seconds of processor time. The plan has five hours of it a
  * month, builds and pages included, and the voice may use half. After that the visitor's own
  * device reads the cards, with the same reading book.
  */

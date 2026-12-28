@@ -2,8 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { SAMPLE_DECKS } from '@/content/sample-decks';
 import { adminClient, check, serviceClient } from '@/lib/server/backend';
 import { LIMITS } from '@/lib/server/env';
-import { body, clientAddress, handle, HttpError, json } from '@/lib/server/http';
-import { hashSubject, spend } from '@/lib/server/limits';
+import { body, handle, HttpError, json } from '@/lib/server/http';
+import { addressOf, spend } from '@/lib/server/limits';
 import { oneTimePassword, sandboxEmail } from '@/lib/server/seats';
 
 // A sandbox deck for anyone who wants to try the real thing (judges included): a guest owner,
@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   return handle(async () => {
     const input = await body<{ lang?: string }>(req).catch(() => ({}) as { lang?: string });
     const sample = input.lang === 'ja' ? SAMPLE_DECKS.kazamine : SAMPLE_DECKS['maple-hollow'];
-    await spend(`ip:${hashSubject(clientAddress(req))}`, 'sandbox', LIMITS.sandboxPerIp);
+    await spend(addressOf(req), 'sandbox', LIMITS.sandboxPerIp);
     await spend('all', 'sandbox', LIMITS.sandboxAll);
 
     const name = sample.lang === 'ja' ? 'ゲスト' : 'Guest';

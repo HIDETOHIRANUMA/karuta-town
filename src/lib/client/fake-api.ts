@@ -247,7 +247,7 @@ export function createFakeApi(): Api {
       if (c.author_id !== meId() && !isOwner(c.deck_id)) throw new ApiError('not-member');
       const max = deckOf(c.deck_id).lang === 'ja' ? 60 : 90;
       if ((patch.text ?? c.text).length > max) throw new ApiError('bad-input');
-      const changed = (patch.text !== undefined && patch.text !== c.text) || (patch.yomi !== undefined && patch.yomi !== c.yomi);
+      const changed = (['text', 'yomi', 'pen_name'] as const).some((k) => patch[k] !== undefined && patch[k] !== c[k]);
       Object.assign(c, patch, { updated_at: now() });
       if (changed && !isOwner(c.deck_id)) c.approved_at = null;
       if (c.text.trim() && !c.written_at) c.written_at = now();

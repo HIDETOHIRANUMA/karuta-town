@@ -18,6 +18,7 @@ import { playSfx } from '@/lib/client/sfx';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import { usesSurface, type ReadingEntry } from '@/lib/reading-book';
+import type { Card } from '@/lib/types';
 import styles from './editor.module.css';
 
 function decodeLetter(raw: string | string[] | undefined): string {
@@ -51,6 +52,8 @@ export default function CardEditorPage() {
   const [heard, setHeard] = useState<string | null>(null);
   const [photoState, setPhotoState] = useState<'idle' | 'uploading' | 'sent' | 'error'>('idle');
   const [localPhoto, setLocalPhoto] = useState<string | null>(null);
+  /** The name the card prints: one given for it, or its writer's name in this deck. */
+  const printedName = (c: Card) => c.pen_name ?? nameOf(c.author_id);
   const loadedFor = useRef<string | null>(null);
   const voiceBox = useRef<HTMLDivElement>(null);
 
@@ -60,8 +63,8 @@ export default function CardEditorPage() {
     loadedFor.current = card.id;
     setText(card.text);
     setYomi(card.yomi);
-    setPenName(card.pen_name ?? (card.author_id === me?.id ? me?.name ?? '' : ''));
-  }, [card, me]);
+    setPenName(card.pen_name ?? nameOf(card.author_id));
+  }, [card, nameOf]);
 
   // The sandbox guide sends its visitor to the voice, which is further down on a small screen.
   const loaded = !!card;
@@ -71,7 +74,7 @@ export default function CardEditorPage() {
 
   const book: ReadingEntry[] = useMemo(() => readings.map((r) => ({ surface: r.surface, reading: r.reading })), [readings]);
   const check = checkCard({ lang, letter, text, yomi, heard });
-  const dirty = !!card && (text !== card.text || yomi !== card.yomi || (penName || null) !== (card.pen_name || null));
+  const dirty = !!card && (text !== card.text || yomi !== card.yomi || penName.trim() !== printedName(card));
   const canSave = canEdit && dirty && isPublishable(check) && !saving;
 
   const getClip = useCallback(
@@ -108,10 +111,11 @@ export default function CardEditorPage() {
     setSaving(true);
     setProblem(null);
     try {
-      const next = await api.saveCard(card.id, { text: text.trim(), yomi: yomi.trim(), pen_name: penName.trim() || null });
+      const next = await api.saveCard(card.id, { text: text.trim(), yomi: yomi.trim(), pen_name: penName.trim() === printedName(card) ? card.pen_name : penName.trim() || null });
       setCard(next);
       setText(next.text);
       setYomi(next.yomi);
+      setPenName(printedName(next));
       setSavedAt(Date.now());
     } catch (e) {
       setProblem(errorText(t, e));
@@ -171,7 +175,7 @@ export default function CardEditorPage() {
 
   const pic = pictureFor(deck!, card, photos);
   const photoUrl = localPhoto ?? pic.photoUrl;
-  const author = penName.trim() || card.pen_name || nameOf(card.author_id);
+  const author = penName.trim() || printedName(card);
 
   return (
     <>

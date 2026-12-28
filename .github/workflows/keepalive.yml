@@ -28,5 +28,10 @@ jobs:
             echo "KT_CLEANUP_SECRET is not set, so nothing is cleaned up."
             exit 0
           fi
-          curl -fsS --max-time 120 --retry 2 --retry-delay 30 -X POST \
-            -H "x-kt-cleanup: $CLEANUP_SECRET" "$SITE/api/cleanup"
+          # One request works for half a minute at most and says whether it left something.
+          for round in 1 2 3 4 5 6 7 8 9 10; do
+            answer=$(curl -fsS --max-time 90 --retry 2 --retry-delay 30 -X POST \
+              -H "x-kt-cleanup: $CLEANUP_SECRET" "$SITE/api/cleanup")
+            echo "$answer"
+            case "$answer" in *'"more":true'*) ;; *) break ;; esac
+          done
