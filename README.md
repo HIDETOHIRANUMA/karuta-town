@@ -74,6 +74,9 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 - **Play night.** The phone becomes the reader: shuffle, read, show the picture, keep score. Every
   voice and approved photo is fetched first, so the game keeps going when the school Wi-Fi drops.
 - **Share it.** A public listening page with only the approved cards, photos and voices.
+- **A plan for eight lessons.** [One page for teachers](https://karuta-town.amplify.app/lessons), to
+  follow or to print, in the order the Omaezaki children took. It is a deck too: six cards that spell
+  KARUTA, read by the app's own voice.
 - **No mouse needed.** Teaching a word and running a whole play night work from the keyboard alone,
   page names and errors are announced to screen readers, and
   [axe](https://github.com/dequelabs/axe-core) finds no fault on any page, in either language.
@@ -244,13 +247,17 @@ Nothing: $0 a month. The app runs on Amplify's Basic plan, and "Amplify never bi
 ([pricing](https://aws.amazon.com/amplify/pricing/), read on 28 December 2026): an allowance that runs
 out pauses that part of the app until the next month. No other AWS service is switched on. The app's
 logs go to CloudWatch, where 5 GB a month is
-[free](https://aws.amazon.com/cloudwatch/pricing/); a full day of deploys and tests wrote 0.3 MB. So
-what the app spends is allowance. Measured on the live site on 28 December 2026:
+[free](https://aws.amazon.com/cloudwatch/pricing/).
+
+What the app spends is allowance. The busiest day, 36 builds and every test included, took 13% of a
+month's processor time and under 3% of any other allowance, and wrote 0.7 MB of logs. Measured on the
+live site on 28 December 2026:
 
 | | Takes | Allowance a month |
 |---|---|---|
 | Voicing a new English card (6.4 s of speech) | 1.4 s of processor time | 5 vCPU-hours, builds included |
 | Voicing a new Japanese card (4.9 s of speech) | 5.2 s of processor time | the same 5 hours |
+| Starting the server for the first visitor after a quiet spell | 3 to 6 s of processor time | the same 5 hours |
 | Playing a card again | one look-up; the edge has the sound | 1 million requests |
 | A ten-minute visit (the database goes back to sleep five minutes later) | 0.125 BCU-hours | 100 BCU-hours, or 200 hours awake |
 | A 44-card deck with a voice and a photo on every card | about 20 MB | 1 GB of database |

@@ -581,6 +581,56 @@
   font-size: 0.9375rem;
 }
 
+/* the way to the lesson plan */
+.plan {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(20px, 4vw, 56px);
+  align-items: center;
+  padding: clamp(18px, 2.4vw, 28px);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--line);
+  background: var(--paper);
+  text-decoration: none;
+}
+.planCards {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: clamp(5px, 0.8vw, 10px);
+}
+.planText {
+  display: grid;
+  gap: 4px;
+}
+.planText b {
+  font-family: var(--f-display);
+  font-weight: 500;
+  font-size: 1.5rem;
+  line-height: 1.25;
+}
+:lang(ja) .planText b {
+  font-weight: 700;
+}
+.planText b::after {
+  content: ' →';
+  color: var(--accent);
+}
+.planText span {
+  color: var(--ink-2);
+}
+@media (hover: hover) {
+  .plan:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-tile);
+  }
+}
+@media (max-width: 860px) {
+  .plan {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- tech ---------- */
 .tech {
   margin-top: 32px;

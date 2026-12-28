@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { PlanArt } from '@/components/art/plan-scenes';
 import { Art } from '@/components/art/scenes';
 import { ClaimBoard, type BoardEntry } from '@/components/board/ClaimBoard';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
@@ -6,8 +7,9 @@ import siteStyles from '@/components/site/site.module.css';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { LANDING, PROJECT, SOURCES } from '@/content/landing';
+import { LESSONS } from '@/content/lessons';
 import { KAZAMINE } from '@/content/sample-decks';
-import type { UiLang } from '@/lib/i18n/lang';
+import { lessonsPage, type UiLang } from '@/lib/i18n/lang';
 import { makeT } from '@/lib/i18n/t';
 import { LETTER_SETS } from '@/lib/kana';
 import { GuidedDemo } from './GuidedDemo';
@@ -258,6 +260,17 @@ export function Landing({ lang }: { lang: UiLang }) {
               ))}
             </div>
           </div>
+          <Link className={styles.plan} href={lessonsPage(lang)}>
+            <span className={styles.planCards} aria-hidden>
+              {LESSONS[lang].steps.map((step) => (
+                <PictureCard key={step.scene} lang={lang} letter={step.letter} art={<PlanArt id={step.scene} />} />
+              ))}
+            </span>
+            <span className={styles.planText}>
+              <b>{LESSONS[lang].title}</b>
+              <span>{c.classPlan}</span>
+            </span>
+          </Link>
         </section>
 
         <section className={styles.section}>

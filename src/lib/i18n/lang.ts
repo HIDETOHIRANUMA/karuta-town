@@ -2,8 +2,15 @@ export type UiLang = 'en' | 'ja';
 
 export const LANG_COOKIE = 'kt_lang';
 
-/** The front page is one static page per language. */
+/** The front page and the lesson plan are static, one page per language. */
 export const frontPage = (lang: UiLang) => (lang === 'ja' ? '/ja' : '/');
+export const lessonsPage = (lang: UiLang) => (lang === 'ja' ? '/ja/lessons' : '/lessons');
+
+/** The other language's page of a static page, or null for the app's own pages, which change language in place. */
+export function staticPageIn(lang: UiLang, pathname: string): string | null {
+  const page = [frontPage, lessonsPage].find((p) => p('en') === pathname || p('ja') === pathname);
+  return page ? page(lang) : null;
+}
 
 /** Pick a UI language from a cookie value and an Accept-Language header. */
 export function pickLang(cookie: string | undefined, acceptLanguage: string | null): UiLang {

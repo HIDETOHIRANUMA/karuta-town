@@ -1,0 +1,1042 @@
+{
+  "en:play-first": {
+    "key": "4532b6743189456aeaafdb168e5580d1546101eb2c0069d3a06609e31a376e04",
+    "url": "/voice/4532b6743189456aeaafdb168e5580d1546101eb2c0069d3a06609e31a376e04.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 4,
+        "timeMs": 125,
+        "text": "Kick",
+        "says": "kik"
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "timeMs": 400,
+        "text": "off",
+        "says": "awf"
+      },
+      {
+        "start": 9,
+        "end": 13,
+        "timeMs": 650,
+        "text": "with",
+        "says": "widh"
+      },
+      {
+        "start": 14,
+        "end": 15,
+        "timeMs": 825,
+        "text": "a",
+        "says": "uh"
+      },
+      {
+        "start": 16,
+        "end": 20,
+        "timeMs": 975,
+        "text": "game",
+        "says": "gaym"
+      },
+      {
+        "start": 23,
+        "end": 26,
+        "timeMs": 2105,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 27,
+        "end": 32,
+        "timeMs": 2230,
+        "text": "voice",
+        "says": "voys"
+      },
+      {
+        "start": 33,
+        "end": 38,
+        "timeMs": 2630,
+        "text": "calls",
+        "says": "kawlz"
+      },
+      {
+        "start": 40,
+        "end": 43,
+        "timeMs": 3180,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 44,
+        "end": 49,
+        "timeMs": 3305,
+        "text": "hands",
+        "says": "handz"
+      },
+      {
+        "start": 50,
+        "end": 54,
+        "timeMs": 3655,
+        "text": "come",
+        "says": "kuhm"
+      },
+      {
+        "start": 55,
+        "end": 59,
+        "timeMs": 3980,
+        "text": "down",
+        "says": "down"
+      },
+      {
+        "start": 62,
+        "end": 65,
+        "timeMs": 5135,
+        "text": "one",
+        "says": "wuhn"
+      },
+      {
+        "start": 66,
+        "end": 70,
+        "timeMs": 5385,
+        "text": "name",
+        "says": "naym"
+      },
+      {
+        "start": 71,
+        "end": 76,
+        "timeMs": 5735,
+        "text": "comes",
+        "says": "kuhmz"
+      },
+      {
+        "start": 77,
+        "end": 80,
+        "timeMs": 6085,
+        "text": "out",
+        "says": "owt"
+      },
+      {
+        "start": 81,
+        "end": 86,
+        "timeMs": 6335,
+        "text": "wrong",
+        "says": "rawng"
+      }
+    ],
+    "durationMs": 6860
+  },
+  "en:ask-at-home": {
+    "key": "efb2bb284bd3a43e751cf01459690ba2b51aa578014aabba05e9d1b2d0e2d7e6",
+    "url": "/voice/efb2bb284bd3a43e751cf01459690ba2b51aa578014aabba05e9d1b2d0e2d7e6.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 3,
+        "timeMs": 155,
+        "text": "Ask",
+        "says": "ask"
+      },
+      {
+        "start": 4,
+        "end": 6,
+        "timeMs": 480,
+        "text": "at",
+        "says": "at"
+      },
+      {
+        "start": 7,
+        "end": 11,
+        "timeMs": 630,
+        "text": "home",
+        "says": "hohm"
+      },
+      {
+        "start": 12,
+        "end": 19,
+        "timeMs": 980,
+        "text": "tonight",
+        "says": "tuh-NYTE"
+      },
+      {
+        "start": 22,
+        "end": 27,
+        "timeMs": 2175,
+        "text": "which",
+        "says": "wich"
+      },
+      {
+        "start": 28,
+        "end": 33,
+        "timeMs": 2425,
+        "text": "words",
+        "says": "wurdz"
+      },
+      {
+        "start": 34,
+        "end": 38,
+        "timeMs": 2800,
+        "text": "here",
+        "says": "heer"
+      },
+      {
+        "start": 39,
+        "end": 43,
+        "timeMs": 3100,
+        "text": "only",
+        "says": "OHN-lee"
+      },
+      {
+        "start": 44,
+        "end": 46,
+        "timeMs": 3425,
+        "text": "we",
+        "says": "wee"
+      },
+      {
+        "start": 47,
+        "end": 51,
+        "timeMs": 3575,
+        "text": "know",
+        "says": "noh"
+      },
+      {
+        "start": 54,
+        "end": 57,
+        "timeMs": 4635,
+        "text": "how",
+        "says": "how"
+      },
+      {
+        "start": 58,
+        "end": 60,
+        "timeMs": 4835,
+        "text": "to",
+        "says": "tuh"
+      },
+      {
+        "start": 61,
+        "end": 64,
+        "timeMs": 4985,
+        "text": "say",
+        "says": "say"
+      },
+      {
+        "start": 65,
+        "end": 68,
+        "timeMs": 5260,
+        "text": "out",
+        "says": "owt"
+      },
+      {
+        "start": 69,
+        "end": 73,
+        "timeMs": 5510,
+        "text": "loud",
+        "says": "lowd"
+      }
+    ],
+    "durationMs": 6080
+  },
+  "en:round-the-district": {
+    "key": "52025924c1824e6fb5daeddcd17d7b3c34a68b0e6f76ba64e1de84e60d6a10be",
+    "url": "/voice/52025924c1824e6fb5daeddcd17d7b3c34a68b0e6f76ba64e1de84e60d6a10be.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 5,
+        "timeMs": 135,
+        "text": "Round",
+        "says": "rownd"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "timeMs": 410,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 10,
+        "end": 14,
+        "timeMs": 535,
+        "text": "bend",
+        "says": "bend"
+      },
+      {
+        "start": 15,
+        "end": 17,
+        "timeMs": 860,
+        "text": "we",
+        "says": "wee"
+      },
+      {
+        "start": 18,
+        "end": 20,
+        "timeMs": 1085,
+        "text": "go",
+        "says": "goh"
+      },
+      {
+        "start": 23,
+        "end": 26,
+        "timeMs": 2225,
+        "text": "one",
+        "says": "wuhn"
+      },
+      {
+        "start": 27,
+        "end": 32,
+        "timeMs": 2525,
+        "text": "photo",
+        "says": "FOH-toh"
+      },
+      {
+        "start": 33,
+        "end": 36,
+        "timeMs": 2975,
+        "text": "for",
+        "says": "for"
+      },
+      {
+        "start": 37,
+        "end": 41,
+        "timeMs": 3200,
+        "text": "each",
+        "says": "eech"
+      },
+      {
+        "start": 42,
+        "end": 48,
+        "timeMs": 3525,
+        "text": "letter",
+        "says": "LET-er"
+      },
+      {
+        "start": 51,
+        "end": 54,
+        "timeMs": 4710,
+        "text": "and",
+        "says": "and"
+      },
+      {
+        "start": 55,
+        "end": 63,
+        "timeMs": 4835,
+        "text": "nobody’s",
+        "says": "NOH-bah-deez",
+        "stem": {
+          "end": 61,
+          "says": "NOH-bah-dee"
+        }
+      },
+      {
+        "start": 64,
+        "end": 68,
+        "timeMs": 5410,
+        "text": "face",
+        "says": "fays"
+      }
+    ],
+    "durationMs": 6000
+  },
+  "en:use-your-ears": {
+    "key": "8de39cab92d0de7df4dcc8a63ce69202726be33b9564ae2fc236589ceec9c117",
+    "url": "/voice/8de39cab92d0de7df4dcc8a63ce69202726be33b9564ae2fc236589ceec9c117.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 3,
+        "timeMs": 135,
+        "text": "Use",
+        "says": "yooz"
+      },
+      {
+        "start": 4,
+        "end": 8,
+        "timeMs": 410,
+        "text": "your",
+        "says": "yoor"
+      },
+      {
+        "start": 9,
+        "end": 13,
+        "timeMs": 635,
+        "text": "ears",
+        "says": "eerz"
+      },
+      {
+        "start": 14,
+        "end": 17,
+        "timeMs": 1060,
+        "text": "and",
+        "says": "and"
+      },
+      {
+        "start": 18,
+        "end": 23,
+        "timeMs": 1260,
+        "text": "count",
+        "says": "kownt"
+      },
+      {
+        "start": 26,
+        "end": 30,
+        "timeMs": 2345,
+        "text": "five",
+        "says": "fyve"
+      },
+      {
+        "start": 31,
+        "end": 34,
+        "timeMs": 2745,
+        "text": "and",
+        "says": "and"
+      },
+      {
+        "start": 35,
+        "end": 40,
+        "timeMs": 2920,
+        "text": "seven",
+        "says": "SEV-uhn"
+      },
+      {
+        "start": 41,
+        "end": 44,
+        "timeMs": 3445,
+        "text": "and",
+        "says": "and"
+      },
+      {
+        "start": 45,
+        "end": 49,
+        "timeMs": 3570,
+        "text": "then",
+        "says": "dhen"
+      },
+      {
+        "start": 50,
+        "end": 54,
+        "timeMs": 3895,
+        "text": "five",
+        "says": "fyve"
+      },
+      {
+        "start": 57,
+        "end": 62,
+        "timeMs": 4980,
+        "text": "teach",
+        "says": "teech"
+      },
+      {
+        "start": 63,
+        "end": 66,
+        "timeMs": 5305,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 67,
+        "end": 72,
+        "timeMs": 5430,
+        "text": "voice",
+        "says": "voys"
+      },
+      {
+        "start": 73,
+        "end": 77,
+        "timeMs": 5780,
+        "text": "your",
+        "says": "yoor"
+      },
+      {
+        "start": 78,
+        "end": 84,
+        "timeMs": 6005,
+        "text": "street",
+        "says": "street"
+      }
+    ],
+    "durationMs": 6615
+  },
+  "en:open-letters": {
+    "key": "41bdd190894d6f9438ad9de3840c3d15c22bdd0287e3e4a925c7fcef40df3011",
+    "url": "/voice/41bdd190894d6f9438ad9de3840c3d15c22bdd0287e3e4a925c7fcef40df3011.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 3,
+        "timeMs": 125,
+        "text": "Two",
+        "says": "too"
+      },
+      {
+        "start": 4,
+        "end": 11,
+        "timeMs": 425,
+        "text": "letters",
+        "says": "LET-erz"
+      },
+      {
+        "start": 12,
+        "end": 17,
+        "timeMs": 900,
+        "text": "still",
+        "says": "stil"
+      },
+      {
+        "start": 18,
+        "end": 23,
+        "timeMs": 1250,
+        "text": "blank",
+        "says": "blangk"
+      },
+      {
+        "start": 26,
+        "end": 29,
+        "timeMs": 2240,
+        "text": "who",
+        "says": "hoo"
+      },
+      {
+        "start": 30,
+        "end": 39,
+        "timeMs": 2465,
+        "text": "remembers",
+        "says": "ruh-MEM-berz"
+      },
+      {
+        "start": 40,
+        "end": 43,
+        "timeMs": 2990,
+        "text": "the",
+        "says": "dhee"
+      },
+      {
+        "start": 44,
+        "end": 47,
+        "timeMs": 3140,
+        "text": "old",
+        "says": "ohld"
+      },
+      {
+        "start": 48,
+        "end": 52,
+        "timeMs": 3465,
+        "text": "mill",
+        "says": "mil"
+      },
+      {
+        "start": 55,
+        "end": 58,
+        "timeMs": 4595,
+        "text": "ask",
+        "says": "ask"
+      },
+      {
+        "start": 59,
+        "end": 62,
+        "timeMs": 4870,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 63,
+        "end": 68,
+        "timeMs": 5020,
+        "text": "baker",
+        "says": "BAY-ker"
+      },
+      {
+        "start": 70,
+        "end": 75,
+        "timeMs": 5595,
+        "text": "quick",
+        "says": "kwik"
+      }
+    ],
+    "durationMs": 6090
+  },
+  "en:all-play": {
+    "key": "b7544b7afc799d5890fb9e99d718ff69aef438d7a8bbb4d14caae50466fc6b4c",
+    "url": "/voice/b7544b7afc799d5890fb9e99d718ff69aef438d7a8bbb4d14caae50466fc6b4c.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 3,
+        "timeMs": 130,
+        "text": "All",
+        "says": "awl"
+      },
+      {
+        "start": 4,
+        "end": 7,
+        "timeMs": 380,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 8,
+        "end": 13,
+        "timeMs": 530,
+        "text": "cards",
+        "says": "kardz"
+      },
+      {
+        "start": 14,
+        "end": 17,
+        "timeMs": 955,
+        "text": "are",
+        "says": "ar"
+      },
+      {
+        "start": 18,
+        "end": 21,
+        "timeMs": 1105,
+        "text": "cut",
+        "says": "kuht"
+      },
+      {
+        "start": 24,
+        "end": 27,
+        "timeMs": 2175,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 28,
+        "end": 34,
+        "timeMs": 2300,
+        "text": "little",
+        "says": "LIT-uhl"
+      },
+      {
+        "start": 35,
+        "end": 39,
+        "timeMs": 2625,
+        "text": "ones",
+        "says": "wuhnz"
+      },
+      {
+        "start": 40,
+        "end": 47,
+        "timeMs": 2975,
+        "text": "shuffle",
+        "says": "SHUHF-uhl"
+      },
+      {
+        "start": 48,
+        "end": 53,
+        "timeMs": 3400,
+        "text": "close",
+        "says": "klohs"
+      },
+      {
+        "start": 56,
+        "end": 61,
+        "timeMs": 4585,
+        "text": "ready",
+        "says": "RED-ee"
+      },
+      {
+        "start": 63,
+        "end": 65,
+        "timeMs": 5085,
+        "text": "On",
+        "says": "awn"
+      },
+      {
+        "start": 66,
+        "end": 70,
+        "timeMs": 5285,
+        "text": "your",
+        "says": "yoor"
+      },
+      {
+        "start": 71,
+        "end": 76,
+        "timeMs": 5485,
+        "text": "marks",
+        "says": "marks"
+      }
+    ],
+    "durationMs": 6125
+  },
+  "ja:play-first": {
+    "key": "31e95436946908bf8217cac61fe0d0b14903854c1b6ca0662c2bd840dcaa0303",
+    "url": "/voice/31e95436946908bf8217cac61fe0d0b14903854c1b6ca0662c2bd840dcaa0303.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 2,
+        "timeMs": 290,
+        "text": "まず",
+        "says": "まず"
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "timeMs": 665,
+        "text": "遊ぶ",
+        "says": "あそぶ"
+      },
+      {
+        "start": 5,
+        "end": 7,
+        "timeMs": 1940,
+        "text": "見本",
+        "says": "みほん"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "timeMs": 2340,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "timeMs": 2540,
+        "text": "札",
+        "says": "ふだ"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "timeMs": 2915,
+        "text": "を",
+        "says": "を"
+      },
+      {
+        "start": 11,
+        "end": 16,
+        "timeMs": 3820,
+        "text": "取り合って",
+        "says": "とりあって"
+      }
+    ],
+    "durationMs": 4740
+  },
+  "ja:ask-at-home": {
+    "key": "5be08f62622700f4c8e33f6228abdf611c7b12c4193a71ee1bfb6dac8555f983",
+    "url": "/voice/5be08f62622700f4c8e33f6228abdf611c7b12c4193a71ee1bfb6dac8555f983.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 2,
+        "timeMs": 260,
+        "text": "町内",
+        "says": "ちょうない"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "timeMs": 835,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "timeMs": 1035,
+        "text": "人",
+        "says": "ひと"
+      },
+      {
+        "start": 5,
+        "end": 7,
+        "timeMs": 2085,
+        "text": "しか",
+        "says": "しか"
+      },
+      {
+        "start": 7,
+        "end": 9,
+        "timeMs": 2460,
+        "text": "知ら",
+        "says": "しら"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "timeMs": 2810,
+        "text": "ぬ",
+        "says": "ぬ"
+      },
+      {
+        "start": 11,
+        "end": 13,
+        "timeMs": 3825,
+        "text": "こと",
+        "says": "こと"
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "timeMs": 4200,
+        "text": "を",
+        "says": "を"
+      },
+      {
+        "start": 14,
+        "end": 16,
+        "timeMs": 4325,
+        "text": "聞く",
+        "says": "きく"
+      }
+    ],
+    "durationMs": 4855
+  },
+  "ja:round-the-district": {
+    "key": "d3412e382b7a2145c33de57b2bdd731d189658478c1fc7fa53eda55dfb631ce7",
+    "url": "/voice/d3412e382b7a2145c33de57b2bdd731d189658478c1fc7fa53eda55dfb631ce7.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 1,
+        "timeMs": 285,
+        "text": "野",
+        "says": "の"
+      },
+      {
+        "start": 1,
+        "end": 2,
+        "timeMs": 485,
+        "text": "も",
+        "says": "も"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "timeMs": 660,
+        "text": "道",
+        "says": "みち"
+      },
+      {
+        "start": 3,
+        "end": 4,
+        "timeMs": 1035,
+        "text": "も",
+        "says": "も"
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "timeMs": 2050,
+        "text": "カメラ",
+        "says": "かめら"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "timeMs": 2625,
+        "text": "を",
+        "says": "を"
+      },
+      {
+        "start": 9,
+        "end": 12,
+        "timeMs": 2750,
+        "text": "持って",
+        "says": "もって"
+      },
+      {
+        "start": 13,
+        "end": 15,
+        "timeMs": 4120,
+        "text": "歩く",
+        "says": "あるく"
+      },
+      {
+        "start": 15,
+        "end": 16,
+        "timeMs": 4570,
+        "text": "日",
+        "says": "ひ"
+      },
+      {
+        "start": 16,
+        "end": 17,
+        "timeMs": 4745,
+        "text": "だ",
+        "says": "だ"
+      }
+    ],
+    "durationMs": 5055
+  },
+  "ja:use-your-ears": {
+    "key": "6b8bf917f6e872c45614ed944a95048965472c6ad275ec3444867976a6bb0d28",
+    "url": "/voice/6b8bf917f6e872c45614ed944a95048965472c6ad275ec3444867976a6bb0d28.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 3,
+        "timeMs": 290,
+        "text": "書いた",
+        "says": "かいた"
+      },
+      {
+        "start": 3,
+        "end": 5,
+        "timeMs": 740,
+        "text": "なら",
+        "says": "なら"
+      },
+      {
+        "start": 6,
+        "end": 7,
+        "timeMs": 1865,
+        "text": "耳",
+        "says": "みみ"
+      },
+      {
+        "start": 7,
+        "end": 8,
+        "timeMs": 2090,
+        "text": "で",
+        "says": "で"
+      },
+      {
+        "start": 8,
+        "end": 12,
+        "timeMs": 2240,
+        "text": "たしかめ",
+        "says": "たしかめ"
+      },
+      {
+        "start": 13,
+        "end": 17,
+        "timeMs": 3720,
+        "text": "教えよう",
+        "says": "おしえよう"
+      }
+    ],
+    "durationMs": 4800
+  },
+  "ja:open-letters": {
+    "key": "370d3cdd3c881e91b11e5f2454f0dd41ccda106df329d14e9951967a77737dd3",
+    "url": "/voice/370d3cdd3c881e91b11e5f2454f0dd41ccda106df329d14e9951967a77737dd3.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 2,
+        "timeMs": 295,
+        "text": "留守",
+        "says": "るす"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "timeMs": 670,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 3,
+        "end": 5,
+        "timeMs": 870,
+        "text": "文字",
+        "says": "もじ"
+      },
+      {
+        "start": 6,
+        "end": 9,
+        "timeMs": 2070,
+        "text": "みんな",
+        "says": "みんな"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "timeMs": 2520,
+        "text": "で",
+        "says": "で"
+      },
+      {
+        "start": 10,
+        "end": 12,
+        "timeMs": 2745,
+        "text": "探す",
+        "says": "さがす"
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "timeMs": 4140,
+        "text": "町",
+        "says": "まち"
+      },
+      {
+        "start": 14,
+        "end": 15,
+        "timeMs": 4465,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 15,
+        "end": 16,
+        "timeMs": 4640,
+        "text": "中",
+        "says": "なか"
+      }
+    ],
+    "durationMs": 5155
+  },
+  "ja:all-play": {
+    "key": "30d2a5e2a7210a39feda58717f65059e42de432a2c01a66dfbbabe777e925b71",
+    "url": "/voice/30d2a5e2a7210a39feda58717f65059e42de432a2c01a66dfbbabe777e925b71.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 2,
+        "timeMs": 240,
+        "text": "束ね",
+        "says": "たばね"
+      },
+      {
+        "start": 2,
+        "end": 4,
+        "timeMs": 765,
+        "text": "たら",
+        "says": "たら"
+      },
+      {
+        "start": 5,
+        "end": 8,
+        "timeMs": 1890,
+        "text": "となり",
+        "says": "となり"
+      },
+      {
+        "start": 8,
+        "end": 9,
+        "timeMs": 2315,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 9,
+        "end": 10,
+        "timeMs": 2515,
+        "text": "組",
+        "says": "くみ"
+      },
+      {
+        "start": 10,
+        "end": 11,
+        "timeMs": 2865,
+        "text": "と",
+        "says": "と"
+      },
+      {
+        "start": 12,
+        "end": 15,
+        "timeMs": 3925,
+        "text": "大勝負",
+        "says": "おおしょうぶ"
+      }
+    ],
+    "durationMs": 4800
+  }
+}

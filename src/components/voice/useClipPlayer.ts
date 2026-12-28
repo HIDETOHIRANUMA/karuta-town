@@ -25,8 +25,10 @@ type Run = { key: string | null; playing: boolean; nowMs: number | null };
  * Every clip goes through one audio element. Safari lets a page start a sound by itself only
  * on an element that a tap has touched before, so each tap that asks for a clip not yet there
  * calls `prime`.
+ *
+ * `preload`: 'none' on a page with many clips, which then fetches only those that are played.
  */
-export function useClipPlayer(clip: Clip | null) {
+export function useClipPlayer(clip: Clip | null, preload: 'auto' | 'none' = 'auto') {
   const audio = useRef<HTMLAudioElement | null>(null);
   const frame = useRef(0);
   /** Goes up whenever a playback starts or ends, so a late start can tell it is no longer wanted. */
@@ -42,14 +44,14 @@ export function useClipPlayer(clip: Clip | null) {
 
   useEffect(() => {
     const a = new Audio();
-    a.preload = 'auto';
+    a.preload = preload;
     audio.current = a;
     return () => {
       a.pause();
       a.removeAttribute('src');
       a.load();
     };
-  }, []);
+  }, [preload]);
 
   const quiet = useCallback(() => {
     turn.current++;

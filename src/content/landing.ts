@@ -53,6 +53,7 @@ type Copy = {
   classQuoteLead: string;
   classQuote: string;
   classQuoteBy: string;
+  classPlan: string;
   techTitle: string;
   techLede: string;
   tech: { name: string; body: string }[];
@@ -109,6 +110,7 @@ const en: Copy = {
   classQuoteLead: 'From the teacher’s report:',
   classQuote: '“Saving and printing the photos the children took was hard work.”',
   classQuoteBy: 'Hamaoka-kita Elementary School, Omaezaki, Shizuoka',
+  classPlan: 'A plan for teachers, to follow or to print. It is a deck too.',
   techTitle: 'Under the hood',
   techLede: 'One app on AWS Amplify: the pages, the database, the sign-in and the voice. There is no voice service behind it.',
   tech: [
@@ -167,6 +169,7 @@ const ja: Copy = {
   classQuoteLead: '先生の報告書より：',
   classQuote: '「児童が撮影した写真を保存したり、印刷したりすることが大変だった」',
   classQuoteBy: '静岡県 御前崎市立浜岡北小学校',
+  classPlan: '先生のための計画例。印刷もできます。この計画も、かるたになっています。',
   techTitle: 'しくみ',
   techLede: 'ページもデータベースもログインも声も、AWS Amplify の上の1つのアプリです。外の音声サービスは使っていません。',
   tech: [

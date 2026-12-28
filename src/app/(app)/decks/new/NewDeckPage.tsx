@@ -1,10 +1,12 @@
 'use client';
 
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
 import { errorText, useApi, useMe } from '@/lib/client/use-api';
 import { useLang } from '@/lib/i18n/client';
+import { lessonsPage } from '@/lib/i18n/lang';
 import type { Lang } from '@/lib/reading-book';
 import { VOICES } from '@/lib/types';
 import styles from '@/components/app/decks.module.css';
@@ -77,6 +79,9 @@ export function NewDeckPage() {
             {t('deck.create')}
           </button>
           {problem && <p role="alert" className={styles.problem}>{problem}</p>}
+          <Link className={styles.planLink} href={lessonsPage(uiLang)}>
+            {t('deck.plan')}
+          </Link>
         </form>
       </main>
     </>

@@ -4,11 +4,11 @@ import { LANG_COOKIE } from '@/lib/i18n/lang';
 export const metadata = siteMetadata('en');
 export const viewport = siteViewport;
 
-/** Runs before anything is drawn: a visitor who reads Japanese goes on to the Japanese front page. */
-const TO_JAPANESE = `(function(){var c=/(?:^|; )${LANG_COOKIE}=(\\w+)/.exec(document.cookie);if(c?c[1]==='ja':/^ja/.test(navigator.language))location.replace('/ja'+location.hash)})()`;
+/** Runs before anything is drawn: a visitor who reads Japanese goes on to the same page in Japanese. */
+const TO_JAPANESE = `(function(){var c=/(?:^|; )${LANG_COOKIE}=(\\w+)/.exec(document.cookie);if(c?c[1]==='ja':/^ja/.test(navigator.language))location.replace('/ja'+location.pathname.replace(/\\/$/,'')+location.hash)})()`;
 
-// The front page is two static files, one per language. They are served from the edge without
-// waking the server, so they stay up whatever happens to the month's allowance.
+// The front page and the lesson plan are static files, one per language. They are served from the
+// edge without waking the server, so they stay up whatever happens to the month's allowance.
 export default function EnglishFrontLayout({ children }: { children: React.ReactNode }) {
   return (
     <RootShell lang="en">
