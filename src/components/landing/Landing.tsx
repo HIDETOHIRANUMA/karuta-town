@@ -5,7 +5,7 @@ import { PictureCard, ReadingCard } from '@/components/card/Cards';
 import siteStyles from '@/components/site/site.module.css';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
-import { LANDING, SOURCES } from '@/content/landing';
+import { LANDING, PROJECT, SOURCES } from '@/content/landing';
 import { KAZAMINE } from '@/content/sample-decks';
 import type { UiLang } from '@/lib/i18n/lang';
 import { makeT } from '@/lib/i18n/t';
@@ -54,6 +54,7 @@ export function Landing({ lang }: { lang: UiLang }) {
   const t = makeT(lang);
   const c = LANDING[lang];
   const mi = KAZAMINE.cards[0];
+  const links = (['code', 'film', 'story'] as const).filter((k) => PROJECT[k]);
 
   return (
     <>
@@ -288,6 +289,15 @@ export function Landing({ lang }: { lang: UiLang }) {
 
       <footer className={siteStyles.footer}>
         <p>{c.footerNote}</p>
+        {links.length > 0 && (
+          <p className={siteStyles.links}>
+            {links.map((k) => (
+              <a key={k} href={PROJECT[k]} target="_blank" rel="noreferrer">
+                {c[k]}
+              </a>
+            ))}
+          </p>
+        )}
         <div>
           <p style={{ fontWeight: 700, color: 'var(--ink-2)' }}>{c.sourcesTitle}</p>
           <ol>

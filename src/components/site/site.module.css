@@ -102,6 +102,12 @@
 .footer a {
   color: var(--ink-2);
 }
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 22px;
+  font-weight: 500;
+}
 :lang(ja) .footer li {
   word-break: auto-phrase;
 }

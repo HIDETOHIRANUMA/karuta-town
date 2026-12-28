@@ -23,6 +23,9 @@ export const SOURCES = {
   },
 } as const;
 
+/** Where the rest of the project lives. A link shows at the foot of the front page once its address is filled in. */
+export const PROJECT: { code?: string; film?: string; story?: string } = {};
+
 type Copy = {
   eyebrow: string;
   h1: string;
@@ -56,6 +59,8 @@ type Copy = {
   footerNote: string;
   sourcesTitle: string;
   code: string;
+  film: string;
+  story: string;
 };
 
 const en: Copy = {
@@ -115,6 +120,8 @@ const en: Copy = {
   footerNote: 'Kazamine and Maple Hollow are made-up towns. Their pictures are paper cuts.',
   sourcesTitle: 'Sources',
   code: 'Source code (MIT)',
+  film: 'Demo film',
+  story: 'How it was built',
 };
 
 const ja: Copy = {
@@ -171,6 +178,8 @@ const ja: Copy = {
   footerNote: '風峰町と Maple Hollow は架空の町です。絵は切り絵ふうに描いたものです。',
   sourcesTitle: '出典',
   code: 'ソースコード（MIT）',
+  film: '紹介の動画',
+  story: '作ったときの話',
 };
 
 export const LANDING: Record<UiLang, Copy> = { en, ja };
