@@ -302,9 +302,9 @@ aws amplifygen3 local run
 **On AWS**: [`infra/README.md`](infra/README.md) walks through the least-privilege role, the app,
 the one secret and the first deploy.
 
-**The landing-page demo** plays static clips from `public/voice/`, so it wakes the server only for a
-visitor who types a spelling of their own. They are voiced the same way as a card in a real deck:
-`npm run demo:clips` makes them again.
+**The landing-page demo and the lesson plan** play static clips from `public/voice/`, so they wake
+the server only for a visitor who types a spelling of their own. They are voiced the same way as a card
+in a real deck: `npm run demo:clips` makes them again.
 
 ## Built with the Agent Toolkit for AWS
 
