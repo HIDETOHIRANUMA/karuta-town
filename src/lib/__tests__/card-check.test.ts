@@ -1,0 +1,39 @@
+import { describe, expect, it } from 'vitest';
+import { checkCard, isPublishable } from '../card-check';
+import { syllableCount, wordSyllables } from '../english';
+
+describe('checkCard (Japanese)', () => {
+  it('reads rhythm and first sound from the reading', () => {
+    const c = checkCard({ lang: 'ja', letter: 'み', text: '水上の 橋をわたれば 学校だ', yomi: 'みなかみの はしをわたれば がっこうだ' });
+    expect(c.rhythm?.label).toBe('5・7・5');
+    expect(c.startsWith).toBe('み');
+    expect(c.problems).toEqual([]);
+  });
+  it('accepts a voiced first sound for its plain kana', () => {
+    expect(checkCard({ lang: 'ja', letter: 'か', text: 'がっこうの かねが なる' }).problems).toEqual([]);
+  });
+  it('asks for a reading when a kanji card has none', () => {
+    const c = checkCard({ lang: 'ja', letter: 'み', text: '水上の橋' });
+    expect(c.problems).toContain('needs-yomi');
+    expect(isPublishable(c)).toBe(true);
+  });
+  it('catches a card that starts with the wrong sound', () => {
+    const c = checkCard({ lang: 'ja', letter: 'み', text: 'はしをわたる' });
+    expect(c.problems).toContain('first-sound');
+    expect(isPublishable(c)).toBe(false);
+  });
+});
+
+describe('checkCard (English)', () => {
+  it('checks the first letter', () => {
+    expect(checkCard({ lang: 'en', letter: 'V', text: '"Versailles" rhymes with sails' }).problems).toEqual([]);
+    expect(checkCard({ lang: 'en', letter: 'V', text: 'Cairo' }).problems).toContain('first-sound');
+  });
+  it('estimates syllables', () => {
+    expect(wordSyllables('table')).toBe(2);
+    expect(wordSyllables('cake')).toBe(1);
+    expect(wordSyllables('river')).toBe(2);
+    expect(wordSyllables('the')).toBe(1);
+    expect(syllableCount('Every letter, one author')).toBe(8);
+  });
+});

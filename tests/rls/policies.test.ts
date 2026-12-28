@@ -1,0 +1,207 @@
+// Row level security and trigger rules, tested on a plain Postgres 17 with a small stand-in
+// for Amplify's auth schema (emulate-amplify.sql). Run with:
+//   RLS_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres npx vitest run tests/rls
+// The same rules are checked again through the real Data API (scripts/check-policies.ts).
+
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import pg from 'pg';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+
+const url = process.env.RLS_DATABASE_URL;
+const root = join(__dirname, '..', '..');
+const dbName = `kt_rls_${process.pid}`;
+
+let admin: pg.Client;
+let dbUrl: string;
+
+type Who = 'teacher' | 'mei' | 'riku' | 'kai' | 'outsider' | 'server' | 'anon';
+const ids: Record<string, string> = { teacher: 'u_teacher', mei: 'u_mei', riku: 'u_riku', kai: 'u_kai', outsider: 'u_out' };
+
+async function as<T>(who: Who, fn: (c: pg.Client) => Promise<T>): Promise<T> {
+  const c = new pg.Client({ connectionString: dbUrl });
+  await c.connect();
+  try {
+    await c.query('begin');
+    if (who === 'server') await c.query('set local role service_role');
+    else if (who === 'anon') await c.query('set local role anon');
+    else {
+      await c.query('set local role authenticated');
+      await c.query(`select set_config('request.jwt.claim.sub', $1, true)`, [ids[who]]);
+    }
+    const out = await fn(c);
+    await c.query('commit');
+    return out;
+  } catch (e) {
+    await c.query('rollback').catch(() => {});
+    throw e;
+  } finally {
+    await c.end();
+  }
+}
+
+async function code(p: Promise<unknown>): Promise<string> {
+  try {
+    await p;
+    return 'ok';
+  } catch (e) {
+    return (e as { code?: string }).code ?? 'error';
+  }
+}
+
+let deckId = '';
+
+describe.skipIf(!url)('database rules', () => {
+  beforeAll(async () => {
+    admin = new pg.Client({ connectionString: url });
+    await admin.connect();
+    await admin.query(`create database ${dbName}`);
+    const u = new URL(url!);
+    u.pathname = `/${dbName}`;
+    dbUrl = u.toString();
+    const setup = new pg.Client({ connectionString: dbUrl });
+    await setup.connect();
+    await setup.query(readFileSync(join(__dirname, 'emulate-amplify.sql'), 'utf8'));
+    for (const f of readdirSync(join(root, 'migrations')).sort()) {
+      await setup.query(readFileSync(join(root, 'migrations', f), 'utf8'));
+    }
+    // Amplify's service role reaches every table; give the stand-in the same.
+    await setup.query('grant all on all tables in schema public to service_role');
+    await setup.query('grant usage on schema private to service_role');
+    await setup.query('grant execute on all functions in schema private to service_role');
+    for (const [name, id] of Object.entries(ids)) {
+      await setup.query('insert into auth."user" (id, email, name) values ($1, $2, $3)', [id, `${name}@example.com`, name]);
+    }
+    await setup.end();
+
+    deckId = await as('teacher', async (c) => {
+      const r = await c.query(`select public.create_deck('風原町のかるた', '風原町', 'ja', 'Kazuha', 'たなか先生') as id`);
+      return r.rows[0].id as string;
+    });
+    // The server adds the two children after checking their seat codes.
+    await as('server', async (c) => {
+      await c.query(`insert into public.deck_members (deck_id, user_id, role, display_name) values ($1, 'u_mei', 'writer', 'めい'), ($1, 'u_riku', 'writer', 'りく')`, [deckId]);
+    });
+  });
+
+  afterAll(async () => {
+    if (!admin) return;
+    await admin.query(`drop database if exists ${dbName} with (force)`);
+    await admin.end();
+  });
+
+  it('lets a member claim a letter, once per deck', async () => {
+    expect(await code(as('mei', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'み')`, [deckId])))).toBe('ok');
+    expect(await code(as('riku', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'み')`, [deckId])))).toBe('23505');
+  });
+
+  it('refuses a letter that is not in the deck', async () => {
+    expect(await code(as('riku', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'X')`, [deckId])))).toBe('23514');
+    expect(await code(as('riku', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'を')`, [deckId])))).toBe('23514');
+  });
+
+  it('caps how many cards one writer holds', async () => {
+    expect(await code(as('mei', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'か')`, [deckId])))).toBe('ok');
+    expect(await code(as('mei', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'さ')`, [deckId])))).toBe('23514');
+  });
+
+  it('gives two simultaneous claims of one letter to exactly one child', async () => {
+    const results = await Promise.all([
+      code(as('riku', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'た')`, [deckId]))),
+      code(as('outsider', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'た')`, [deckId]))),
+      code(as('teacher', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'た')`, [deckId]))),
+    ]);
+    expect(results.filter((r) => r === 'ok')).toHaveLength(1);
+  });
+
+  it('hides a deck from people outside it', async () => {
+    const rows = await as('outsider', async (c) => ({
+      decks: (await c.query('select id from public.decks')).rowCount,
+      cards: (await c.query('select id from public.cards')).rowCount,
+      members: (await c.query('select user_id from public.deck_members')).rowCount,
+      readings: (await c.query('select id from public.readings')).rowCount,
+    }));
+    expect(rows).toEqual({ decks: 0, cards: 0, members: 0, readings: 0 });
+    // To an outsider the deck does not exist: the claim fails the same way as for a made-up deck id.
+    expect(await code(as('outsider', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'あ')`, [deckId])))).toBe('23503');
+    expect(await code(as('outsider', (c) => c.query(`insert into public.cards (deck_id, letter) values (gen_random_uuid(), 'あ')`)))).toBe('23503');
+  });
+
+  it('holds the per-writer cap when one child taps three letters at once', async () => {
+    await as('server', (c) => c.query(`insert into public.deck_members (deck_id, user_id, role, display_name) values ($1, 'u_kai', 'writer', 'かい')`, [deckId]));
+    const results = await Promise.all(['ら', 'り', 'る'].map((l) =>
+      code(as('kai', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, $2)`, [deckId, l]))),
+    ));
+    expect(results.filter((r) => r === 'ok')).toHaveLength(2);
+    expect(results.filter((r) => r === '23514')).toHaveLength(1);
+  });
+
+  it('lets members see each other on the claim board', async () => {
+    const names = await as('riku', async (c) => (await c.query('select display_name from public.deck_members order by display_name')).rows.map((r) => r.display_name));
+    expect(names).toEqual(['かい', 'たなか先生', 'めい', 'りく'].sort());
+  });
+
+  it('lets a writer edit their own card but not approve it', async () => {
+    expect(await code(as('mei', (c) => c.query(`update public.cards set text = '水上の 橋をわたれば 学校だ', yomi = 'みなかみの はしをわたれば がっこうだ' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
+    expect(await code(as('mei', (c) => c.query(`update public.cards set approved_at = now() where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
+    const touched = await as('riku', async (c) => (await c.query(`update public.cards set text = 'いたずら' where deck_id = $1 and letter = 'み'`, [deckId])).rowCount);
+    expect(touched).toBe(0);
+    const written = await as('teacher', async (c) => (await c.query(`select written_at is not null as w from public.cards where deck_id = $1 and letter = 'み'`, [deckId])).rows[0].w);
+    expect(written).toBe(true);
+  });
+
+  it('sends an approved card back to the owner when its writer edits it', async () => {
+    expect(await code(as('teacher', (c) => c.query(`update public.cards set approved_at = now() where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
+    await as('mei', (c) => c.query(`update public.cards set text = '水上の 橋をわたって 学校へ' where deck_id = $1 and letter = 'み'`, [deckId]));
+    const approved = await as('teacher', async (c) => (await c.query(`select approved_at from public.cards where deck_id = $1 and letter = 'み'`, [deckId])).rows[0].approved_at);
+    expect(approved).toBeNull();
+  });
+
+  it('keeps photo state for the server and approval for the owner', async () => {
+    expect(await code(as('mei', (c) => c.query(`update public.cards set image_state = 'approved' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
+    expect(await code(as('teacher', (c) => c.query(`update public.cards set image_state = 'ready' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
+    expect(await code(as('server', (c) => c.query(`update public.cards set image_state = 'ready', image_labels = '{}' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
+    expect(await code(as('teacher', (c) => c.query(`update public.cards set image_state = 'approved' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
+    // image_key and labels have no grant at all for signed-in users.
+    expect(await code(as('teacher', (c) => c.query(`update public.cards set image_labels = '{x}' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
+  });
+
+  it('never moves a card to another letter', async () => {
+    expect(await code(as('teacher', (c) => c.query(`update public.cards set text = text where deck_id = $1 and letter = 'み' returning id`, [deckId])))).toBe('ok');
+    expect(await code(as('server', (c) => c.query(`update public.cards set letter = 'む' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
+  });
+
+  it('keeps the reading book to members, in kana for a Japanese deck', async () => {
+    expect(await code(as('mei', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '水上', 'みなかみ')`, [deckId])))).toBe('ok');
+    expect(await code(as('mei', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '風原', 'kazahara')`, [deckId])))).toBe('23514');
+    expect(await code(as('outsider', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '鷺ノ森', 'さぎのもり')`, [deckId])))).toBe('42501');
+    const gone = await as('riku', async (c) => (await c.query(`delete from public.readings where deck_id = $1`, [deckId])).rowCount);
+    expect(gone).toBe(0);
+    const ownerGone = await as('teacher', async (c) => (await c.query(`delete from public.readings where deck_id = $1 and surface = '水上'`, [deckId])).rowCount);
+    expect(ownerGone).toBe(1);
+  });
+
+  it('shows seats only to the owner, and never their code hashes', async () => {
+    const hash = 'a'.repeat(64);
+    expect(await code(as('teacher', (c) => c.query(`insert into public.seats (deck_id, nickname, code_hash) values ($1, 'そうた', $2)`, [deckId, hash])))).toBe('ok');
+    expect(await as('mei', async (c) => (await c.query('select id from public.seats')).rowCount)).toBe(0);
+    expect(await code(as('teacher', (c) => c.query('select code_hash from public.seats')))).toBe('42501');
+  });
+
+  it('keeps server bookkeeping away from users and anon away from everything', async () => {
+    expect(await code(as('teacher', (c) => c.query('select * from public.voice_clips')))).toBe('42501');
+    expect(await code(as('mei', (c) => c.query(`insert into public.usage_counters (subject, kind, period) values ('x', 'voice', 'd')`)))).toBe('42501');
+    expect(await code(as('anon', (c) => c.query('select id from public.decks')))).toBe('42501');
+    expect(await code(as('anon', (c) => c.query(`select public.create_deck('x', '', 'ja', 'Kazuha', 'x')`)))).toBe('42501');
+  });
+
+  it('gives a public deck a random share slug and takes it away again', async () => {
+    const slug = await as('teacher', async (c) => (await c.query(`update public.decks set is_public = true where id = $1 returning share_slug`, [deckId])).rows[0].share_slug);
+    expect(slug).toMatch(/^[0-9a-f]{16}$/);
+    const after = await as('teacher', async (c) => (await c.query(`update public.decks set is_public = false where id = $1 returning share_slug`, [deckId])).rows[0].share_slug);
+    expect(after).toBeNull();
+    expect(await code(as('mei', (c) => c.query(`update public.decks set is_public = true where id = $1`, [deckId])))).toBe('ok');
+    const stillPrivate = await as('teacher', async (c) => (await c.query(`select is_public from public.decks where id = $1`, [deckId])).rows[0].is_public);
+    expect(stillPrivate).toBe(false);
+  });
+});
