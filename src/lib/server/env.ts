@@ -35,7 +35,8 @@ export const LIMITS = {
   photoAll: 200,
   /** Photos kept at any time: about 200 MB of the database. */
   photosKept: 1000,
-  sandboxPerIp: 6,
+  /** A whole school or office can sit behind one address. */
+  sandboxPerIp: 40,
   sandboxAll: 300,
   joinPerIp: 60,
   listenPerIp: 120,

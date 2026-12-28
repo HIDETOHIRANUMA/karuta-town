@@ -1,0 +1,118 @@
+.panel {
+  width: min(560px, 100%);
+  min-height: 476px;
+  padding: 32px 30px 28px;
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+
+/* Two towns, each a pile of cards. The whole pile is the button's to press. */
+.towns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.town {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 24px 8px 6px;
+}
+.town button::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.language {
+  margin-top: -4px;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+.pile {
+  position: relative;
+  width: min(128px, 74%);
+  margin-bottom: 14px;
+}
+.pile > * {
+  transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.25, 1.15);
+}
+.pile > :first-child {
+  position: absolute;
+  inset: 0;
+  transform: translate(13%, 1%) rotate(7deg);
+}
+.pile > :last-child {
+  position: relative;
+  transform: translate(-7%, 0) rotate(-4deg);
+}
+.town:hover .pile > :first-child,
+.town:focus-within .pile > :first-child {
+  transform: translate(26%, 0) rotate(12deg);
+}
+.town:hover .pile > :last-child,
+.town:focus-within .pile > :last-child {
+  transform: translate(-12%, -3%) rotate(-6deg);
+}
+
+/* While the deck is made its letters are laid out, one by one, as on the board that follows. */
+.letters {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 7px;
+  padding-top: 6px;
+}
+.kana {
+  grid-template-columns: repeat(9, 1fr);
+  gap: 5px;
+}
+.letters > span {
+  aspect-ratio: 52 / 60;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-tile);
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 1.375rem;
+  line-height: 1;
+  animation: lay 0.42s cubic-bezier(0.2, 0.9, 0.25, 1.1) backwards;
+  animation-delay: calc(var(--i) * 0.26s);
+}
+.kana > span {
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 1.125rem;
+  animation-delay: calc(var(--i) * 0.155s);
+}
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: translate(10px, -22px) rotate(9deg);
+  }
+}
+.wait {
+  min-height: 3.2em;
+  color: var(--ink-2);
+}
+
+@media (max-width: 440px) {
+  .panel {
+    min-height: 552px;
+    padding: 26px 20px 22px;
+  }
+  .town {
+    padding-inline: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letters > span {
+    animation: none;
+  }
+  .pile > * {
+    transition: none;
+  }
+}

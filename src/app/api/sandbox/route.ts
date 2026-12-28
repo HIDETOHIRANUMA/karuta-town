@@ -21,13 +21,14 @@ export async function POST(req: Request) {
     const email = sandboxEmail(randomUUID());
     const password = oneTimePassword();
     const admin = adminClient();
-    const { data, error } = await admin.createUser({ email, password, name, data: { emailVerified: true } });
-    if (error || !data.user) throw new HttpError(500, 'sandbox-user', error?.message);
-    const owner = data.user.id;
     // The sample cards belong to "the town", a second guest with no password, so the visitor's
     // board shows them as someone else's and the visitor's own letters stand out.
-    const town = await admin.createUser({ email: sandboxEmail(randomUUID()), name: townName, data: { emailVerified: true } });
-    if (town.error || !town.data.user) throw new HttpError(500, 'sandbox-user', town.error?.message);
+    const [guest, town] = await Promise.all([
+      admin.createUser({ email, password, name, data: { emailVerified: true } }),
+      admin.createUser({ email: sandboxEmail(randomUUID()), name: townName, data: { emailVerified: true } }),
+    ]);
+    if (!guest.data?.user || !town.data?.user) throw new HttpError(500, 'sandbox-user', (guest.error ?? town.error)?.message);
+    const owner = guest.data.user.id;
     const townId = town.data.user.id;
 
     const db = serviceClient();
@@ -48,27 +49,24 @@ export async function POST(req: Request) {
         .single<{ id: string }>(),
       'deck',
     );
-    check(
-      await db
+    const now = new Date().toISOString();
+    const [members, readings, cards] = await Promise.all([
+      db
         .from('deck_members')
         .insert([
           { deck_id: deck.id, user_id: owner, role: 'owner', display_name: name },
           { deck_id: deck.id, user_id: townId, role: 'writer', display_name: townName },
         ])
         .select('user_id'),
-      'member',
-    );
-    if (sample.readings.length) {
-      check(await db.from('readings').insert(sample.readings.map((r) => ({ deck_id: deck.id, surface: r.surface, reading: r.reading, added_by: townId }))).select('id'), 'readings');
-    }
-    const now = new Date().toISOString();
-    check(
-      await db
+      db.from('readings').insert(sample.readings.map((r) => ({ deck_id: deck.id, surface: r.surface, reading: r.reading, added_by: townId }))).select('id'),
+      db
         .from('cards')
         .insert(sample.cards.map((c) => ({ deck_id: deck.id, letter: c.letter, author_id: townId, pen_name: c.penName, text: c.text, yomi: c.yomi ?? '', approved_at: now })))
         .select('id'),
-      'cards',
-    );
+    ]);
+    check(members, 'member');
+    check(readings, 'readings');
+    check(cards, 'cards');
     return json({ deckId: deck.id, email, password });
   });
 }

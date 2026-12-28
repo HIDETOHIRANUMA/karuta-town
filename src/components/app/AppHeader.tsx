@@ -2,7 +2,9 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 import { useApi, useMe } from '@/lib/client/use-api';
+import { wake } from '@/lib/client/wake';
 import { useLang } from '@/lib/i18n/client';
 import { frontPage } from '@/lib/i18n/lang';
 import { Logo } from '@/components/site/Logo';
@@ -15,6 +17,7 @@ export function AppHeader() {
   const api = useApi();
   const router = useRouter();
   const { me } = useMe();
+  useEffect(wake, []);
   return (
     <header className={site.header}>
       <Logo compact />

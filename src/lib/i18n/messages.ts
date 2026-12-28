@@ -205,8 +205,8 @@ const en = {
 
   'sandbox.title': 'Open a sandbox deck',
   'sandbox.lede': 'A ready-made deck from a made-up town, with its first cards written and one place name the voice still says wrong. Claim a letter, write a card, teach the voice the name. No account needed; it is deleted after three days.',
-  'sandbox.go': 'Open the sandbox',
   'sandbox.making': 'Setting up your deck…',
+  'sandbox.waking': 'The free database sleeps between visitors. Waking it takes about ten seconds.',
   'sandbox.limit': 'Too many sandboxes were opened from this network today. Try again tomorrow.',
 
   'listen.title': 'Listen to {title}',
@@ -267,8 +267,10 @@ const en = {
   'seats.none': 'No seat cards yet.',
   'seats.sheetNote': 'Cut along the lines and hand each child their own card. A lost card can be given a new code.',
   'try.title': 'Try a ready-made town',
-  'try.ja': 'Kazamine, in Japanese',
-  'try.en': 'Maple Hollow, in English',
+  'try.ja': 'Kazamine',
+  'try.ja.language': 'in Japanese',
+  'try.en': 'Maple Hollow',
+  'try.en.language': 'in English',
 };
 
 export type MessageKey = keyof typeof en;
@@ -477,8 +479,8 @@ const ja: Record<MessageKey, string> = {
 
   'sandbox.title': 'お試しのかるたを開く',
   'sandbox.lede': '架空の町のかるたです。最初の何枚かが書いてあり、声がまだ読みまちがえる地名がひとつあります。文字を選んで札を書き、声にその読み方を教えてみてください。アカウントはいりません。3日で消えます。',
-  'sandbox.go': 'お試しを開く',
   'sandbox.making': 'かるたを用意しています…',
+  'sandbox.waking': '無料のデータベースは、だれも使わないあいだ眠っています。起きるまで10秒ほどかかります。',
   'sandbox.limit': '今日はこの回線からのお試しが多すぎます。また明日どうぞ。',
 
   'listen.title': '{title}を聞く',
@@ -539,8 +541,10 @@ const ja: Record<MessageKey, string> = {
   'seats.none': 'まだ席カードがありません。',
   'seats.sheetNote': '線で切って、一人ずつに手わたしてください。なくしたカードは、新しいコードにできます。',
   'try.title': 'できあがった町でためす',
-  'try.ja': '風峰町（日本語）',
-  'try.en': 'Maple Hollow（英語）',
+  'try.ja': '風峰町',
+  'try.ja.language': '日本語のかるた',
+  'try.en': 'Maple Hollow',
+  'try.en.language': '英語のかるた',
 };
 
 /** English lines for exactly one of something ({n} = 1). Japanese needs no singular. */

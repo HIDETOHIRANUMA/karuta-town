@@ -12,6 +12,7 @@ import { makeT } from '@/lib/i18n/t';
 import { LETTER_SETS } from '@/lib/kana';
 import { GuidedDemo } from './GuidedDemo';
 import styles from './landing.module.css';
+import { TryLink } from './TryLink';
 
 const BOARD_SAMPLE: Record<string, BoardEntry> = Object.fromEntries(
   [
@@ -75,9 +76,7 @@ export function Landing({ lang }: { lang: UiLang }) {
               <a className="btn btn-solid btn-big" href="#demo">
                 {c.ctaDemo}
               </a>
-              <Link className="btn btn-big" href="/try">
-                {c.ctaSandbox}
-              </Link>
+              <TryLink>{c.ctaSandbox}</TryLink>
             </div>
           </div>
           <div className={styles.fan} aria-hidden>
@@ -281,9 +280,7 @@ export function Landing({ lang }: { lang: UiLang }) {
               <Link className="btn btn-solid btn-big" href="/decks/new">
                 {c.ctaStart}
               </Link>
-              <Link className="btn btn-big" href="/try">
-                {c.ctaSandbox}
-              </Link>
+              <TryLink>{c.ctaSandbox}</TryLink>
             </div>
           </div>
         </section>

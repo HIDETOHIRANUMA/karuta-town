@@ -195,7 +195,9 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
     },
     sandbox: (lang) => route<GuestLogin>('/api/sandbox', { lang }, { auth: false }),
     async signInGuest(login) {
-      await backend.auth.signOut().catch(() => {});
+      // Whoever is signed in on this device leaves first. Usually nobody is.
+      const { data } = await backend.auth.getSession();
+      if (data?.session) await backend.auth.signOut().catch(() => {});
       await api.signIn(login.email, login.password);
     },
   };
