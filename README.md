@@ -21,9 +21,9 @@ Karuta is a Japanese card game. A reader reads a short verse aloud, and players 
 picture card that matches it. Every card begins with a different letter, so a full deck walks
 through the whole alphabet: 44 cards in Japanese, 26 in English.
 
-Towns in Japan have been writing their own decks for generations. In 1947, after the war, Gunma
-Prefecture asked its people for the places and stories children should grow up knowing, and turned
-them into the Jomo Karuta deck ([Gunma Prefecture](https://www.pref.gunma.jp/03/c4200157.html)).
+Towns in Japan write their own decks. In 1947, people in Gunma gathered the places and stories
+they wanted children to grow up knowing into the Jomo Karuta deck, which is still played there
+([Gunma Prefecture](https://www.pref.gunma.jp/03/c4200157.html)).
 Karuta Town uses none of that deck's cards or art; it borrows only the idea that a place can write
 its own game.
 
@@ -175,7 +175,7 @@ and tested on every push against Postgres 17 ([`tests/rls/policies.test.ts`](tes
   cards and approved photos, read through short-lived signed URLs. The S3 bucket stays private.
 - **Only the publishable key reaches the browser.** The service role and AWS credentials are used
   in server routes only.
-- **The app's AWS role is written by hand**: Polly synthesis, Rekognition moderation, and read/write
+- **The app's AWS role is its own, written before the app was created**: Polly synthesis, Rekognition moderation, and read/write
   under two prefixes of one bucket, plus the logging and backend permissions every Amplify app
   needs ([`infra/`](infra/)).
 - **A public demo can't run up a bill**: per-user, per-deck, per-address and overall daily limits on
