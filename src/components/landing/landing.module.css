@@ -47,7 +47,7 @@
 .hero {
   width: min(var(--page), 100% - 2 * var(--gutter));
   margin: 0 auto;
-  padding-top: clamp(40px, 7vw, 96px);
+  padding-top: min(clamp(40px, 7vw, 96px), 9vh); /* on a low laptop screen both buttons stay in sight */
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   gap: clamp(32px, 5vw, 72px);

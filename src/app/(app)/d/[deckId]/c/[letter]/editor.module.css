@@ -94,7 +94,7 @@
 }
 .preview {
   position: sticky;
-  top: 16px;
+  top: calc(var(--under-guide, 0px) + 16px);
 }
 .previewLabel {
   margin: 0 0 12px;

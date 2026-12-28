@@ -41,6 +41,11 @@
   min-width: 0;
   text-wrap: pretty;
 }
+/* A verse not voiced yet breaks where its writer put a space. */
+.words:lang(ja) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
 .en .words {
   font-family: var(--f-display);
   font-weight: 600;

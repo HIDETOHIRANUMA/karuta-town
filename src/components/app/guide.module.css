@@ -13,6 +13,10 @@
   background: var(--accent-wash);
   box-shadow: 0 12px 20px -16px rgba(40, 25, 10, 0.5);
 }
+/* What stays in sight on the page itself (the card beside its form) stays below the strip. */
+.strip ~ div {
+  --under-guide: 72px;
+}
 .steps {
   display: flex;
   gap: 5px;

@@ -103,7 +103,7 @@ p {
 /* The app's screens hold short lines, so their sentences break that way too; a phrase too long
    for its line may still break inside, so a narrow box never overflows. The long paragraphs of
    the landing page keep the ordinary break, which keeps their right edge even. */
-:lang(ja) .page :is(p, li, dd) {
+:lang(ja) :is(.page, .panel) :is(p, li, dd, small) {
   word-break: auto-phrase;
   overflow-wrap: anywhere;
 }
@@ -179,7 +179,7 @@ select {
 .btn:active {
   transform: translateY(1px);
 }
-.btn[disabled] {
+.btn:is([disabled], [aria-disabled='true']) {
   opacity: 0.45;
   cursor: not-allowed;
 }

@@ -380,7 +380,7 @@ export function PlayPage() {
           <button className="btn" onClick={() => void player.play()}>
             {t("play.again")}
           </button>
-          <button className="btn" onClick={reveal} disabled={revealed}>
+          <button className="btn" onClick={reveal} aria-disabled={revealed}>
             {t("play.reveal")}
           </button>
           <button
