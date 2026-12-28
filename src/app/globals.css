@@ -171,8 +171,10 @@ select {
   white-space: nowrap;
   transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
 }
-.btn:hover {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
+@media (hover: hover) {
+  .btn:hover {
+    background: color-mix(in srgb, var(--ink) 6%, transparent);
+  }
 }
 .btn:active {
   transform: translateY(1px);
@@ -186,17 +188,21 @@ select {
   border-color: var(--accent);
   color: var(--accent-ink);
 }
-.btn-solid:hover {
-  background: var(--accent-deep);
-  border-color: var(--accent-deep);
+@media (hover: hover) {
+  .btn-solid:hover {
+    background: var(--accent-deep);
+    border-color: var(--accent-deep);
+  }
 }
 .btn-ink {
   background: var(--ink);
   border-color: var(--ink);
   color: var(--paper);
 }
-.btn-ink:hover {
-  background: var(--ink-2);
+@media (hover: hover) {
+  .btn-ink:hover {
+    background: var(--ink-2);
+  }
 }
 .btn-quiet {
   border-color: transparent;

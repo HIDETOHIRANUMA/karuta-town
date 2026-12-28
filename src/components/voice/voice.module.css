@@ -19,8 +19,10 @@
   place-items: center;
   cursor: pointer;
 }
-.play:hover {
-  background: var(--ink-2);
+@media (hover: hover) {
+  .play:hover {
+    background: var(--ink-2);
+  }
 }
 .play svg {
   width: 18px;
@@ -61,8 +63,10 @@
   color: var(--ink);
   transition: background-color 0.08s linear, color 0.08s linear;
 }
-.word:hover {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+@media (hover: hover) {
+  .word:hover {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
 }
 .taught {
   text-decoration: underline;

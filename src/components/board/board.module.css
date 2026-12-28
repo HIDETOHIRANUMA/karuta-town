@@ -49,9 +49,11 @@
   transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
   container-type: inline-size;
 }
-.tile:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 1px 0 rgba(60, 40, 20, 0.08), 0 10px 18px -10px rgba(60, 40, 20, 0.45);
+@media (hover: hover) {
+  .tile:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 1px 0 rgba(60, 40, 20, 0.08), 0 10px 18px -10px rgba(60, 40, 20, 0.45);
+  }
 }
 
 .k {
@@ -87,13 +89,15 @@
   color: var(--faint);
   font-weight: 500;
 }
-.open:hover {
-  border-color: var(--accent);
-  border-style: solid;
-  background: color-mix(in srgb, var(--accent) 6%, transparent);
-}
-.open:hover .k {
-  color: var(--accent);
+@media (hover: hover) {
+  .open:hover {
+    border-color: var(--accent);
+    border-style: solid;
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  .open:hover .k {
+    color: var(--accent);
+  }
 }
 
 .claimed .k {
@@ -209,9 +213,11 @@
   background: transparent;
   cursor: pointer;
 }
-.missing button:hover {
-  border-color: var(--accent);
-  color: var(--accent);
+@media (hover: hover) {
+  .missing button:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
 }
 
 /* A small board for illustrations: letters only. */
