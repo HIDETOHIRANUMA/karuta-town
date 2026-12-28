@@ -47,7 +47,8 @@ export async function loadPublicDeck(slug: string): Promise<PublicDeck | null> {
     lang: deck.lang,
     face: deck.card_face,
     sandbox: deck.is_sandbox,
-    authors: new Set(rows.map((c) => c.author_id)).size,
+    // By the names on the cards: one account may have written them down for several people.
+    authors: new Set(rows.map((c) => `${c.author_id} ${c.pen_name ?? ''}`)).size,
     readings: (readings.data ?? []) as PublicDeck['readings'],
     cards: out,
   };

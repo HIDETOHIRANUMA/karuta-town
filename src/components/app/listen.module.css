@@ -20,6 +20,12 @@
   font-weight: 800;
   font-size: var(--step-4);
   line-height: 1.15;
+  text-wrap: balance;
+  word-break: auto-phrase;
+}
+/* "○○町のかるたを聞く" stays on one line on a phone. */
+.title:lang(ja) {
+  font-size: min(var(--step-4), 8.6vw);
 }
 .grid {
   list-style: none;
@@ -46,4 +52,49 @@
 }
 .on .pair {
   transform: translateY(-6px) scale(1.02);
+}
+
+/* What is being read, and the way to stop it, wherever the page has scrolled to. */
+.bar {
+  position: sticky;
+  bottom: 16px;
+  z-index: 5;
+  width: fit-content;
+  max-width: 100%;
+  margin: 28px auto 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 7px 7px 10px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.35;
+  box-shadow: 0 16px 28px -12px rgba(40, 25, 10, 0.55);
+}
+.letter {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-family: var(--f-card);
+  font-size: 1.0625rem;
+  line-height: 1;
+}
+.stop {
+  flex: none;
+  min-height: 44px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
 }
