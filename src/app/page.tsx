@@ -155,8 +155,19 @@ export default async function Home() {
           </div>
 
           <div className={styles.history}>
-            <h3>{c.historyTitle}</h3>
+            <figure className={styles.print}>
+              {/* A public-domain print from the Art Institute of Chicago (CC0), kept as it was downloaded. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/art/harunobu-young-women-playing-poem-cards.jpg" width={843} height={663} alt={c.printAlt} loading="lazy" />
+              <figcaption>
+                <span>{c.printNote}</span>
+                <a href={SOURCES.harunobu.url} target="_blank" rel="noreferrer">
+                  {SOURCES.harunobu.title[lang]}
+                </a>
+              </figcaption>
+            </figure>
             <div>
+              <h3>{c.historyTitle}</h3>
               <p>{c.history}</p>
               <p>{c.historyAfter}</p>
               <p className={styles.source}>

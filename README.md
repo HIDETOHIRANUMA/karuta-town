@@ -223,6 +223,9 @@ decisions above. Details and the install log: [`docs/agent-toolkit.md`](docs/age
   Font License 1.1.
 - The paper-cut pictures in the sample decks are drawn in code (SVG) for this project. The towns
   of Kazahara and Maple Hollow, and everyone in them, are made up.
+- On the landing page: Suzuki Harunobu, *Young Women Playing Poem Cards*, c. 1766/67. The Art
+  Institute of Chicago, Clarence Buckingham Collection. Public domain
+  ([CC0](https://www.artic.edu/artworks/90463)).
 - Sounds are synthesized in the browser at run time; there are no audio samples in the repository.
 
 ## Licence

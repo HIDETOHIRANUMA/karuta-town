@@ -7,6 +7,13 @@ export const SOURCES = {
     url: 'https://www.pref.gunma.jp/03/c4200157.html',
     title: { en: 'Gunma Prefecture: Jōmō Karuta (in Japanese)', ja: '群馬県「上毛かるた」' },
   },
+  harunobu: {
+    url: 'https://www.artic.edu/artworks/90463',
+    title: {
+      en: 'Suzuki Harunobu, Young Women Playing Poem Cards, c. 1766/67. The Art Institute of Chicago, Clarence Buckingham Collection. Public domain (CC0).',
+      ja: '鈴木春信の錦絵、1766〜67年ごろ（英題 Young Women Playing Poem Cards）。シカゴ美術館 クラレンス・バッキンガム・コレクション。パブリックドメイン（CC0）。',
+    },
+  },
   hamaoka: {
     url: 'https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/040/547/r7hamaokakita-nakayoshi.pdf',
     title: {
@@ -31,6 +38,8 @@ type Copy = {
   karutaTitle: string;
   karutaSteps: { title: string; body: string }[];
   historyTitle: string;
+  printAlt: string;
+  printNote: string;
   history: string;
   historyAfter: string;
   howTitle: string;
@@ -73,6 +82,8 @@ const en: Copy = {
     { title: 'The fastest hand takes the card', body: 'Whoever touches the matching picture card first keeps it. Most cards wins.' },
   ],
   historyTitle: 'Towns have written their own karuta for a long time',
+  printAlt: 'A woodblock print of three young women in kimono leaning over a mat covered in small cards, reaching for them, with the card box beside them.',
+  printNote: 'The race for the cards, more than 250 years ago.',
   history:
     'In December 1947, two years after the war, Urano Masahiko of Gunma wanted something “bright, fun and hopeful” for the children growing up around him. Topics for a karuta about home were gathered from the public, and eighteen editors turned them into the reading cards.',
   historyAfter: 'Karuta Town gives any class or town the same project, without the paper chase.',
@@ -126,6 +137,8 @@ const ja: Copy = {
     { title: 'いちばん早い手が取る', body: '同じ文字の絵札に最初にさわった人のもの。多く取った人の勝ちです。' },
   ],
   historyTitle: '町のかるたは、ずっと町の人が作ってきた',
+  printAlt: '着物の娘たち3人が、小さな札を並べた敷物に身を乗り出し、札に手をのばしている錦絵。そばに札の箱がある。',
+  printNote: '札を取り合う遊びは、250年以上前の絵にも描かれています。',
   history:
     '1947年12月、戦争が終わって2年後の群馬で、浦野匡彦は、まわりで育つ子どもたちに「明るく楽しく、そして希望のもてるもの」を与えたいと考えました。郷土かるたの題材は公募で集められ、18人の編纂委員が読み札にまとめました。',
   historyAfter: 'Karuta Town は、同じことを、紙のやりとりなしで、どの学級や町でもできるようにします。',
