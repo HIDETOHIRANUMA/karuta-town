@@ -41,8 +41,14 @@ const WORDS = {
   senora: 'sayn-YOR-uh', spanakopita: 'span-uh-KOH-puh-tuh', tofu: 'TOH-foo', 'wi-fi': 'WY-fy', yiayia: 'YAH-yah',
 };
 
+/** Short forms with a way of their own, and what a town's computer club writes on its cards. */
+const SHORT_FORMS = {
+  CUNY: 'KYOO-nee', MARTA: 'MAR-tuh', NOAA: 'NOH-uh', PhD: 'pee aych DEE', PhDs: 'pee aych DEEZ', 'Ph.D.': 'pee aych DEE', SUNY: 'SOO-nee',
+  CloudFront: 'KLOWD-fruhnt', CloudWatch: 'KLOWD-wahch', DynamoDB: 'DY-nuh-moh dee BEE', GitLab: 'GIT-lab', JSON: 'JAY-suhn', 'Next.js': 'nekst jay ESS', Postgres: 'POHST-gress', TikTok: 'TIK-tahk', TypeScript: 'TYP-skript',
+};
+
 const entries = (list: Record<string, string>) => Object.entries(list).map(([surface, reading]) => ({ surface, reading }));
 
-export const KNOWN_NAMES = entries({ ...PLACES, ...PEOPLE, ...WORDS });
+export const KNOWN_NAMES = entries({ ...PLACES, ...PEOPLE, ...WORDS, ...SHORT_FORMS });
 /** Without their accents these are other words. */
 export const KNOWN_WITH_ACCENTS = entries({ Jesús: 'hay-SOOSS', résumé: 'REZ-uh-may' });

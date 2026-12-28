@@ -45,8 +45,9 @@ export class EnglishLexicon {
     return word.length === 1 || word.slice(1) === word.slice(1).toUpperCase();
   }
 
-  /** "YMCA": the names of its letters, with the stress on the last. */
+  /** "YMCA", "IDs": the names of its letters, with the stress on the last. */
   letters(word: string): string {
+    if (/^[A-Z]+s$/.test(word)) return this.plural(this.letters(word.slice(0, -1)));
     const names = [...word].filter((c) => LETTERS.test(c)).map((c) => this.entry(c.toUpperCase(), 'g') ?? '');
     const light = withStress(names.join(''), 0);
     const last = light.lastIndexOf(SECONDARY);

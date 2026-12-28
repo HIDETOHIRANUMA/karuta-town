@@ -61,7 +61,7 @@ const ON_CARDS: ReadingEntry[] = Object.entries({
   弘法大師: 'こうぼうだいし', 弘法: 'こうぼう', 和太鼓: 'わだいこ', 大太鼓: 'おおだいこ', 夜神楽: 'よかぐら', 鹿踊り: 'ししおどり', 精霊流し: 'しょうろうながし', 大漁旗: 'たいりょうばた', 大凧: 'おおだこ', 大銀杏: 'おおいちょう',
   子守歌: 'こもりうた', 子守唄: 'こもりうた', 盆歌: 'ぼんうた', 盆唄: 'ぼんうた', 土人形: 'つちにんぎょう', 花時計: 'はなどけい', だんご汁: 'だんごじる', いちご狩り: 'いちごがり', 朝採れ: 'あさどれ', 直売所: 'ちょくばいじょ',
   富士山: 'ふじさん', 富士山麓: 'ふじさんろく', 富士山頂: 'ふじさんちょう', ほたる: 'ほたる', つばめ: 'つばめ', 茶摘み: 'ちゃつみ', 河原: 'かわら', 仔牛: 'こうし', 仔馬: 'こうま', 仔犬: 'こいぬ', 仔猫: 'こねこ',
-  語り部: 'かたりべ', 案内人: 'あんないにん', 座敷童子: 'ざしきわらし', 白鳥: 'はくちょう', 山女魚: 'やまめ', 秋桜: 'こすもす', 蒲公英: 'たんぽぽ', 二十四の瞳: 'にじゅうしのひとみ',
+  語り部: 'かたりべ', 案内人: 'あんないにん', 座敷童子: 'ざしきわらし', 白鳥: 'はくちょう', 山女魚: 'やまめ', 秋桜: 'こすもす', 蒲公英: 'たんぽぽ', 二十四の瞳: 'にじゅうしのひとみ', 'Wi-Fi': 'わいふぁい',
 }).map(([surface, reading]) => ({ surface, reading }));
 /** A kanji that stands alone on a card: 畑の土 is not ど, 赤い実 is not じつ. */
 const ALONE: Record<string, string> = { 土: 'つち', 実: 'み', 角: 'かど', 灯: 'ひ', 碑: 'ひ', 市場: 'いちば' };
@@ -109,10 +109,13 @@ function saidKana(m: Morpheme): string {
   return m.kind !== '動詞' && m.detail !== '固有名詞' && KANA_ONLY.test(m.text) ? spokenKana(said) : said;
 }
 
+/** Names in Latin letters that are said as words. Everything else is said letter by letter: NHK, PTA. */
+const LATIN: Record<string, string> = { amplify: 'あんぷりふぁい', instagram: 'いんすたぐらむ', iphone: 'あいふぉん', ipad: 'あいぱっど', line: 'らいん', ok: 'おっけー', tiktok: 'てぃっくとっく', wifi: 'わいふぁい', youtube: 'ゆーちゅーぶ' };
+
 /** How a word outside the dictionary is read, or "" when nothing can tell. */
 function unlisted(text: string, splitter: Splitter): string {
   if (KANA_ONLY.test(text)) return toHiragana(text);
-  if (/^[A-Za-z]+$/.test(text)) return letterNames(text);
+  if (/^[A-Za-z]+$/.test(text)) return LATIN[text.toLowerCase()] ?? letterNames(text);
   if ([...text].length < 2) return '';
   return [...text].map((c) => (KANA_ONLY.test(c) ? toHiragana(c) : toHiragana(splitter.split(c)[0]?.spelled ?? ''))).join('');
 }

@@ -66,8 +66,18 @@ const PIECE = new RegExp(
   'uyi',
 );
 
-/** "A&W", "R & B" */
-const LETTER_PAIR = /(\p{Lu}{1,2})(\s?&\s?)(\p{Lu}{1,2})(?!\p{L})/uy;
+/** "A&W", "R & B", "M&Ms" */
+const LETTER_PAIR = /(\p{Lu}{1,2})(\s?&\s?)(\p{Lu}{1,2}s?)(?!\p{L})/uy;
+/** Said letter by letter in capitals, though the dictionaries have a word that looks the same: "an ID", "the ER". */
+const SPELLED = /^(AA|AD|AWS|CO|EMS|ER|GI|GIS|HMS|ID|LA|LED|PA|RA|TA|UPS|US)s?$/;
+/** "Gary, IN" is Gary, Indiana. */
+const STATES: Record<string, string> = {
+  AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California', CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia', HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois',
+  IN: 'Indiana', IA: 'Iowa', KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland', MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri', MT: 'Montana',
+  NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey', NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio', OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania',
+  PR: 'Puerto Rico', RI: 'Rhode Island', SC: 'South Carolina', SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont', VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+};
+const AFTER_TOWN = /\p{Lu}[\p{L}\p{M}'’.-]*,\s*$/u;
 /** "Part II" is two; a queen or a grandson is the second. */
 const COUNTED = /\b(war|part|chapter|act|book|phase|bowl|volume|type|stage|level|class|grade|apollo|rocky)\s+$/i;
 
@@ -149,8 +159,9 @@ function* pieces(card: string, names: Map<number, Named> = new Map()): Generator
     else if (kind === 'pause') yield { ...here, kind: 'pause', say: /[-–—]/.test(written) ? '—' : /\.{2,}|…/.test(written) ? '…' : written[0].replace(':', ',') };
     else if (short) yield words(inFull(short.toLowerCase(), afterName, next));
     else if (kind === 'word' && /^['’]n$/i.test(written)) yield words('an');
-    // "US mail", "Vitamin A" (but "Once Upon A Time")
-    else if (kind === 'word' && (written === 'US' || (written === 'A' && afterName && /^\s*($|[,.;:!?/])/.test(next)))) yield { ...here, kind: 'letters', say: written };
+    else if (kind === 'word' && written in STATES && AFTER_TOWN.test(card.slice(0, here.start))) yield words(STATES[written]);
+    // "US mail", "POW memorial" (but "POW!"), "Vitamin A" (but "Once Upon A Time")
+    else if (kind === 'word' && (SPELLED.test(written) || (written === 'POW' && !next.startsWith('!')) || (written === 'A' && afterName && /^\s*($|[,.;:!?/])/.test(next)))) yield { ...here, kind: 'letters', say: written };
     else if (kind === 'word' && /^WW(II?|[12])$/.test(written)) yield words(`World War ${/II|2/.test(written) ? 'Two' : 'One'}`);
     else if (kind === 'word' && written === 'I' && /\bworld war\s+$/i.test(text.slice(0, here.start))) yield words('one');
     else if (kind === 'word' && afterName && written.length > 1 && written in ROMAN) yield words(COUNTED.test(text.slice(0, here.start)) ? cardinal(ROMAN[written]) : `the ${ordinal(ROMAN[written])}`);

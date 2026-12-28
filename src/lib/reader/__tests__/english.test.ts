@@ -53,10 +53,16 @@ describe.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('
     expect(says(card, word)).toBe(said);
   });
   it.each([
+    ['the AWS team', 'AWS', 'ay-duhb-uhl-yoo-ES'], ['my library ID', 'ID', 'eye-DEE'], ['two lost IDs', 'IDs', 'eye-DEEZ'], ['the YMCA pool', 'YMCA', 'wy-em-see-AY'], ['she has a PhD', 'PhD', 'pee-aych-DEE'],
+    ['the POW memorial', 'POW', 'pee-oh-DUHB-uhl-yoo'], ['POW! goes the drum', 'POW', 'pow'], ['we moved from LA', 'LA', 'el-AY'], ['fa la la', 'la', 'lah'], ['come in, ME too', 'ME', 'mee'], ['NASA came to school', 'NASA', 'NAS-uh'],
+  ])('%s: the short form %s is %s', (card, word, said) => {
+    expect(says(card, word)).toBe(said);
+  });
+  it.each([
     ['St. Paul on Main St.', 'Saint Paul on Main Street.'], ['Main St parade', 'Main Street parade'], ['Mount St. Helens', 'Mount Saint Helens'],
     ['Dr. Lee on Maple Dr.', 'Doctor Lee on Maple Drive.'], ['Rte. 66 at 5th Ave', 'Route sixty-six at fifth Avenue'], ['#7 is 5 ft. tall', 'number seven is five feet tall'],
     ['2½ miles, ½ a pie, 1/2 mile', 'two and a half miles, half a pie, one half mile'], ['50¢, 72°F, a 2x4', 'fifty cents, seventy-two degrees, a two by four'],
-    ['World War II', 'World War Two'], ['Queen Elizabeth II', 'Queen Elizabeth the second'], ['RAIN ON THE HILL', 'rain on the hill'],
+    ['Gary, IN and Salem, OR', 'Gary, Indiana and Salem, Oregon'], ['World War II', 'World War Two'], ['Queen Elizabeth II', 'Queen Elizabeth the second'], ['RAIN ON THE HILL', 'rain on the hill'],
   ])('%s is read as %s', (written, inFull) => {
     expect(speech(written).sounds).toBe(speech(inFull).sounds);
   });

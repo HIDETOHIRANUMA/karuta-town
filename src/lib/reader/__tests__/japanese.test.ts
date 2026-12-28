@@ -57,6 +57,10 @@ describe('a Japanese card', () => {
     expect(read('風峰の 丘', [{ surface: '風峰', reading: 'かざみね' }])).toBe('風峰=かざみね* の=の 丘=おか');
     expect(read('風峰の 丘', [], 'かざみねの おか')).toBe('風峰=かざみね の=の 丘=おか');
   });
+  it('says a short form by its letters, unless everybody says it as a word', () => {
+    expect(read('PTAの バザー')).toMatch(/^PTA=ぴーてぃーえー/);
+    expect(read('Wi-Fiが とどく')).toMatch(/^Wi-Fi=わいふぁい /);
+  });
   it('keeps a name written in hiragana whole, and the words after it', () => {
     expect(read('かざみねの橋')).toBe('かざみね=かざみね の=の 橋=はし');
     expect(read('はしれ みなかみの川')).toMatch(/の=の 川=かわ$/);
