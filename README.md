@@ -74,6 +74,9 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 - **Play night.** The phone becomes the reader: shuffle, read, show the picture, keep score. Every
   voice and approved photo is fetched first, so the game keeps going when the school Wi-Fi drops.
 - **Share it.** A public listening page with only the approved cards, photos and voices.
+- **No mouse needed.** Teaching a word and running a whole play night work from the keyboard alone,
+  page names and errors are announced to screen readers, and
+  [axe](https://github.com/dequelabs/axe-core) finds no fault on any page, in either language.
 - **Try it in one tap.** A sandbox deck in Japanese or English, with a short guide through the whole
   loop, that deletes itself after three days.
 
