@@ -38,6 +38,7 @@ describe.skipIf(!existsSync(path.join(model, 'ready')))('what a town types for a
     // letters that can be read in two ways
     ['Worcester', 'WUSS-ter', 'WUUS-ter'], ['Worcester', 'wooster', 'WUUS-ter'], ['Athens', 'AY-thens', 'AY-thenz'], ['Dubuque', 'duh-BYOOK', 'duh-BYOOK'], ['Toledo', 'tolido', 'tuh-LEE-doh'], ['Massillon', 'MASS-ih-lon', 'MAS-ih-luhn'],
     ['Michigan', 'MISH-i-gun', 'MISH-ih-guhn'], ['Colfax', 'colefax', 'KOHL-faks'], ['Delhi', 'DEL-high', 'DEL-hye'], ['Milan', 'MY-lun', 'MY-luhn'], ['Dallas', 'DAL-us', 'DAL-uhs'],
+    ['Dubuque', 'da-BUKE', 'duh-BYOOK'], ['Holstein', 'HOL-steen', 'HOHL-steen'], ['Lineville', 'lineville', 'LYNE-vil'], ['Kimballton', 'kimbleton', 'KIM-buhl-tuhn'], ['Owasa', 'owahsa', 'oh-WAH-suh'],
     // two words on the card
     ['San Rafael', 'san ruh fell', 'san ruh-FEL'], ['El Cajon', 'el ka hone', 'el kuh-HOHN'], ['Des Moines', 'demoyn', 'duh-MOYN'], ['Des Moines', 'duh moyn', 'duh moyn'], ['Arkansas City', 'ar kansas city', 'ar-KAN-zuhs SIT-ee'], ['Lake Orion', 'lake OR ee un', 'layk OR-ee-uhn'],
   ])('%s, as "%s", is %s', (surface, reading, said) => {
@@ -49,6 +50,9 @@ describe.skipIf(!existsSync(path.join(model, 'ready')))('what a town types for a
       const sounds = respelled(reading, surface, lexicon);
       expect([surface, plainly(respelled(respelling(sounds, lexicon), surface, lexicon))]).toEqual([surface, plainly(sounds)]);
     }
+  });
+  it.each([['Brice', 'bryce'], ['Einstein', 'EYEN-styne'], ['Cairo', 'KY-roh'], ['Mansfield', 'MANSS-feeld'], ['Joan', 'joan']])('shows %s as %s', (name, shown) => {
+    expect(respelling(lexicon.say(name)!, lexicon)).toBe(shown);
   });
   it('is quick, whatever is typed', () => {
     const start = performance.now();

@@ -258,8 +258,8 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
             <button type="button" className="btn btn-solid" onClick={teach} disabled={saving || unchanged || !reading.trim()}>
               {t('fix.teach')}
             </button>
+            {lang === 'en' ? <p id={loudId} className={styles.hint}>{t('fix.loud')}</p> : null}
           </div>
-          {lang === 'en' ? <p id={loudId} className={styles.hint}>{t('fix.loud')}</p> : null}
           {fixError ? <p role="alert" className={styles.error}>{fixError}</p> : null}
         </div>
       ) : null}

@@ -1,7 +1,7 @@
 // A name typed in one piece, "albeeuh" or "dekora", cut where people clap: al-bee-uh, de-ko-ra.
 
 /** Letters that stand for one vowel. Before another vowel "ah" and "aw" give their last letter away: ma-has-ka, wa-wo-na. */
-const VOWEL = /^(?:eigh|igh|eye|aw(?![aeiou])|[aeio]h(?![aeiou])|uh|a[aeiuy]|e[aeiuwy]|ie(?![aou])|o[aeiouwy]|u[eiu]|[aeiouy])/;
+const VOWEL = /^(?:eigh|igh|eye|aw(?![aeiou])|[aeio]h(?![aeiou])|uh|a[aeiuy]|e[aeiuwy]|ie(?![aou])|o(?:[aeiouy]|w(?!ah|ay|aw|ee|oo|uh|eye))|u[eiu]|[aeiouy])/;
 const CONSONANT = /^(?:tch|dge|ch|ck|dh|gh|kh|ng|ph|qu|sh|th|wh|zh|[^aeiou])/;
 /** Two consonants that start a syllable together: a-pple is ap-ple, but o-tron-to. */
 const TOGETHER = /^(?:[bcfgkp]l|(?:[bcdfgkpt]|ph|sh|th)r|[dgkt]w|[bcdfghkmnpv]y(?:oo|u|ew))$/;

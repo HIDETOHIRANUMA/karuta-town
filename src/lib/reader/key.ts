@@ -49,7 +49,8 @@ export function byKey(written: string, last = true): string {
   let out = '';
   for (let i = 0; i < part.length; ) {
     if (i === named) {
-      out += NAMED[part[i]];
+      // "buke", "mute"
+      out += part[i] === 'u' && /[bfhkmpv]$/.test(out) ? 'ju' : NAMED[part[i]];
       i++;
       continue;
     }
@@ -69,7 +70,7 @@ export function byKey(written: string, last = true): string {
         const rest = part.slice(i);
         // "ball", "bald", "old", "wash"
         if (/^al(?:[dkt]|l$)/.test(rest)) out += 'ɔ';
-        else if (/^ol[dkt]/.test(rest)) out += 'O';
+        else if (/^ol[bdkmst]/.test(rest)) out += 'O';
         else if (/^a(?:[bdlpst]|n(?![gk]))/.test(rest) && out.endsWith('w')) out += 'ɑ';
         else out += (rest.length > 1 ? SHORT : LONG)[part[i]];
         i++;
@@ -96,7 +97,7 @@ export const KEYED = /uh|ah|oh|eh|ih|aw|ay|ee|oy|uu|zh|dh|eye|(?<![aeiou])ur$/;
 /** Small words that people do put into a name, against the key: "DEL-hi". */
 const MEANT: Record<string, string> = { anna: 'ˈænə', hi: 'hˈI', i: 'ˈI', john: 'ʤˈɑn', leigh: 'lˈi', u: 'jˈu' };
 /** And words of the dictionary that nobody means by a piece of a name: not dal the lentils in "DAL-us", not then in "AY-thens". */
-const NOT_MEANT = new Set('beth brut chi crus cum dal dos gib has hir his hom hon kris lur mic moe moi mot pas pes pir pul raj rav sant saz sev sherd shul soc sol som sou tach than that the them then they this thus tur vav veg vins wap was zir'.split(' '));
+const NOT_MEANT = new Set('beth brut chi crus cum dal dos gib has hir his hom hon kris lur mic moe moi mot pas pes pir pul raj rav sant saz sev sherd shul soc sol som sou tach than that the them then they this tho thus tur vav veg vins wap was zir'.split(' '));
 
 export const vowelsOf = (sounds: string) => [...sounds].filter(isVowel).length;
 

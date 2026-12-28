@@ -35,20 +35,25 @@ function beatsIn(word: string, lexicon: EnglishLexicon): number {
 /** The parts of a typed spelling, cut at its spaces and hyphens, and where capitals begin and end: "wahDEEnuh". */
 function partsOf(reading: string, surface: string, lexicon: EnglishLexicon): string[] {
   const parts = reading.split(/[^A-Za-z']+|(?<=[a-z])(?=[A-Z]{2})|(?<=[A-Z]{2})(?=[a-z])/).map((p) => p.replaceAll("'", '')).filter(Boolean);
+  if (parts.length > 1) return parts;
+  // "lineville", "kimbleton": the e belongs to the first half.
+  const [, town, ending] = /^(.*[aeiouy][^aeiouy]+e)(ville?|f(?:ie|ee)ld|wood|port|town|dale|view|side|brook|ford|land|burg|(?<=le)t(?:o|u|uh)n)$/i.exec(parts[0] ?? '') ?? [];
+  if (town) return [town, ending];
   // "colefax" has two syllables, as Colfax has: cole-fax.
-  const [, front, back] = (parts.length === 1 && /^(.*[aeiouy][^aeiouy]+e)([^aeiouy].*)$/.exec(parts[0].toLowerCase())) || [];
-  if (!front) return parts;
+  const [, front, back] = /^(.*[aeiouy][^aeiouy]+e)([^aeiouy].*)$/i.exec(parts[0] ?? '') ?? [];
   const beats = beatsIn(surface, lexicon);
-  return claps(parts[0].toLowerCase()).length > beats && claps(front).length + claps(back).length === beats ? [front, back] : parts;
+  const clapped = (part: string) => claps(part.toLowerCase()).length;
+  return front && clapped(parts[0]) > beats && clapped(front) + clapped(back) === beats ? [front, back] : parts;
 }
 
 /**
  * Where a spelling can be read in two ways, the town means the one the dictionary has there:
- * "oo" as in book for Worcester, "th" as in then for Wethersfield, "do" for Dumont.
+ * "oo" as in book for Worcester, "th" as in then for Wethersfield, "do" for Dumont, "ol" as in old for Holstein.
  */
 function settled(sounds: string, text: string, usual: string, name: string, lexicon: EnglishLexicon): string {
   if (name.includes('ð') !== name.includes('θ')) sounds = sounds.replace(/[θð]/, name.includes('ð') ? 'ð' : 'θ');
   if (usual === 'u' && (/oo/.test(text) || /^(?:do|to)$/.test(text))) return sounds.replace(/[ʊO]/, 'u');
+  if (usual === 'O' && /^[^aeiou]*ol$/.test(text)) return sounds.replace('ɑ', 'O');
   const book = usual === 'ʊ' ? /oo|u[^h]/.test(text) : text.includes('oo') && everyday(text.replace(/s$/, ''), lexicon)?.includes('ʊ');
   return book ? sounds.replace(/[uʌ]/, 'ʊ') : sounds;
 }

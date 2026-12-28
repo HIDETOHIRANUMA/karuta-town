@@ -42,7 +42,7 @@ describe.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('
   });
   it.each([
     ['the wind winds the flag', 'wind', 'wind'], ['the wind winds the flag', 'winds', 'wyndz'], ['the creek winds through town', 'winds', 'wyndz'], ['north wind that smells of snow', 'wind', 'wind'],
-    ['we live above the shop', 'live', 'liv'], ['we dance to live music', 'live', 'lyv'], ['she lives alone', 'lives', 'livz'], ['the lives we led', 'lives', 'lyvz'],
+    ['we live above the shop', 'live', 'liv'], ['we dance to live music', 'live', 'lyve'], ['she lives alone', 'lives', 'livz'], ['the lives we led', 'lives', 'lyvz'],
     ['shops close at five', 'close', 'klohz'], ['a close race', 'close', 'klohs'], ['Close the gate', 'Close', 'klohz'], ['close to home', 'close', 'klohs'],
     ['Grandpa read the tide table', 'read', 'red'], ['kids read to dogs', 'read', 'reed'], ['a tear in the sail', 'tear', 'tair'], ['a tear in her eye', 'tear', 'teer'],
     ['the bass drum is loud', 'bass', 'bays'], ['bass jump on the lake', 'bass', 'bas'], ['the tugboat’s bow', 'bow', 'bou'], ['a red bow', 'bow', 'boh'],
@@ -81,8 +81,8 @@ describe.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('
     }
   });
   it.each([
-    ['The incline / climbs Mt. Washington', 'incline', 'IN-klyn'], ['tours of the mill', 'tours', 'toorz'], ['Boise in the snow', 'Boise', 'BOY-see'],
-    ['Up the hill / incline up Mt. Washington', 'incline', 'IN-klyn'], ['a saguaro at dusk', 'saguaro', 'suh-WAHR-oh'], ['MoonPies fly', 'MoonPies', 'MOON-pyz'],
+    ['The incline / climbs Mt. Washington', 'incline', 'IN-klyne'], ['tours of the mill', 'tours', 'toorz'], ['Boise in the snow', 'Boise', 'BOY-see'],
+    ['Up the hill / incline up Mt. Washington', 'incline', 'IN-klyne'], ['a saguaro at dusk', 'saguaro', 'suh-WAHR-oh'], ['MoonPies fly', 'MoonPies', 'MOON-pyze'],
   ])('%s: %s is %s', (card, word, said) => {
     expect(says(card, word)).toBe(said);
   });

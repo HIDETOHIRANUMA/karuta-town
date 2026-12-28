@@ -9,7 +9,7 @@ const CONSONANT_SPELLING: Record<string, string> = { ʧ: 'ch', ʃ: 'sh', ʒ: 'zh
 /** Spellings to try for each vowel, the plainest first; one that reads back wrong is passed over. */
 const VOWEL_SPELLING: Record<string, { open: string[]; closed: string[] }> = {
   A: { open: ['ay'], closed: ['ay'] },
-  I: { open: ['y', 'ye'], closed: ['y'] },
+  I: { open: ['y', 'ye'], closed: ['y_e', 'y'] },
   O: { open: ['oh'], closed: ['oh', 'oa'] },
   W: { open: ['ow', 'ou'], closed: ['ow', 'ou'] },
   Y: { open: ['oy'], closed: ['oy'] },
@@ -77,8 +77,9 @@ export function respelling(sounds: string, lexicon: EnglishLexicon): string {
         const spell = (list: string[]) => list.map((c) => CONSONANT_SPELLING[c] ?? c).join('');
         // "eye" stands alone, "y" follows a consonant: EYE-luhnd, KY-roh.
         const vowels = s.vowel === 'I' && !s.onset.length ? ['eye'] : rhotic || VOWEL_SPELLING[s.vowel]?.[coda.length ? 'closed' : 'open'] || ['uh'];
-        // A last s that would be heard as z is doubled: MANSS-feeld.
-        const tries = vowels.flatMap((v) => [spell(s.onset) + v + spell(coda), spell(s.onset) + v + spell(coda).replace(/s$/, 'ss')]);
+        // LYNE-vil, but MYND. A last s that would be heard as z is doubled, MANSS-feeld, or written ce: BRYCE.
+        const written = vowels.filter((v) => !v.includes('_') || coda.length === 1).map((v) => (v.includes('_') ? v.replace('_', spell(coda)) : v + spell(coda)));
+        const tries = written.flatMap((v) => [spell(s.onset) + v, spell(s.onset) + v.replace(/s$/, 'ss').replace(/se$/, 'ce')]);
         const want = plainly([...s.onset, s.vowel, ...s.coda].join(''));
         const heard = (t: string) => everyday(t, lexicon) ?? byKey(t, last);
         const text = tries.find((t) => plainly(heard(last && i > 0 && s.stress !== PRIMARY ? inPassing(t) : t)) === want) ?? tries[0];
