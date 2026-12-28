@@ -7,7 +7,7 @@
 **A class, a club or a whole town writes its own karuta card game, one letter per person, and
 teaches the reading voice how to say its own place names.**
 
-[Open the app](https://APP_URL) · [Watch the 3-minute demo](https://VIDEO_URL) ·
+[Open the app](https://karuta-town.amplify.app) · [Watch the 3-minute demo](https://VIDEO_URL) ·
 [Read the build story](https://ARTICLE_URL)
 
 Category: **Personal Expression** · Runs on AWS Amplify Gen 3's free Basic plan, and on nothing
@@ -155,7 +155,7 @@ flowchart LR
 - **Server routes do only what a browser must not**: voicing cards, handing out photos, seat codes,
   invites, sandbox decks and cleanup.
 - **Clips and photos live in Postgres.** A card's voice is about 50 KB and a photo at most 300 KB,
-  so a whole deck with a picture on every card takes around ten megabytes, and there is no bucket to
+  so even a whole deck with a picture on every card stays within 20 MB, and there is no bucket to
   secure. What is behind a clip's address never changes, so Amplify's edge keeps it after the first
   play and the next listener doesn't wake the server at all.
 - **No WebSockets and no cron inside the app**: the board polls every six seconds while someone is
@@ -205,7 +205,21 @@ All of this is in [`migrations/`](migrations/) and tested on every push against 
 
 ## Running cost
 
-<!-- COST: fill in from the live app before publishing: active CPU per new card, GB-seconds, BCU-hours, storage, December bill. -->
+Nothing: $0 a month. The app runs on Amplify's Basic plan and uses no other AWS service, and
+"Amplify never bills you on Basic" ([pricing](https://aws.amazon.com/amplify/pricing/), read on
+28 December 2026): an allowance that runs out pauses that part of the app until the next month. So what
+the app spends is allowance. Measured on the live site on 28 December 2026:
+
+| | Takes | Allowance a month |
+|---|---|---|
+| Voicing a new English card (6.4 s of speech) | 1.4 s of processor time | 5 vCPU-hours, builds included |
+| Voicing a new Japanese card (4.9 s of speech) | 5.2 s of processor time | the same 5 hours |
+| Playing a card again | nothing: the edge has it | 1 million requests |
+| A ten-minute visit (the database goes back to sleep five minutes later) | 0.125 BCU-hours | 100 BCU-hours, or 200 hours awake |
+| A 44-card deck with a voice and a photo on every card | 20 MB at most | 1 GB of database |
+
+Voicing stops at half of the processor time, which is about 6,400 new English cards or 1,700 Japanese
+ones a month. After that the listener's own device reads. The daily job prints how far along the month is.
 
 ## Run it yourself
 
