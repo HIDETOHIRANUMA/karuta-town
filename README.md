@@ -121,12 +121,12 @@ Four things fall out of that:
    style, so the box starts with what the voice says now.
 
 **How much does it get wrong?** Each reader was tested on 128 new cards, written without sight of its
-rules, and every word was checked. In English 98 words in 100 came out right, and three cards in four
-had no mistake at all. In Japanese it was 97 words in 100, and four cards in five. Two in three of the
-misses were names: Cairo in Illinois, Versailles in Kentucky, Boise, 谷中, 四万十. The rules have since
-learned the ones everybody agrees on; the rest are the town's to teach. With the reading written on
-the card, all but one of the Japanese cards came out right, and that one was a bug, since mended. This
-counts sounds. The melody of a word is left to the voice, and was not checked.
+rules, and every word was checked. In English 98 words in 100 came out right, in Japanese 97, and in
+both three cards in four had no mistake at all. Three in five of the misses were names: Cairo in
+Illinois, Versailles in Kentucky, Boise, 谷中, 四万十. The rules have since learned the ones everybody
+agrees on; the rest are the town's to teach. With the reading written on the card, all but one of the
+Japanese cards came out right, and that one was a bug, since mended. This counts sounds. The melody of
+a word is left to the voice, and was not checked.
 
 ## How it fits together
 
