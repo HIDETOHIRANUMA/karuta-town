@@ -143,14 +143,14 @@ flowchart LR
     SSR["Server routes<br/>and the reader:<br/>dictionaries, two voice models"]
     PG[("Postgres 17<br/>cards, reading books,<br/>clips, photos<br/>row level security")]
   end
-  GH["GitHub Actions<br/>checks, daily keep-alive"]
+  GH["GitHub Actions<br/>checks, a daily visit"]
 
   UI -->|claims, cards, readings| API --> PG
   UI -->|clip audio| EDGE -->|first time only| SSR
   UI -->|voice a card| SSR -->|clips, photos| PG
   IMG --> SSR
   UI -.-> OWN
-  GH -->|health, cleanup| SSR
+  GH -->|cleanup| SSR
 ```
 
 - **The browser talks to the database directly**, through the Amplify Data API, as the signed-in
@@ -162,8 +162,8 @@ flowchart LR
   secure. What is behind a clip's address never changes, so Amplify's edge keeps the sound after the
   first play. Hearing a card again costs one look-up, and no voicing.
 - **No WebSockets and no cron inside the app**: the board polls every six seconds while someone is
-  using it, and a GitHub Actions schedule calls the health and cleanup routes once a day. Its log
-  says how much of the voice's share of the month is used.
+  using it, and a GitHub Actions schedule calls the cleanup route once a day. Its log says how much
+  of the voice's share of the month is used.
 - **It stays inside the free plan's allowances**, because on Amplify's Basic plan an allowance that
   runs out pauses that part of the app until the next month
   ([pricing](https://aws.amazon.com/amplify/pricing/)). The front pages are static files, a deck
@@ -254,12 +254,12 @@ RLS_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres npm run test:rl
 **With the real backend on your own machine** (Docker, and the AWS CLI; no AWS account needed):
 
 ```bash
-printf 'KT_SEAT_SECRET=%s\nKT_CLEANUP_SECRET=%s\n' "$(openssl rand -hex 32)" "$(openssl rand -hex 32)" > .env.local
+printf 'KT_SEAT_SECRET=%s\n' "$(openssl rand -hex 32)" > .env.local
 aws amplifygen3 local run
 ```
 
 **On AWS**: [`infra/README.md`](infra/README.md) walks through the least-privilege role, the app,
-the two secrets and the first deploy.
+the one secret and the first deploy.
 
 **The landing-page demo** plays static clips from `public/voice/`, so it wakes the server only for a
 visitor who types a spelling of their own. They are voiced the same way as a card in a real deck:

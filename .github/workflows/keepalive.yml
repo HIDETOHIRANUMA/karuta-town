@@ -1,8 +1,10 @@
-name: Keep alive
+name: Daily visit
 
-# Once a day: one database read so the free-plan backend never sits unused for a week, and the
-# cleanup of try-it decks older than three days. Needs the repository variable KT_SITE_URL and,
-# for the cleanup, the repository secret KT_CLEANUP_SECRET. No AWS credentials are involved.
+# Once a day the app gets a visit that clears what is due: try-it decks older than three days,
+# voice clips nobody asks for any more, yesterday's counts. It also reads the database, so the
+# free-plan backend never sits unused for a week and pauses. The answer, printed in the log, says
+# how much of the voice's share of the month is used. No secret and no AWS credentials.
+# In a copy of this repository, put your own address here.
 
 on:
   schedule:
@@ -11,27 +13,17 @@ on:
 
 permissions: {}
 
+env:
+  SITE: https://karuta-town.amplify.app
+
 jobs:
-  ping:
+  visit:
     runs-on: ubuntu-latest
-    if: ${{ vars.KT_SITE_URL != '' }}
-    env:
-      SITE: ${{ vars.KT_SITE_URL }}
     steps:
-      - name: Health
-        run: curl -fsS --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors "$SITE/api/health"
-      - name: Clean up old try-it decks
-        env:
-          CLEANUP_SECRET: ${{ secrets.KT_CLEANUP_SECRET }}
-        run: |
-          if [ -z "$CLEANUP_SECRET" ]; then
-            echo "KT_CLEANUP_SECRET is not set, so nothing is cleaned up."
-            exit 0
-          fi
-          # One request works for half a minute at most and says whether it left something.
+      # One request works for half a minute at most and says whether it left something.
+      - run: |
           for round in 1 2 3 4 5 6 7 8 9 10; do
-            answer=$(curl -fsS --max-time 90 --retry 2 --retry-delay 30 -X POST \
-              -H "x-kt-cleanup: $CLEANUP_SECRET" "$SITE/api/cleanup")
+            answer=$(curl -fsS --max-time 90 --retry 3 --retry-delay 20 --retry-all-errors -X POST "$SITE/api/cleanup")
             echo "$answer"
             case "$answer" in *'"more":true'*) ;; *) break ;; esac
           done

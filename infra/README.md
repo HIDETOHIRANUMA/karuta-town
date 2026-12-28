@@ -3,7 +3,7 @@
 Karuta Town is one Amplify Gen 3 app with its own backend and nothing beside it: no bucket, no voice
 service, no queue. Amplify never bills on its Basic plan, and the app's logs (0.3 MB on a day full
 of deploys) stay far below the 5 GB a month CloudWatch takes for free. What is left to do by hand is
-one narrow role per environment and two secrets.
+one narrow role per environment and one secret.
 
 | File | What it is |
 |---|---|
@@ -31,9 +31,9 @@ aws amplifygen3 create --name <app>
 aws amplifygen3 env edit --env preview --role-arn arn:aws:iam::<account>:role/<app>-preview-amplify
 aws amplifygen3 env edit --env production --role-arn arn:aws:iam::<account>:role/<app>-production-amplify
 
-# 3. Two secrets, generated once per environment and never committed.
+# 3. One secret, generated once per environment and never committed.
 openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_SEAT_SECRET --secret -e preview
-openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_CLEANUP_SECRET --secret -e preview
+openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_SEAT_SECRET --secret -e production
 
 # 4. Deploy: preview first, then production.
 aws amplifygen3 deploy -e preview
@@ -70,11 +70,10 @@ and production share one backend's allowance. `aws amplifygen3 app get --app <ap
   database tests now sign in the same way.
 - **An unused free-plan backend pauses after seven days**, so something has to visit.
 
-## The daily keep-alive
+## The daily visit
 
-[`.github/workflows/keepalive.yml`](../.github/workflows/keepalive.yml) calls `/api/health` once a
-day, so the database is used at least once a week, and `/api/cleanup`, which deletes try-it decks
-older than three days together with their photos and guest accounts, clips nobody has asked for in a
-month or two, and the counts of the day before. Set the repository variable
-`KT_SITE_URL` and the repository secret `KT_CLEANUP_SECRET` (the same value as the app's) to turn it
-on. It needs no AWS credentials.
+[`.github/workflows/keepalive.yml`](../.github/workflows/keepalive.yml) calls `/api/cleanup` once a
+day. That uses the database, so it never sits idle for a week, and clears what is due: try-it decks
+older than three days with their photos and guest accounts, clips nobody has asked for in a month or
+two, and the counts of the day before. It needs no secret and no AWS credentials, because the route
+does only what is due anyway, and 40 times a day at most. Put your own site's address in the file.
