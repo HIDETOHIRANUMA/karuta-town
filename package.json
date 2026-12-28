@@ -2,11 +2,19 @@
   "name": "karuta-town",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "dev": "next dev",
+    "dev:fake": "KT_FAKE_BACKEND=1 next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run src",
+    "test:rls": "vitest run tests/rls"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

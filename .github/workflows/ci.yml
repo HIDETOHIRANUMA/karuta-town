@@ -1,0 +1,46 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      # A plain Postgres 17 for the row level security tests. tests/rls/emulate-amplify.sql adds
+      # a small stand-in for the roles and auth.uid() that Amplify's backend provides.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: pw
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Database rules
+        run: npm run test:rls
+        env:
+          RLS_DATABASE_URL: postgres://postgres:pw@localhost:5432/postgres
+      - name: Production build (in-browser stand-in backend)
+        run: npm run build
+        env:
+          KT_FAKE_BACKEND: "1"

@@ -76,7 +76,7 @@ export default async function Home() {
               <a className="btn btn-solid btn-big" href="#demo">
                 {c.ctaDemo}
               </a>
-              <Link className="btn btn-big" href="/sandbox">
+              <Link className="btn btn-big" href="/try">
                 {c.ctaSandbox}
               </Link>
             </div>
@@ -271,7 +271,7 @@ export default async function Home() {
               <Link className="btn btn-solid btn-big" href="/decks/new">
                 {c.ctaStart}
               </Link>
-              <Link className="btn btn-big" href="/sandbox">
+              <Link className="btn btn-big" href="/try">
                 {c.ctaSandbox}
               </Link>
             </div>

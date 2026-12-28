@@ -14,7 +14,7 @@ export const env = {
   publishableKey: () => need('AMPLIFY_BACKEND_PUBLISHABLE_KEY'),
   bucket: () => need('BUCKET_NAME'),
   bucketRegion: () => process.env.BUCKET_REGION || process.env.AWS_REGION || 'us-east-1',
-  /** Polly and Rekognition run in the app's own region unless told otherwise. */
+  /** Polly runs in the app's own region unless told otherwise. */
   awsRegion: () => process.env.KT_AWS_REGION || process.env.AWS_REGION || 'us-east-1',
   /** HMAC key for seat codes, so a leaked code hash can't be guessed back offline. */
   seatSecret: () => need('KT_SEAT_SECRET'),

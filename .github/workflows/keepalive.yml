@@ -1,0 +1,32 @@
+name: Keep alive
+
+# Once a day: one database read so the free-plan backend never sits unused for a week, and the
+# cleanup of try-it decks older than three days. Needs the repository variable KT_SITE_URL and,
+# for the cleanup, the repository secret KT_CLEANUP_SECRET. No AWS credentials are involved.
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    if: ${{ vars.KT_SITE_URL != '' }}
+    env:
+      SITE: ${{ vars.KT_SITE_URL }}
+    steps:
+      - name: Health
+        run: curl -fsS --max-time 30 --retry 3 --retry-delay 20 --retry-all-errors "$SITE/api/health"
+      - name: Clean up old try-it decks
+        env:
+          CLEANUP_SECRET: ${{ secrets.KT_CLEANUP_SECRET }}
+        run: |
+          if [ -z "$CLEANUP_SECRET" ]; then
+            echo "KT_CLEANUP_SECRET is not set, so nothing is cleaned up."
+            exit 0
+          fi
+          curl -fsS --max-time 120 --retry 2 --retry-delay 30 -X POST \
+            -H "x-kt-cleanup: $CLEANUP_SECRET" "$SITE/api/cleanup"

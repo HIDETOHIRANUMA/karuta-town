@@ -1,7 +1,7 @@
 // Row level security and trigger rules, tested on a plain Postgres 17 with a small stand-in
 // for Amplify's auth schema (emulate-amplify.sql). Run with:
 //   RLS_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres npx vitest run tests/rls
-// The same rules are checked again through the real Data API (scripts/check-policies.ts).
+// CI runs them on every push (.github/workflows/ci.yml).
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

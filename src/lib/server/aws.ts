@@ -10,7 +10,8 @@ let polly: PollyClient | null = null;
 let rekognition: RekognitionClient | null = null;
 const s3c = () => (s3 ??= new S3Client({ region: env.bucketRegion() }));
 const pollyc = () => (polly ??= new PollyClient({ region: env.awsRegion() }));
-const rekc = () => (rekognition ??= new RekognitionClient({ region: env.awsRegion() }));
+// Rekognition reads the photo straight from S3, which only works in the bucket's own region.
+const rekc = () => (rekognition ??= new RekognitionClient({ region: env.bucketRegion() }));
 
 export const storage = {
   async exists(key: string): Promise<boolean> {
