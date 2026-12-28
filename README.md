@@ -13,6 +13,10 @@ teaches the reading voice how to say its own place names.**
 Category: **Personal Expression** · Runs on AWS Amplify Gen 3's free Basic plan, and on nothing
 else: no voice service, no storage bucket, no API key · MIT licence
 
+**Two minutes are enough.** Open the app and tap *Open a sandbox deck*: no account, nothing to
+install. Five short steps take you round the whole loop: hear the voice get Houston wrong, teach it,
+take a letter of your own, approve your card, and let the voice read the deck.
+
 ---
 
 ## Karuta in thirty seconds
@@ -70,7 +74,8 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 - **Play night.** The phone becomes the reader: shuffle, read, show the picture, keep score. Every
   voice and approved photo is fetched first, so the game keeps going when the school Wi-Fi drops.
 - **Share it.** A public listening page with only the approved cards, photos and voices.
-- **Try it in one tap.** A sandbox deck in Japanese or English that deletes itself after three days.
+- **Try it in one tap.** A sandbox deck in Japanese or English, with a short guide through the whole
+  loop, that deletes itself after three days.
 
 <table>
   <tr>
