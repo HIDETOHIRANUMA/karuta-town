@@ -33,9 +33,9 @@ export function siteMetadata(lang: UiLang, title?: string): Metadata {
 export const siteViewport: Viewport = { themeColor: '#f4eee2' };
 
 /** The document every page sits in. The app has three root layouts, which differ only in how they know the language. */
-export function RootShell({ lang, children }: { lang: UiLang; children: ReactNode }) {
+export function RootShell({ lang, fonts = '', children }: { lang: UiLang; fonts?: string; children: ReactNode }) {
   return (
-    <html lang={lang} className={fontVariables}>
+    <html lang={lang} className={`${fontVariables} ${fonts}`.trim()}>
       <body>
         <PaperDefs />
         <LangProvider lang={lang}>{children}</LangProvider>

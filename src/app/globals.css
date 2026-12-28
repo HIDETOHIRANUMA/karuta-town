@@ -26,7 +26,7 @@
   --f-display: var(--font-fraunces), var(--font-mincho), 'Hiragino Mincho ProN', serif;
   --f-ui: var(--font-zen-kaku), 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
   --f-card: var(--font-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
-  --f-card-kyokasho: var(--font-klee), var(--font-mincho), serif;
+  --f-card-kyokasho: var(--font-klee, var(--font-mincho)), var(--font-mincho), serif;
 
   --radius: 6px;
   --radius-lg: 14px;
