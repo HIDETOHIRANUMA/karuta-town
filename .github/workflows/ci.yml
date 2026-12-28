@@ -33,6 +33,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # The reader's voice and dictionaries are not in the repository. scripts/fetch-voice.mjs
+      # downloads them (about 120 MB, every file pinned and checked); the cache keeps them.
+      - uses: actions/cache@v6
+        with:
+          path: voice-model
+          key: voice-${{ hashFiles('scripts/fetch-voice.mjs') }}
+      - run: npm run voice:fetch
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
