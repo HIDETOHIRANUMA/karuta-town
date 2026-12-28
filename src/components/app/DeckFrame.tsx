@@ -7,6 +7,7 @@ import { LETTER_SETS } from '@/lib/kana';
 import { useT } from '@/lib/i18n/client';
 import { AppHeader } from './AppHeader';
 import { useDeck } from './DeckProvider';
+import { SandboxGuide } from './SandboxGuide';
 import styles from './app.module.css';
 
 type Tab = { href: string; label: string; ownerOnly?: boolean; badge?: number };
@@ -95,11 +96,7 @@ export function DeckFrame({ children }: { children: ReactNode }) {
           </nav>
         </div>
       </div>
-      {deck.is_sandbox && (
-        <div className={`page ${styles.sandboxNote}`}>
-          <p>{t('deck.sandboxEnds')}</p>
-        </div>
-      )}
+      {deck.is_sandbox && <SandboxGuide />}
       <main className={`page ${styles.body}`}>{children}</main>
       {paused && (
         <p className={styles.pausedNote} role="status">

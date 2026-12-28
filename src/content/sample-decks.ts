@@ -71,6 +71,9 @@ export const MAPLE_HOLLOW: SampleDeck = {
 
 export const SAMPLE_DECKS = { kazamine: KAZAMINE, 'maple-hollow': MAPLE_HOLLOW } as const;
 
+/** The town whose cards fill a sandbox deck of this language. */
+export const sampleFor = (lang: 'ja' | 'en'): SampleDeck => (lang === 'ja' ? KAZAMINE : MAPLE_HOLLOW);
+
 /**
  * The paper-cut picture for a card in a sandbox deck: the sample card with the same letter and
  * words. Anything the visitor writes themselves gets no picture until they add a photo.

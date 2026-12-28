@@ -1,0 +1,101 @@
+/* Stays in sight while the page scrolls: it says what to do further down. */
+.strip {
+  position: sticky;
+  top: 8px;
+  z-index: 10;
+  margin-top: 16px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 64px;
+  padding: 10px 8px 10px 16px;
+  border-radius: 12px;
+  background: var(--accent-wash);
+  box-shadow: 0 12px 20px -16px rgba(40, 25, 10, 0.5);
+}
+.steps {
+  display: flex;
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  flex: none;
+}
+/* Five small cards: dashed until their turn, red once done. */
+.steps li {
+  width: 23px;
+  aspect-ratio: 52 / 68;
+  display: grid;
+  place-items: center;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: 4px;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 0.8125rem;
+  line-height: 1;
+  color: var(--sub);
+}
+.steps .now {
+  border: 1.5px solid var(--accent);
+  background: var(--card);
+  color: var(--accent);
+  box-shadow: var(--shadow-tile);
+}
+.steps .done {
+  border: 1.5px solid var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.says {
+  flex: 1;
+  font-weight: 700;
+  line-height: 1.5;
+  color: var(--ink);
+}
+.close {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--ink-2);
+  font-size: 1.375rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.close:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.note {
+  margin-top: 10px;
+  font-size: 0.8125rem;
+  color: var(--sub);
+}
+
+@media (max-width: 640px) {
+  .strip {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 8px;
+    padding: 6px 6px 14px 14px;
+  }
+  .says,
+  .strip a {
+    grid-column: 1 / -1;
+    margin-right: 8px;
+  }
+  .strip a {
+    justify-self: start;
+    margin-top: 6px;
+  }
+  .close {
+    grid-area: 1 / 2;
+  }
+}
+@media print {
+  .strip,
+  .note {
+    display: none;
+  }
+}

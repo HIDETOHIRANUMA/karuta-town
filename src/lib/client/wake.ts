@@ -11,5 +11,7 @@ let asked = false;
 export function wake(): void {
   if (asked || process.env.KT_FAKE_BACKEND === '1') return;
   asked = true;
-  void fetch('/api/health').catch(() => {});
+  void fetch('/api/health')
+    .then((res) => res.text())
+    .catch(() => {});
 }

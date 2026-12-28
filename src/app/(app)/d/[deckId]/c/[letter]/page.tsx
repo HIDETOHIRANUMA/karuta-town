@@ -8,9 +8,11 @@ import { useDeck } from '@/components/app/DeckProvider';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
 import { CardVoice } from '@/components/voice/CardVoice';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
+import { sampleFor } from '@/content/sample-decks';
 import { checkCard, isPublishable, MAX_CARD_TEXT } from '@/lib/card-check';
 import { ApiError } from '@/lib/client/api';
 import { canSpeakOnDevice, deviceClip } from '@/lib/client/device-voice';
+import { mark } from '@/lib/client/guide';
 import { toUploadJpeg } from '@/lib/client/photo';
 import { playSfx } from '@/lib/client/sfx';
 import { errorText, useApi } from '@/lib/client/use-api';
@@ -37,6 +39,7 @@ export default function CardEditorPage() {
   const card = cards.find((c) => c.letter === letter);
   const canEdit = !!card && (card.author_id === me?.id || isOwner);
   const lang = deck!.lang;
+  const firstCard = deck!.is_sandbox && sampleFor(lang).cards[0].letter;
 
   const [text, setText] = useState(card?.text ?? '');
   const [yomi, setYomi] = useState(card?.yomi ?? '');
@@ -49,6 +52,7 @@ export default function CardEditorPage() {
   const [photoState, setPhotoState] = useState<'idle' | 'uploading' | 'sent' | 'error'>('idle');
   const [localPhoto, setLocalPhoto] = useState<string | null>(null);
   const loadedFor = useRef<string | null>(null);
+  const voiceBox = useRef<HTMLDivElement>(null);
 
   // Fill the form once the card arrives (or when moving to another letter).
   useEffect(() => {
@@ -58,6 +62,12 @@ export default function CardEditorPage() {
     setYomi(card.yomi);
     setPenName(card.pen_name ?? (card.author_id === me?.id ? me?.name ?? '' : ''));
   }, [card, me]);
+
+  // The sandbox guide sends its visitor to the voice, which is further down on a small screen.
+  const loaded = !!card;
+  useEffect(() => {
+    if (loaded && window.location.hash === '#voice') voiceBox.current?.scrollIntoView({ block: 'center' });
+  }, [loaded]);
 
   const book: ReadingEntry[] = useMemo(() => readings.map((r) => ({ surface: r.surface, reading: r.reading })), [readings]);
   const check = checkCard({ lang, letter, text, yomi, heard });
@@ -87,6 +97,10 @@ export default function CardEditorPage() {
     },
     [api, deckId, lang, reloadReadings, t],
   );
+  // The sandbox guide moves on once the card with the wrong name has been heard.
+  const onStep = (step: string) => {
+    if (step === 'pick' && letter === firstCard) mark(deckId, 'heard');
+  };
   const others = (surface: string) => cards.filter((c) => c.letter !== letter && usesSurface(c.text, surface, lang)).length;
 
   async function save() {
@@ -209,7 +223,7 @@ export default function CardEditorPage() {
           )}
 
           {(text.trim() || card.text.trim()) && (
-            <div className={styles.voiceBox}>
+            <div className={styles.voiceBox} ref={voiceBox}>
               <CardVoice
                 lang={lang}
                 text={canEdit ? text.trim() || card.text : card.text}
@@ -220,6 +234,7 @@ export default function CardEditorPage() {
                 othersUsing={others}
                 onNow={setNow}
                 onHeard={setHeard}
+                onStep={onStep}
               />
             </div>
           )}

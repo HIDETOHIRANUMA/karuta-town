@@ -19,7 +19,7 @@ export function AppHeader() {
   const { me } = useMe();
   useEffect(wake, []);
   return (
-    <header className={site.header}>
+    <header className={`${site.header} ${styles.header}`}>
       <Logo compact />
       <span className={site.spacer} />
       <nav className={site.nav}>
@@ -31,7 +31,7 @@ export function AppHeader() {
         {me && (
           <span className={`${styles.who} ${site.hideSmall}`}>
             {me.name}
-            {me.guest && <small>{t('nav.guest')}</small>}
+            {me.guest && me.name !== t('nav.guestName') && <small>{t('nav.guest')}</small>}
           </span>
         )}
         {me && (

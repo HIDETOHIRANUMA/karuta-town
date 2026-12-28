@@ -6,6 +6,7 @@ import { useDeck } from "@/components/app/DeckProvider";
 import { PictureCard, ReadingCard } from "@/components/card/Cards";
 import { useClipPlayer, type Clip } from "@/components/voice/useClipPlayer";
 import { canSpeakOnDevice, deviceClip } from "@/lib/client/device-voice";
+import { mark } from "@/lib/client/guide";
 import { playSfx, setSfxOn, sfxOn } from "@/lib/client/sfx";
 import { errorText, useApi } from "@/lib/client/use-api";
 import { useT } from "@/lib/i18n/client";
@@ -146,6 +147,7 @@ export default function PlayPage() {
       .filter(Boolean)
       .slice(0, 8);
     const deckOrder = shuffled(approved);
+    mark(deckId, 'played');
     setPlayers(names);
     setTakenBy({});
     setOrder(deckOrder);

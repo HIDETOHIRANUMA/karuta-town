@@ -1,3 +1,7 @@
+/* The header lines up with the page under it. */
+header.header {
+  padding-inline: max(20px, (100% - 1240px) / 2);
+}
 .who {
   display: inline-flex;
   align-items: baseline;
@@ -110,17 +114,6 @@
   line-height: 20px;
   text-align: center;
 }
-.sandboxNote {
-  margin-top: 16px;
-}
-.sandboxNote p {
-  margin: 0;
-  padding: 10px 14px;
-  border-radius: 10px;
-  background: var(--accent-wash);
-  font-size: 0.875rem;
-  color: var(--ink-2);
-}
 .body {
   padding-block: 28px 80px;
 }
@@ -152,7 +145,6 @@
 
 @media print {
   .deckHead,
-  .sandboxNote,
   .pausedNote {
     display: none;
   }
