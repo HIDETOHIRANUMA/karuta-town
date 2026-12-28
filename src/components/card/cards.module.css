@@ -123,6 +123,8 @@
 }
 .verseEn ruby rt {
   font-family: var(--f-ui);
+  position: relative;
+  top: 0.26em;
   font-size: 0.44em;
   line-height: 1.1;
   font-weight: 700;
@@ -133,10 +135,11 @@
 }
 
 .now {
+  margin: -0.08em;
+  padding: 0.08em;
   background: var(--ink);
   color: var(--paper);
-  border-radius: 0.12em;
-  box-shadow: 0 0 0 0.08em var(--ink);
+  border-radius: 0.16em;
 }
 .now rt {
   color: var(--accent) !important;

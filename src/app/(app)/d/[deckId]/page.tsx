@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CardPair } from '@/components/app/CardArt';
 import { useDeck } from '@/components/app/DeckProvider';
 import { ClaimBoard, type BoardEntry } from '@/components/board/ClaimBoard';
@@ -18,7 +18,7 @@ export default function BoardPage() {
   const t = useT();
   const api = useApi();
   const router = useRouter();
-  const { deckId, deck, me, cards, members, readings, photos, isOwner, nameOf, setCard } = useDeck();
+  const { deckId, deck, me, cards, members, readings, photos, isOwner, nameOf, setCard, refresh } = useDeck();
   const [selected, setSelected] = useState<string | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -34,6 +34,14 @@ export default function BoardPage() {
   const openCount = letters.filter((l) => !byLetter.has(l)).length;
   const book = readings.map((r) => ({ surface: r.surface, reading: r.reading }));
   const sel = selected ? byLetter.get(selected) : undefined;
+  const panel = useRef<HTMLDivElement>(null);
+
+  // On a phone the panel opens below the squares: bring it onto the screen, button and all.
+  useEffect(() => {
+    if (!selected) return;
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    panel.current?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
+  }, [selected]);
 
   async function claim(letter: string) {
     setBusy(letter);
@@ -46,6 +54,8 @@ export default function BoardPage() {
     } catch (e) {
       setProblem(errorText(t, e, { n: deck!.cards_per_writer }));
       setBusy(null);
+      // Somebody was quicker: show whose square it is now, without waiting for the next look.
+      void refresh();
     }
   }
 
@@ -70,7 +80,7 @@ export default function BoardPage() {
 
       <aside className={styles.side}>
         {selected && (
-          <div className={`panel ${styles.pickPanel}`}>
+          <div ref={panel} className={`panel ${styles.pickPanel}`}>
             {!sel ? (
               <>
                 <p className={styles.pickTitle}>{t('card.open', { letter: selected })}</p>

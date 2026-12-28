@@ -293,7 +293,7 @@ function renderWords(
   const out: React.ReactNode[] = [];
   let at = 0;
   spans.forEach((s, i) => {
-    if (s.start > at) out.push(<span key={`g${i}`} className={styles.gap}>{text.slice(at, s.start).replace(/\s+\/\s+/g, ' ')}</span>);
+    if (s.start > at) out.push(text.slice(at, s.start).replace(/\s+\/\s+/g, ' '));
     const isPicked = picked && i >= picked.from && i <= picked.to;
     const cls = [styles.word, i === current ? styles.now : '', isPicked ? styles.picked : '', s.taught ? styles.taught : s.guess ? styles.guess : ''].join(' ');
     out.push(
@@ -309,6 +309,6 @@ function renderWords(
     );
     at = Math.max(at, s.end);
   });
-  if (at < text.length) out.push(<span key="tail" className={styles.gap}>{text.slice(at)}</span>);
+  if (at < text.length) out.push(text.slice(at));
   return out;
 }

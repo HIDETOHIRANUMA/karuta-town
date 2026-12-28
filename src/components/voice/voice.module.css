@@ -32,23 +32,26 @@
 }
 
 .words {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 4px;
   font-family: var(--f-card);
   font-weight: 700;
   font-size: 1.375rem;
   line-height: 1.5;
   min-width: 0;
+  text-wrap: pretty;
 }
 .en .words {
   font-family: var(--f-display);
   font-weight: 600;
   font-size: 1.25rem;
 }
+.en .word {
+  margin-inline: 0;
+  padding-inline: 4px;
+}
 
 .word {
+  display: inline-block;
+  margin: 1px 2px;
   border: 0;
   background: transparent;
   font: inherit;
@@ -82,10 +85,6 @@
   outline: 2px solid var(--accent);
   outline-offset: 1px;
 }
-.gap {
-  white-space: pre;
-}
-
 .hint {
   margin-top: 8px;
   font-size: var(--step--1);
