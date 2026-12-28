@@ -209,6 +209,14 @@ RLS_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres npm run test:rl
 **On AWS**: [`infra/README.md`](infra/README.md) walks through the bucket, the least-privilege role,
 the app in `full` role-permissions mode, the two secrets and deploy-on-push.
 
+**The landing-page demo** plays static clips from `public/voice/`, so it never wakes the backend.
+They are voiced once, the same way as a card in a real deck:
+
+```bash
+npm run demo:clips -- --dry   # the SSML for each clip, and what Polly will bill
+npm run demo:clips            # with AWS credentials; writes public/voice/ and src/content/demo-clips.json
+```
+
 ## Built with the AWS Agent Toolkit
 
 <!-- AGENT-TOOLKIT: tell the owner before this section goes public. -->

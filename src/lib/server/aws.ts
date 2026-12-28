@@ -1,9 +1,10 @@
 import 'server-only';
-import { PollyClient, SynthesizeSpeechCommand, type VoiceId } from '@aws-sdk/client-polly';
+import { PollyClient } from '@aws-sdk/client-polly';
 import { DetectModerationLabelsCommand, RekognitionClient } from '@aws-sdk/client-rekognition';
 import { DeleteObjectCommand, DeleteObjectsCommand, GetObjectCommand, HeadObjectCommand, ListObjectsV2Command, PutObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { env } from './env';
+import { synthesizeClip } from './polly-request';
 
 let s3: S3Client | null = null;
 let polly: PollyClient | null = null;
@@ -92,19 +93,8 @@ export const storage = {
   },
 };
 
-export type SpeechMarkLine = string;
-
 export const voice = {
-  /** Polly is asked twice for one SSML: the audio, and the word timings. */
-  async synthesize(ssml: string, voiceId: string): Promise<{ audio: Uint8Array; marks: SpeechMarkLine }> {
-    const base = { Engine: 'neural' as const, Text: ssml, TextType: 'ssml' as const, VoiceId: voiceId as VoiceId };
-    const [audio, marks] = await Promise.all([
-      pollyc().send(new SynthesizeSpeechCommand({ ...base, OutputFormat: 'mp3', SampleRate: '24000' })),
-      pollyc().send(new SynthesizeSpeechCommand({ ...base, OutputFormat: 'json', SpeechMarkTypes: ['word'] })),
-    ]);
-    if (!audio.AudioStream || !marks.AudioStream) throw new Error('Polly returned no stream');
-    return { audio: await audio.AudioStream.transformToByteArray(), marks: await marks.AudioStream.transformToString('utf-8') };
-  },
+  synthesize: (ssml: string, voiceId: string) => synthesizeClip(pollyc(), ssml, voiceId),
 };
 
 export const moderation = {

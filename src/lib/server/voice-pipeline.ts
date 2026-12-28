@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { compileSpeech, billedCharacters, type Lang, type ReadingEntry } from '../ssml';
+import { compileSpeech, billedCharacters, type CompiledSpeech, type Lang, type ReadingEntry } from '../ssml';
 import { parseSpeechMarks, wordSpans, type WordSpan } from '../speechmarks';
 
 export type VoicedClip = { key: string; url: string; spans: WordSpan[]; durationMs: number; applied: string[]; fresh: boolean; chars: number };
@@ -21,6 +21,13 @@ const FORMAT = 'kt1';
 
 export function clipKey(voice: string, ssml: string): string {
   return createHash('sha256').update(`${FORMAT}|${voice}|neural|${ssml}`).digest('hex');
+}
+
+/** Where each word of the card is in the clip, and how long the clip runs, from Polly's speech marks. */
+export function clipTimings(compiled: CompiledSpeech, marksText: string, cardText: string): { spans: WordSpan[]; durationMs: number } {
+  const marks = parseSpeechMarks(marksText);
+  const last = marks.reduce((m, x) => Math.max(m, x.time), 0);
+  return { spans: wordSpans(compiled, marks, cardText), durationMs: last + 900 };
 }
 
 /**
@@ -50,8 +57,6 @@ export async function voiceCard(
     marksText = out.marks;
   }
 
-  const marks = parseSpeechMarks(marksText);
-  const spans = wordSpans(compiled, marks, input.text);
-  const last = marks.reduce((m, x) => Math.max(m, x.time), 0);
-  return { key, url: await deps.readUrl(audioKey), spans, durationMs: last + 900, applied: compiled.applied, fresh, chars };
+  const { spans, durationMs } = clipTimings(compiled, marksText, input.text);
+  return { key, url: await deps.readUrl(audioKey), spans, durationMs, applied: compiled.applied, fresh, chars };
 }
