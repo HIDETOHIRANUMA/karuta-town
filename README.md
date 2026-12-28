@@ -83,6 +83,10 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 - **Try it in one tap.** A sandbox deck in Japanese or English, with a short guide through the whole
   loop, that deletes itself after three days.
 
+<p align="center">
+  <a href="https://karuta-town.amplify.app/lessons"><img src="public/og-lessons-en.jpg" alt="A class deck in eight lessons: six paper-cut cards whose letters spell KARUTA" width="880"></a>
+</p>
+
 <table>
   <tr>
     <td width="50%"><img src="docs/images/fix.jpg" alt="The word Houston tapped: the voice read it HYOO-stuhn, and How stun is typed as the way this town says it"></td>

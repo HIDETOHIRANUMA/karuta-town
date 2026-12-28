@@ -1,8 +1,7 @@
-import type { Metadata } from 'next';
 import { Lessons } from '@/components/lessons/Lessons';
-import { LESSONS } from '@/content/lessons';
+import { lessonsMetadata } from '@/components/lessons/metadata';
 
-export const metadata: Metadata = { title: LESSONS.en.pageTitle, description: LESSONS.en.description };
+export const metadata = lessonsMetadata('en');
 
 export default function EnglishLessonsPage() {
   return <Lessons lang="en" />;
