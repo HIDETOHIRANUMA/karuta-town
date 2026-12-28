@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { isValidReading, type Lang, type ReadingEntry } from '@/lib/reading-book';
 import { spokenLine } from '@/lib/word-spans';
@@ -49,8 +49,10 @@ function PlayIcon({ playing }: { playing: boolean }) {
 
 export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, othersUsing, onNow, onHeard, autoPlayAfterTeach = true, hideHint, suggestion, onStep }: CardVoiceProps) {
   const t = useT();
-  const [clip, setClip] = useState<Clip | null>(null);
-  const [loading, setLoading] = useState(false);
+  /** The clip, and the wording and reading book it was voiced for. */
+  const [voiced, setVoiced] = useState<{ for: string; clip: Clip } | null>(null);
+  /** The writer asked to hear the card: voice it if need be, then play it. */
+  const [wanted, setWanted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [picked, setPicked] = useState<{ from: number; to: number } | null>(null);
   const [surface, setSurface] = useState('');
@@ -58,16 +60,16 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
   const [fixError, setFixError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [taught, setTaught] = useState<{ surface: string; reading: string; others: number } | null>(null);
-  const wantPlay = useRef(false);
-  const player = useClipPlayer(clip);
 
+  // A new wording or a new reading book means a new clip.
   const bookKey = useMemo(() => readings.map((r) => `${r.surface}=${r.reading}`).join('|'), [readings]);
-  // A new wording or a new reading book means a new clip: reset while rendering, not after.
   const clipFor = `${text}\u0000${yomi}\u0000${bookKey}`;
+  const clip = voiced?.for === clipFor ? voiced.clip : null;
+  const loading = wanted && !clip;
+  const player = useClipPlayer(clip);
   const [shownFor, setShownFor] = useState(clipFor);
   if (shownFor !== clipFor) {
     setShownFor(clipFor);
-    setClip(null);
     setPicked(null);
   }
 
@@ -82,41 +84,33 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
     onHeard?.(clip && lang === 'ja' ? spokenLine(text, clip.spans) || null : null);
   }, [clip, lang, text, onHeard]);
 
-  // Play once the clip that was asked for arrives.
+  // Voicing a card and playing it both take a moment: one step at a time until it is heard.
+  const step = useEffectEvent(async (): Promise<Clip | null> => {
+    if (!clip) return getClip(text, readings, yomi);
+    await player.play();
+    return null;
+  });
   useEffect(() => {
-    if (clip && wantPlay.current) {
-      wantPlay.current = false;
-      void player.play();
-    }
-  }, [clip, player]);
+    if (!wanted) return;
+    step().then(
+      (made) => (made ? setVoiced({ for: clipFor, clip: made }) : setWanted(false)),
+      (e) => {
+        setWanted(false);
+        setError(e instanceof Error && e.message ? e.message : t('voice.error'));
+      },
+    );
+  }, [wanted, clip, clipFor, t]);
 
-  async function ensureClip(): Promise<Clip | null> {
-    if (clip) return clip;
-    setLoading(true);
-    setError(null);
-    try {
-      const c = await getClip(text, readings, yomi);
-      setClip(c);
-      return c;
-    } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : t('voice.error'));
-      return null;
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  async function onPlay() {
+  function onPlay() {
     if (player.playing) {
       player.stop();
-      return;
-    }
-    if (clip) {
+    } else if (clip) {
       void player.play();
-      return;
+    } else {
+      player.prime();
+      setError(null);
+      setWanted(true);
     }
-    wantPlay.current = true;
-    await ensureClip();
   }
 
   /** What the voice says for a stretch of words now, in the spelling a reading is written in. */
@@ -164,13 +158,15 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
       return;
     }
     if (!onTeach) return;
+    player.prime();
     setSaving(true);
     setFixError(null);
     try {
       await onTeach(s, r);
       setTaught({ surface: s, reading: r, others: othersUsing?.(s) ?? 0 });
       setPicked(null);
-      wantPlay.current = autoPlayAfterTeach;
+      // The parent has passed the new book by now, so this voices the card with it.
+      setWanted(autoPlayAfterTeach);
     } catch (e) {
       setFixError(e instanceof Error && e.message ? e.message : t('common.error'));
     } finally {
@@ -178,16 +174,10 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
     }
   }
 
-  // After a reading is taught the parent passes the new book; fetch and play the new clip.
+  const stage: 'listen' | 'pick' | 'teach' | 'done' = taught ? 'done' : picked ? 'teach' : clip ? 'pick' : 'listen';
   useEffect(() => {
-    if (wantPlay.current && !clip && !loading) void ensureClip();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [clip, loading]);
-
-  const step: 'listen' | 'pick' | 'teach' | 'done' = taught ? 'done' : picked ? 'teach' : clip ? 'pick' : 'listen';
-  useEffect(() => {
-    onStep?.(step);
-  }, [step, onStep]);
+    onStep?.(stage);
+  }, [stage, onStep]);
 
   const unchanged = !!picked && reading.trim() === says(picked.from, picked.to);
   const guesses = spans.some((s) => s.guess);
@@ -215,7 +205,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
           <div className={styles.heard}>
             <span>{t('fix.heard')}</span>
             <button type="button" className="btn btn-small" onClick={hearPicked}>
-              ▶ {text.slice(spans[picked.from].start, spans[picked.to].end)}
+              ▶ {says(picked.from, picked.to) || surface}
             </button>
             {picked.to < spans.length - 1 ? (
               <button type="button" className="btn btn-small btn-quiet" onClick={() => widen(1)}>

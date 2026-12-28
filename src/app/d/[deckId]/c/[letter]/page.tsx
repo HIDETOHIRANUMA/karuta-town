@@ -186,7 +186,7 @@ export default function CardEditorPage() {
                   onChange={(e) => setText(e.target.value)}
                   lang={lang}
                 />
-                <small>{t('card.textHint', { letter })}</small>
+                <small>{t(`card.textHint.${lang}`, { letter })}</small>
               </label>
               {lang === 'ja' && (
                 <label className="field">

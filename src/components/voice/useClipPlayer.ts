@@ -17,15 +17,18 @@ export type Clip = {
 type Run = { key: string | null; playing: boolean; nowMs: number | null };
 
 /**
- * One audio element for a card: play it all, or only the stretch of one word
- * ("this is how the voice read it"), with the playback time for the word highlight.
+ * Plays a card, whole or only the stretch of one word ("this is how the voice read it"), and
+ * tells the time for the word highlight.
+ *
+ * Every clip goes through one audio element. Safari lets a page start a sound by itself only
+ * on an element that a tap has touched before, so each tap that asks for a clip not yet there
+ * calls `prime`.
  */
 export function useClipPlayer(clip: Clip | null) {
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const frame = useRef<number | null>(null);
-  const until = useRef<number | null>(null);
-  const silentStart = useRef<number | null>(null);
-  const loop = useRef<() => void>(() => {});
+  const audio = useRef<HTMLAudioElement | null>(null);
+  const frame = useRef(0);
+  /** Goes up whenever a playback starts or ends, so a late start can tell it is no longer wanted. */
+  const turn = useRef(0);
   const [run, setRun] = useState<Run>({ key: null, playing: false, nowMs: null });
 
   const key = clip?.key ?? null;
@@ -34,90 +37,80 @@ export function useClipPlayer(clip: Clip | null) {
   const device = clip?.device;
   // What was playing belongs to the clip it was started for: a new clip starts stopped.
   const mine = run.key === key;
-  const playing = mine && run.playing;
-  const nowMs = mine ? run.nowMs : null;
 
-  const stopLoop = useCallback(() => {
-    if (frame.current !== null) cancelAnimationFrame(frame.current);
-    frame.current = null;
+  useEffect(() => {
+    const a = new Audio();
+    a.preload = 'auto';
+    audio.current = a;
+    return () => {
+      a.pause();
+      a.removeAttribute('src');
+      a.load();
+    };
   }, []);
 
-  const stop = useCallback(() => {
-    stopLoop();
-    audioRef.current?.pause();
+  const quiet = useCallback(() => {
+    turn.current++;
+    cancelAnimationFrame(frame.current);
+    audio.current?.pause();
     if (device) window.speechSynthesis.cancel();
-    silentStart.current = null;
-    until.current = null;
+  }, [device]);
+
+  const stop = useCallback(() => {
+    quiet();
     setRun({ key, playing: false, nowMs: null });
-  }, [device, key, stopLoop]);
-
-  // One frame of the highlight clock. Kept in a ref so the loop can schedule itself.
-  useEffect(() => {
-    loop.current = () => {
-      const a = audioRef.current;
-      const t = a ? a.currentTime * 1000 : silentStart.current !== null ? performance.now() - silentStart.current : 0;
-      const end = until.current ?? (a ? Infinity : durationMs);
-      if (t >= end) {
-        stop();
-        return;
-      }
-      setRun({ key, playing: true, nowMs: t });
-      frame.current = requestAnimationFrame(() => loop.current());
-    };
-  });
+  }, [key, quiet]);
 
   useEffect(() => {
-    const a = url ? new Audio(url) : null;
-    const onEnded = () => stop();
-    if (a) {
-      a.preload = 'auto';
-      a.addEventListener('ended', onEnded);
-    }
-    audioRef.current = a;
+    const a = audio.current;
+    if (!a) return;
+    if (url) a.src = url;
+    a.addEventListener('ended', stop);
     return () => {
-      stopLoop();
-      silentStart.current = null;
-      until.current = null;
-      if (a) {
-        a.removeEventListener('ended', onEnded);
-        a.pause();
-        a.removeAttribute('src');
-        a.load();
-      }
-      if (audioRef.current === a) audioRef.current = null;
+      a.removeEventListener('ended', stop);
+      quiet();
     };
-  }, [url, stop, stopLoop]);
+  }, [url, stop, quiet]);
 
   const playRange = useCallback(
-    async (fromMs = 0, toMs?: number) => {
-      stopLoop();
-      until.current = toMs ?? null;
-      const a = audioRef.current;
-      if (a) {
+    async (fromMs = 0, toMs = Infinity) => {
+      quiet();
+      const mine = turn.current;
+      const a = audio.current;
+      if (url && a) {
         a.currentTime = fromMs / 1000;
         try {
           await a.play();
         } catch {
-          setRun({ key, playing: false, nowMs: null });
           return;
         }
-      } else {
-        silentStart.current = performance.now() - fromMs;
-        if (device) {
-          window.speechSynthesis.cancel();
-          const said = new SpeechSynthesisUtterance(device.words);
-          said.lang = device.lang;
-          said.rate = 0.85;
-          window.speechSynthesis.speak(said);
-        }
+        if (turn.current !== mine) return;
+      } else if (device) {
+        const said = new SpeechSynthesisUtterance(device.words);
+        said.lang = device.lang;
+        said.rate = 0.85;
+        window.speechSynthesis.speak(said);
       }
-      setRun({ key, playing: true, nowMs: fromMs });
-      frame.current = requestAnimationFrame(() => loop.current());
+      const began = performance.now() - fromMs;
+      const end = url ? toMs : Math.min(toMs, durationMs);
+      const tick = () => {
+        const nowMs = url && a ? a.currentTime * 1000 : performance.now() - began;
+        if (nowMs >= end) {
+          stop();
+          return;
+        }
+        setRun({ key, playing: true, nowMs });
+        frame.current = requestAnimationFrame(tick);
+      };
+      tick();
     },
-    [device, key, stopLoop],
+    [device, durationMs, key, quiet, stop, url],
   );
 
   const play = useCallback(() => playRange(0), [playRange]);
+  const prime = useCallback(() => {
+    if (audio.current && !audio.current.src) audio.current.load();
+  }, []);
 
-  return { playing, nowMs, play, playRange, stop };
+  return { playing: mine && run.playing, nowMs: mine ? run.nowMs : null, play, playRange, stop, prime };
 }

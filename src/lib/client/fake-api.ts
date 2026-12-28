@@ -315,7 +315,11 @@ export function createFakeApi(): Api {
     async uploadPhoto(cardId, jpeg) {
       await wait(600);
       const c = cardOf(cardId);
-      st.photos[cardId] = URL.createObjectURL(jpeg);
+      st.photos[cardId] = await new Promise<string>((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.readAsDataURL(jpeg);
+      });
       c.photo_state = 'waiting';
       c.photo_id = uuidish();
       save();

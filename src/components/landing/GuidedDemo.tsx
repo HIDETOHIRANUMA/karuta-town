@@ -8,6 +8,7 @@ import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import type { Clip } from '@/components/voice/useClipPlayer';
 import { demoClip } from '@/content/demo-clips';
 import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
+import { checkCard } from '@/lib/card-check';
 import { canSpeakOnDevice, deviceClip } from '@/lib/client/device-voice';
 import { useLang } from '@/lib/i18n/client';
 import { usesSurface, type ReadingEntry } from '@/lib/reading-book';
@@ -69,6 +70,10 @@ function DemoDeck({ deck, steps, lede, onReset, resetLabel }: { deck: SampleDeck
     [deck],
   );
 
+  // Karuta's own rule notices the mistake: the み card has to start with み.
+  const { problems, startsWith } = checkCard({ lang: deck.lang, letter: card.letter, text: card.text, yomi: card.yomi, heard });
+  const astray = step === 'pick' && !now && problems.includes('voice-starts');
+
   return (
     <div className={styles.demoBody}>
       <div className={styles.demoCards}>
@@ -97,6 +102,11 @@ function DemoDeck({ deck, steps, lede, onReset, resetLabel }: { deck: SampleDeck
           onStep={setStep}
           hideHint
         />
+        {astray ? (
+          <p className={styles.astray} role="status">
+            {t('card.problem.voice-starts', { letter: card.letter, heard: startsWith ?? '' })}
+          </p>
+        ) : null}
         <div className={styles.demoFoot}>
           <RhythmMeter lang={deck.lang} letter={card.letter} text={card.text} yomi={card.yomi} heard={heard} />
           {step === 'done' ? (

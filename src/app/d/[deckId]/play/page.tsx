@@ -97,6 +97,7 @@ export default function PlayPage() {
   const current = index >= 0 && index < order.length ? order[index] : null;
   const clip = current ? (clips?.get(current.id) ?? null) : null;
   const player = useClipPlayer(clip);
+  const { prime } = player;
   const span =
     clip && player.nowMs !== null ? spanAt(clip.spans, player.nowMs) : null;
   const autoplay = useRef(false);
@@ -127,12 +128,16 @@ export default function PlayPage() {
     }
   }
 
-  const go = useCallback((i: number, total: number) => {
-    autoplay.current = true;
-    setRevealed(false);
-    setIndex(i);
-    if (i < total) playSfx("deal", { pan: -0.2 });
-  }, []);
+  const go = useCallback(
+    (i: number, total: number) => {
+      prime();
+      autoplay.current = true;
+      setRevealed(false);
+      setIndex(i);
+      if (i < total) playSfx("deal", { pan: -0.2 });
+    },
+    [prime],
+  );
 
   function begin() {
     const names = playersText

@@ -140,7 +140,7 @@ export function PictureCard({ lang, letter, photoUrl, photoAlt = '', art, face =
     >
       <div className={styles.inner}>
         {photoUrl ? (
-          // A presigned S3 URL that changes every hour: next/image would only add a hop.
+          // A signed link that changes every hour, to a picture already the right size.
           // eslint-disable-next-line @next/next/no-img-element
           <img className={styles.photo} src={photoUrl} alt={photoAlt} />
         ) : art ? (

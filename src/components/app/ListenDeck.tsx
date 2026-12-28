@@ -35,6 +35,7 @@ export function ListenDeck({ deck }: { deck: PublicDeck }) {
   const [clip, setClip] = useState<Clip | null>(null);
   const [all, setAll] = useState(false);
   const player = useClipPlayer(clip);
+  const { prime } = player;
   const span = clip && player.nowMs !== null ? spanAt(clip.spans, player.nowMs) : null;
   const started = useRef(false);
 
@@ -42,12 +43,13 @@ export function ListenDeck({ deck }: { deck: PublicDeck }) {
     async (id: string) => {
       const card = deck.cards.find((c) => c.id === id);
       if (!card) return;
+      prime();
       setCurrent(id);
       started.current = false;
       setClip(await fetchClip(deck, card));
       document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
-    [deck],
+    [deck, prime],
   );
 
   // Start each clip once it is loaded; in "play the deck", go on to the next card.

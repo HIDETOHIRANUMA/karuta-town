@@ -218,6 +218,18 @@
 .stepDone::before {
   content: '✓' !important;
 }
+/* Waits half a second, so it follows the voice instead of racing it. */
+.astray {
+  color: var(--accent-deep, var(--accent));
+  font-weight: 600;
+  animation: follow 0.4s 0.5s ease both;
+}
+@keyframes follow {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
 .demoFoot {
   display: flex;
   align-items: center;

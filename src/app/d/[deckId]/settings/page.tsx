@@ -97,7 +97,9 @@ export default function SettingsPage() {
             <span>{t('settings.voice')}</span>
             <select className="select" value={form.voice} onChange={(e) => set('voice', e.target.value as Voice)}>
               {VOICES[deck!.lang].map((v) => (
-                <option key={v}>{v}</option>
+                <option key={v} value={v}>
+                  {t(`voice.name.${v}`)}
+                </option>
               ))}
             </select>
           </label>
