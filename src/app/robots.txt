@@ -1,0 +1,6 @@
+# People's own decks are not for searching, and a robot that opens one only wakes the server.
+User-agent: *
+Disallow: /api/
+Disallow: /d/
+Disallow: /decks
+Disallow: /j/

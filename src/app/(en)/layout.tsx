@@ -1,7 +1,7 @@
 import { RootShell, siteMetadata, siteViewport } from '@/components/site/RootShell';
 import { LANG_COOKIE } from '@/lib/i18n/lang';
 
-export const metadata = siteMetadata;
+export const metadata = siteMetadata('en');
 export const viewport = siteViewport;
 
 /** Runs before anything is drawn: a visitor who reads Japanese goes on to the Japanese front page. */
