@@ -1,5 +1,3 @@
-import { existsSync } from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { Recording } from '../../reader';
 import type { ReadingEntry } from '../../reading-book';
@@ -45,7 +43,8 @@ describe('voiceCard', () => {
     await expect(voiceCard({ text: '水上の橋', readings: [], lang: 'ja' }, how, spent)).rejects.toThrow('limit');
   });
 
-  it.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('voices a card once and finds it the next time', async () => {
+  // Loads the real 83 MB voice, which takes a few seconds on a small machine.
+  it('voices a card once and finds it the next time', { timeout: 60_000 }, async () => {
     const kept = new Map<string, Recording>();
     const store: ClipStore = { find: async (key) => kept.get(key) ?? null, save: async (key, _voice, clip) => void kept.set(key, clip), allow: async () => {} };
     const first = await voiceCard({ text: '水上の橋', readings: [minakami], lang: 'ja' }, how, store);
