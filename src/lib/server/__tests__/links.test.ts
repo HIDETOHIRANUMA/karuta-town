@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 
 vi.mock('server-only', () => ({}));
 
-const { media } = await import('../http');
+const { clientAddress, media } = await import('../http');
 const { photoLink, photoLinkHolds } = await import('../photos');
 
 const HOUR = 3_600_000;
@@ -33,6 +33,21 @@ describe('a link to a photo', () => {
   });
   it('is the same link all hour, so the browser keeps the picture', () => {
     expect(photoLink(id, now)).toBe(photoLink(id, now + 60_000));
+  });
+});
+
+describe('a visitor’s address', () => {
+  const from = (headers: Record<string, string>) => clientAddress(new Request('https://karuta.town/api', { headers }));
+
+  it('is the one CloudFront saw, not one the visitor made up', () => {
+    expect(from({ 'cloudfront-viewer-address': '198.51.100.7:46532', 'x-forwarded-for': '203.0.113.9, 198.51.100.7' })).toBe('198.51.100.7');
+    expect(from({ 'x-forwarded-for': '203.0.113.9' })).toBe('local');
+  });
+  it('is one for a whole IPv6 home', () => {
+    const home = from({ 'cloudfront-viewer-address': '2001:0db8:0000:0042:1111:2222:3333:4444:46532' });
+    expect(home).toBe('2001:db8:0:42');
+    expect(from({ 'cloudfront-viewer-address': '2001:db8:0:42::9:51000' })).toBe(home);
+    expect(from({ 'cloudfront-viewer-address': '2001:db8:0:43::9:51000' })).not.toBe(home);
   });
 });
 

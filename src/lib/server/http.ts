@@ -39,10 +39,20 @@ export function uuid(v: unknown, name = 'id'): string {
   return v;
 }
 
-/** The visitor's address, for the daily limits. Never stored as it is: see addressOf in limits.ts. */
+/**
+ * The visitor's address, for the daily limits. Never stored as it is: see addressOf in limits.ts.
+ * CloudFront, which every request to an Amplify app comes through, notes it in a header of its
+ * own ("198.51.100.7:46532"). x-forwarded-for would not do: it begins with whatever the visitor
+ * sent. Someone on IPv6 has a whole /64 of addresses to choose from, so that counts as one.
+ */
 export function clientAddress(req: Request): string {
-  const fwd = req.headers.get('x-forwarded-for');
-  return (fwd?.split(',')[0] ?? req.headers.get('x-real-ip') ?? 'unknown').trim();
+  const seen = req.headers.get('cloudfront-viewer-address');
+  if (!seen) return 'local';
+  const address = seen.slice(0, seen.lastIndexOf(':'));
+  if (!address.includes(':')) return address;
+  const [head, tail] = address.split('::').map((part) => (part ? part.split(':') : []));
+  const groups = tail ? [...head, ...Array(8 - head.length - tail.length).fill('0'), ...tail] : head;
+  return groups.slice(0, 4).map((g) => parseInt(g, 16).toString(16)).join(':');
 }
 
 /** A media file, whole or the part a player asks for (Safari plays nothing without ranges). */
