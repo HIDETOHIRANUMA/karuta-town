@@ -49,7 +49,7 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 ## What Karuta Town does
 
 <p align="center">
-  <img src="docs/images/board.jpg" alt="The claim board: 26 letters, six of them written, each with its author" width="880">
+  <img src="docs/images/board.jpg" alt="The claim board as one child sees it: 26 letters, 17 of them written, each with its author's name, and the child's own three outlined in red" width="880">
 </p>
 
 - **Every letter, one author.** The board shows each letter as open, claimed, written or approved,
@@ -74,11 +74,11 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/images/fix.jpg" alt="Tapping Houston and typing how the town says it"></td>
+    <td width="50%"><img src="docs/images/fix.jpg" alt="The word Houston tapped: the voice read it HYOO-stuhn, and How stun is typed as the way this town says it"></td>
     <td width="50%"><img src="docs/images/play.jpg" alt="Play night: the reading card, the picture card and the score"></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/images/print.jpg" alt="A4 print sheet of reading cards with the town's readings under the words"></td>
+    <td width="50%"><img src="docs/images/print.jpg" alt="Two A4 sheets, reading cards and picture cards, with the town's readings printed small under the words"></td>
     <td width="50%"><img src="docs/images/seats.jpg" alt="Seat cards with QR codes for children who have no email address"></td>
   </tr>
 </table>
@@ -97,20 +97,9 @@ Japanese, run on the processor of the app's own server function, next to the dic
 writing into sounds. That moves the interesting part, *how a word is said*, out of a service's
 settings and into a table the town can edit.
 
-```mermaid
-flowchart LR
-  A["水上の 橋をわたれば"] --> B{"How is each<br/>word said?"}
-  T[("The town's<br/>reading book")] -->|1st| B
-  Y["The reading written<br/>on the card"] -->|2nd| B
-  D["Dictionary"] -->|3rd| B
-  G["A guess, shown<br/>with a dotted line"] -->|last| B
-  B --> S["Sounds:<br/>minakami no hashi o …"]
-  S --> V["Voice model<br/>inside the function"]
-  V --> C["Clip"]
-  V --> W["The time of<br/>every sound"]
-  W --> L["Each word lights up<br/>and can be tapped"]
-  L -->|"tap, and teach"| T
-```
+<p align="center">
+  <img src="docs/images/reading.jpg" alt="Who says how Houston is said? The town's reading book comes first, then the reading written on the card, then the dictionary, then a guess marked with dots. The voice tells the app when each sound starts, so every word lights up on time. Tap a word, type how your town says it, and it goes to line 1." width="880">
+</p>
 
 Four things fall out of that:
 
@@ -129,11 +118,12 @@ Four things fall out of that:
    ([`src/lib/reader/respelling.ts`](src/lib/reader/respelling.ts)) and shows it back in the same
    style, so the box starts with what the voice says now.
 
-**How much does it get wrong?** The Japanese reader was tested on 128 new cards it had never seen,
-with every reading written down first. It got 97 words in 100 right, and still one card in five had a
-word wrong: 茶摘み, 日曜市, だんご汁, a pond called 竜神池. Those are the words local life is made of. The
-rules have since learned the general ones; the names are the town's to teach. With the reading
-written on the card, all 128 came out right.
+**How much does it get wrong?** Each reader was tested on 128 new cards it had never seen, and every
+word was checked. In English 99 words in 100 came out right, and nine cards in ten had no mistake at
+all. In Japanese it was 97 words in 100, and four cards in five. What it missed is what local life is
+made of: Dolores, Calle Ocho, 茶摘み, 日曜市, a pond called 竜神池. The rules have since learned the general
+ones; the names are the town's to teach. With the reading written on the card, all 128 Japanese cards
+came out right.
 
 ## How it fits together
 
@@ -169,7 +159,8 @@ flowchart LR
   secure. What is behind a clip's address never changes, so Amplify's edge keeps it after the first
   play and the next listener doesn't wake the server at all.
 - **No WebSockets and no cron inside the app**: the board polls every six seconds while someone is
-  using it, and a GitHub Actions schedule calls the health and cleanup routes once a day.
+  using it, and a GitHub Actions schedule calls the health and cleanup routes once a day,
+  and its log says how much of the month's allowance is used.
 - **It stays inside the free plan's allowances**, because on Amplify's Basic plan an allowance that
   runs out pauses that part of the app until the next month
   ([pricing](https://aws.amazon.com/amplify/pricing/)). The front pages are static files, a deck
