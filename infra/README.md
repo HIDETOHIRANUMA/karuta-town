@@ -1,72 +1,73 @@
 # Deploying Karuta Town on AWS
 
-Karuta Town calls three AWS services that Amplify Gen 3 has no typed integration for, or that it
-reaches through the app's own role: Amazon Polly (reading cards aloud), Amazon Rekognition (looking
-at photos before a teacher does) and Amazon S3 (photos and voice clips). Custom AWS calls need the
-environment in `full` role-permissions mode, so the role is written **first**, by hand, with only
-the permissions below. The app never holds a permission that is not in these files.
+Karuta Town is one Amplify Gen 3 app with its own backend and nothing beside it: no bucket, no voice
+service, no queue. On the Basic plan, with overages off, there is nothing here that can send a
+bill. What is left to do by hand is one narrow role per environment and two secrets.
 
 | File | What it is |
 |---|---|
 | [`iam/trust-policy.json`](iam/trust-policy.json) | Lets Amplify Gen 3 assume the role, for this account, this app and one environment only. |
-| [`iam/runtime-policy.json`](iam/runtime-policy.json) | Build and runtime logs, the cache pair, the backend connection, plus `polly:SynthesizeSpeech`, `rekognition:DetectModerationLabels`, and S3 read/write under `decks/` and `audio/` of one bucket. |
-| [`s3/cors.json`](s3/cors.json) | Lets the browser upload a photo with a presigned `PUT` and fetch voice clips for an offline play night. |
+| [`iam/runtime-policy.json`](iam/runtime-policy.json) | Write the build and runtime logs, refresh the app's own cache, connect to the app's own backend. Nothing else. |
 
-Polly and Rekognition take `"Resource": "*"`: `SynthesizeSpeech` only scopes to stored lexicons or
-custom voices, which Karuta Town does not use, and `DetectModerationLabels` only to custom adapters.
-Both are pinned to one Region with `aws:RequestedRegion` instead.
+`aws amplifygen3 create` would make a role with `PowerUserAccess` for each environment. The app never
+needs that, so it gets these instead.
 
 ## Steps
 
-Replace `<account>`, `<region>`, `<app>` (for example `karuta-town`), `<env>` (`preview`, then
-`production`), `<bucket>` and `<your-app-domain>` in the three files.
+Replace `<account>`, `<region>`, `<app>` (for example `karuta-town`) and `<env>` (`preview`, then
+`production`) in the two files.
 
 ```bash
-# 1. A private bucket for photos and clips (Block Public Access stays on; objects are read through
-#    short-lived presigned URLs only).
-aws s3api create-bucket --bucket <bucket> --region <region> \
-  --create-bucket-configuration LocationConstraint=<region>   # leave this line out in us-east-1
-aws s3api put-bucket-cors --bucket <bucket> --cors-configuration file://infra/s3/cors.json
-
-# 2. One role per environment.
+# 1. One role per environment.
 aws iam create-role --role-name <app>-preview-amplify \
   --assume-role-policy-document file://infra/iam/trust-policy.json
 aws iam put-role-policy --role-name <app>-preview-amplify --policy-name karuta-town \
   --policy-document file://infra/iam/runtime-policy.json
-# ...and the same two commands with <env> = production in both files.
+# ...and the same two commands for production, with <env> = production in both files.
 
-# 3. The app in full mode, using those roles.
-aws amplifygen3 create --name <app> --role-permissions-mode full
+# 2. The app, in the default "scoped" permissions mode, using those roles.
+aws amplifygen3 create --name <app>
 aws amplifygen3 env edit --env preview --role-arn arn:aws:iam::<account>:role/<app>-preview-amplify
 aws amplifygen3 env edit --env production --role-arn arn:aws:iam::<account>:role/<app>-production-amplify
 
-# 4. The bucket as an integration (gives the app BUCKET_NAME and BUCKET_REGION).
-aws amplifygen3 integration connect s3 --id <bucket> -e preview -e production
-
-# 5. Two secrets, generated once per environment and never committed.
+# 3. Two secrets, generated once per environment and never committed.
 openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_SEAT_SECRET --secret -e preview
 openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_CLEANUP_SECRET --secret -e preview
 
-# 6. Deploy from git, but only on purpose: production tracks a `release` branch and preview
-#    tracks no branch, so everyday pushes to main build nothing (Amplify Gen 3 builds a deploy
-#    itself; CI holds no AWS keys).
-aws amplifygen3 app edit --git https://github.com/<owner>/karuta-town --git-branch release
-aws amplifygen3 env edit --git-branch "" --env preview
-aws amplifygen3 env get --env production   # Git branches: release, Deploy on push: Enabled
-
-# To ship what is on main:
-git push origin main:release
+# 4. Deploy: preview first, then production.
+aws amplifygen3 deploy -e preview
+aws amplifygen3 deploy -e production
 ```
 
-On the Basic plan every build counts against the account's monthly hosting compute allowance, and
-a backend uses its compute allowance whenever it is awake. When an allowance runs out, that part of
-the app pauses until the next month ([Amplify pricing](https://aws.amazon.com/amplify/pricing/)).
-So ship in batches, and read `BCU-hours this month` in `aws amplifygen3 app get --app <app>` now
-and then.
+A deploy uploads the source, applies the new files in `migrations/`, fetches the voice
+(`npm run voice:fetch`, every file pinned and checked) and builds. It takes about a minute.
 
-`create` also makes its own roles with `PowerUserAccess`. Once both environments use the roles
-above (`aws amplifygen3 env get -e <env> --output json` shows `EnvironmentRoleArn`), those unused
-roles can be detached and deleted.
+The unused `PowerUserAccess` roles that `create` made can be deleted once
+`aws amplifygen3 env get -e <env> --output json` shows the new role under `EnvironmentRoleArn`.
+
+## What fits in the free plan
+
+| Allowance a month (Basic plan) | What uses it here |
+|---|---|
+| 5 hours of active CPU, builds included | Voicing a card for the first time, one to three seconds. The app stops itself at 2.5 hours and lets the visitor's device read instead. A build is under a minute. |
+| 400 GB-hours of compute memory | A server instance stays up for about five minutes after its last request. The front pages and every clip already played come from the edge and start none. |
+| 100 backend capacity unit hours and 1 GB of database, for each backend | Awake, the smallest backend uses half a unit, so this is 200 hours of open decks. It sleeps after five minutes without a request, and a deck nobody touches for ten minutes stops asking. Photos stop at 1,000. |
+
+Read from the [pricing page](https://aws.amazon.com/amplify/pricing/) on 28 December 2026. Preview
+and production share one backend's allowance. `aws amplifygen3 app get --app <app>` shows
+`BCU-hours this month`, about an hour late.
+
+## Three things to know
+
+- **250 MB is the limit for a server bundle.** Both voice models, ONNX Runtime and the Japanese
+  dictionary come to 186 MB, but only because [`next.config.ts`](../next.config.ts) lists what the
+  voice routes need: tracing alone misses the runtime's shared library and picks up binaries for
+  other systems.
+- **Calls the server signs have a subject.** On the deployed backend `auth.uid()` is the role's ARN
+  for them, not null. A rule that means "not a signed-in user" has to ask
+  `current_user = 'service_role'`. Ours didn't at first, and the sandbox stopped at three cards. The
+  database tests now sign in the same way.
+- **An unused free-plan backend pauses after seven days**, so something has to visit.
 
 ## The daily keep-alive
 

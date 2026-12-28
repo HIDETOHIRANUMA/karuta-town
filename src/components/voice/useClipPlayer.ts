@@ -1,6 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { deviceVoice } from '@/lib/client/device-voice';
+import type { Lang } from '@/lib/reading-book';
 import type { WordSpan } from '@/lib/word-spans';
 
 export type Clip = {
@@ -11,7 +13,7 @@ export type Clip = {
   spans: WordSpan[];
   durationMs: number;
   /** What the device's own voice is asked to say (see lib/client/device-voice.ts). */
-  device?: { words: string; lang: string };
+  device?: { words: string; lang: Lang };
 };
 
 type Run = { key: string | null; playing: boolean; nowMs: number | null };
@@ -87,7 +89,8 @@ export function useClipPlayer(clip: Clip | null) {
         if (turn.current !== mine) return;
       } else if (device) {
         const said = new SpeechSynthesisUtterance(device.words);
-        said.lang = device.lang;
+        said.voice = deviceVoice(device.lang);
+        said.lang = said.voice?.lang ?? device.lang;
         said.rate = 0.85;
         window.speechSynthesis.speak(said);
       }

@@ -113,7 +113,7 @@ export default function PlayPage() {
         approved,
         (c) =>
           api.voice(deckId, { cardId: c.id }).catch((e) => {
-            if (!canSpeakOnDevice()) throw e;
+            if (!canSpeakOnDevice(deck!.lang)) throw e;
             return deviceClip(c.text, book, deck!.lang);
           }),
         // Only photos the teacher approved, as on the print sheets.

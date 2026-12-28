@@ -22,7 +22,7 @@ async function fetchClip(deck: PublicDeck, card: PublicDeck['cards'][number]): P
     if (!res.ok) throw new Error(String(res.status));
     return await res.json();
   } catch (e) {
-    if (!canSpeakOnDevice()) throw e;
+    if (!canSpeakOnDevice(deck.lang)) throw e;
     return deviceClip(card.text, deck.readings, deck.lang);
   }
 }

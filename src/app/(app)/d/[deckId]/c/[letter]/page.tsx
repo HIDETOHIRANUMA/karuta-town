@@ -69,7 +69,7 @@ export default function CardEditorPage() {
       try {
         return await api.voice(deckId, { text: words, yomi: kana });
       } catch (e) {
-        if (!canSpeakOnDevice()) throw new Error(errorText(t, e));
+        if (!canSpeakOnDevice(lang)) throw new Error(errorText(t, e));
         return deviceClip(words, entries, lang);
       }
     },

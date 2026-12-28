@@ -55,7 +55,7 @@ function DemoDeck({ deck, steps, lede, onReset, resetLabel }: { deck: SampleDeck
         if (!res.ok) throw new Error(t('voice.error'));
         return await res.json();
       } catch (e) {
-        if (!canSpeakOnDevice()) throw e;
+        if (!canSpeakOnDevice(deck.lang)) throw e;
         return deviceClip(text, readings, deck.lang);
       }
     },
