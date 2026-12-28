@@ -3,14 +3,15 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useApi, useMe } from '@/lib/client/use-api';
-import { useT } from '@/lib/i18n/client';
-import { Logo } from '@/components/site/SiteHeader';
+import { useLang } from '@/lib/i18n/client';
+import { frontPage } from '@/lib/i18n/lang';
+import { Logo } from '@/components/site/Logo';
 import { LangSwitch } from '@/components/site/LangSwitch';
 import site from '@/components/site/site.module.css';
 import styles from './app.module.css';
 
 export function AppHeader() {
-  const t = useT();
+  const { lang, t } = useLang();
   const api = useApi();
   const router = useRouter();
   const { me } = useMe();
@@ -35,7 +36,7 @@ export function AppHeader() {
             className="btn btn-quiet btn-small"
             onClick={async () => {
               await api.signOut();
-              router.push('/');
+              router.push(frontPage(lang));
             }}
           >
             {t('nav.signOut')}

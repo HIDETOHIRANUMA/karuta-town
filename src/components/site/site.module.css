@@ -109,3 +109,16 @@
     display: none !important;
   }
 }
+
+.lost {
+  min-height: 60vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 48px 20px;
+  text-align: center;
+}
+.lost h1 {
+  font-size: var(--step-3);
+}

@@ -2,16 +2,16 @@ import Link from 'next/link';
 import { Art } from '@/components/art/scenes';
 import { ClaimBoard, type BoardEntry } from '@/components/board/ClaimBoard';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
-import { GuidedDemo } from '@/components/landing/GuidedDemo';
-import styles from '@/components/landing/landing.module.css';
 import siteStyles from '@/components/site/site.module.css';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { LANDING, SOURCES } from '@/content/landing';
 import { KAZAMINE } from '@/content/sample-decks';
-import { getLang } from '@/lib/i18n/server';
+import type { UiLang } from '@/lib/i18n/lang';
 import { makeT } from '@/lib/i18n/t';
 import { LETTER_SETS } from '@/lib/kana';
+import { GuidedDemo } from './GuidedDemo';
+import styles from './landing.module.css';
 
 const BOARD_SAMPLE: Record<string, BoardEntry> = Object.fromEntries(
   [
@@ -49,8 +49,7 @@ function Hand() {
   );
 }
 
-export default async function Home() {
-  const lang = await getLang();
+export function Landing({ lang }: { lang: UiLang }) {
   const t = makeT(lang);
   const c = LANDING[lang];
   const mi = KAZAMINE.cards[0];

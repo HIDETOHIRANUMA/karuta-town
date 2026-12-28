@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: forVoicing(['./voice-model/**', `${RUNTIME}/linux/${process.arch}/**`, './node_modules/lindera-wasm-ipadic-nodejs/**']),
   outputFileTracingExcludes: forVoicing([`${RUNTIME}/{darwin,win32}/**`, `${RUNTIME}/linux/${process.arch === 'arm64' ? 'x64' : 'arm64'}/**`]),
   poweredByHeader: false,
+  // One static 404 for every address that isn't there (the app has more than one root layout).
+  experimental: { globalNotFound: true },
   headers: async () => [
     {
       source: '/:path*',
