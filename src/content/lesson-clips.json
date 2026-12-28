@@ -984,59 +984,45 @@
     "durationMs": 5155
   },
   "ja:all-play": {
-    "key": "30d2a5e2a7210a39feda58717f65059e42de432a2c01a66dfbbabe777e925b71",
-    "url": "/voice/30d2a5e2a7210a39feda58717f65059e42de432a2c01a66dfbbabe777e925b71.mp3",
+    "key": "6bcce0dc46d049d9e841f05a368f1b4540ee58d715590b13fcc3478c9e95ba54",
+    "url": "/voice/6bcce0dc46d049d9e841f05a368f1b4540ee58d715590b13fcc3478c9e95ba54.mp3",
     "spans": [
       {
         "start": 0,
         "end": 2,
-        "timeMs": 240,
+        "timeMs": 220,
         "text": "束ね",
         "says": "たばね"
       },
       {
         "start": 2,
         "end": 4,
-        "timeMs": 765,
+        "timeMs": 720,
         "text": "たら",
         "says": "たら"
       },
       {
         "start": 5,
         "end": 8,
-        "timeMs": 1890,
-        "text": "となり",
-        "says": "となり"
+        "timeMs": 1070,
+        "text": "一年生",
+        "says": "いちねんせい"
       },
       {
         "start": 8,
         "end": 9,
-        "timeMs": 2315,
-        "text": "の",
-        "says": "の"
-      },
-      {
-        "start": 9,
-        "end": 10,
-        "timeMs": 2515,
-        "text": "組",
-        "says": "くみ"
-      },
-      {
-        "start": 10,
-        "end": 11,
-        "timeMs": 2865,
+        "timeMs": 2600,
         "text": "と",
         "says": "と"
       },
       {
-        "start": 12,
-        "end": 15,
-        "timeMs": 3925,
+        "start": 10,
+        "end": 13,
+        "timeMs": 3640,
         "text": "大勝負",
         "says": "おおしょうぶ"
       }
     ],
-    "durationMs": 4800
+    "durationMs": 4485
   }
 }

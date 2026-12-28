@@ -345,9 +345,9 @@
     margin-top: 3mm;
   }
   .step {
-    grid-template-columns: 47mm 1fr;
+    grid-template-columns: 43mm 1fr;
     gap: 7mm;
-    padding-block: 2.4mm;
+    padding-block: 2.2mm;
     break-inside: avoid;
   }
   .pair {
@@ -363,12 +363,13 @@
     font-size: 13pt;
   }
   .text p:not(.when, .inApp) {
-    margin-top: 1mm;
+    margin-top: 0.8mm;
     max-width: none;
     font-size: 9.5pt;
+    line-height: 1.42;
   }
   .inApp {
-    margin-top: 1.6mm;
+    margin-top: 1.2mm;
     max-width: none;
     font-size: 8.5pt;
     gap: 1mm 2mm;

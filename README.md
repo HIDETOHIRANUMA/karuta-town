@@ -75,7 +75,7 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
   voice and approved photo is fetched first, so the game keeps going when the school Wi-Fi drops.
 - **Share it.** A public listening page with only the approved cards, photos and voices.
 - **A plan for eight lessons.** [One page for teachers](https://karuta-town.amplify.app/lessons), to
-  follow or to print, in the order the Omaezaki children took. It is a deck too: six cards that spell
+  follow or to print, in the order the nine children in Omaezaki took. It is a deck too: six cards that spell
   KARUTA, read by the app's own voice.
 - **No mouse needed.** Teaching a word and running a whole play night work from the keyboard alone,
   page names and errors are announced to screen readers, and
