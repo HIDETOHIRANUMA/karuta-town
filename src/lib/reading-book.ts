@@ -11,6 +11,21 @@ export type ReadingSegment = { text: string; reading?: string };
 const MAX_SURFACE = 24;
 const MAX_READING = 48;
 
+/** A reading as people type or paste it: half-width kana, curly quotes, a dictionary's dots, accents and ə. */
+export function tidyReading(lang: Lang, reading: string): string {
+  const r = reading.normalize('NFKC').replace(/\s+/g, ' ').trim();
+  if (lang === 'ja') return r;
+  return r
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replace(/ə(?=r)/g, 'e')
+    .replace(/ə/g, 'uh')
+    .replace(/[‘’`´]/g, "'")
+    .replace(/\.(?= |$)/g, '')
+    .replace(/[\u2010-\u2015·•.]+/g, '-')
+    .replace(/^["“”' -]+|["“”' -]+$/g, '');
+}
+
 /** A reading for a Japanese deck must be kana; for an English deck, letters spelled the way they sound. */
 export function isValidReading(lang: Lang, reading: string): boolean {
   const r = reading.trim();

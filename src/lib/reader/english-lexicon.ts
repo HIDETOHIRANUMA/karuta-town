@@ -161,6 +161,11 @@ export class EnglishLexicon {
     return owner === null ? null : this.plural(owner);
   }
 
+  /** The sounds of a word that some dictionary lists just so, without making it out of a stem and an ending. */
+  listedSounds(word: string): string | null {
+    return this.listed(word, 'gs') !== null ? this.say(word) : this.entry(word, 'c');
+  }
+
   /** The sounds of a plain listed word, for reading a respelling like "how stun". */
   plain(word: string): string | null {
     const entry = this.entry(word, 'g');

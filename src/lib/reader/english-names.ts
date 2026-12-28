@@ -9,7 +9,7 @@ const PLACES = {
   Cobh: 'kohv', Cotuit: 'kuh-TOO-it', Cucamonga: 'koo-kuh-MAHNG-guh', Derby: 'DUR-bee', 'Des Moines': 'duh MOYN', 'Des Plaines': 'dess PLAYNZ', Dungeness: 'DUHN-juh-ness', Ely: 'EE-lee', 'Fond du Lac': 'FAHN duh LAK',
   Gettysburg: 'GET-iz-burg', Gruene: 'green', Havasu: 'HAV-uh-soo', Hilo: 'HEE-loh', Houma: 'HOH-muh', Iditarod: 'eye-DIT-uh-rahd', Jemez: 'HAY-mez', Jorvik: 'YOR-vik', Kayenta: 'kay-YEN-tuh',
   'Los Angeles': 'lawss AN-juh-luhss', Mackinac: 'MAK-uh-naw', 'Mauna Kea': 'MOU-nuh KAY-uh', 'Mauna Loa': 'MOU-nuh LOH-uh', Natchitoches: 'NAK-uh-tish', 'New Orleans': 'noo OR-luhnz',
-  Oconomowoc: 'uh-KAH-nuh-muh-wahk', Ocracoke: 'OH-kruh-kohk', Ojai: 'OH-hy', Okefenokee: 'oh-kuh-fuh-NOH-kee', Oneonta: 'oh-nee-AHN-tuh',
+  Oconomowoc: 'uh-KAH-nuh-muh-wahk', Ocracoke: 'OH-kruh-kohk', Ojai: 'OH-hye', Okefenokee: 'oh-kuh-fuh-NOH-kee', Oneonta: 'oh-nee-AHN-tuh',
   Ouachita: 'WASH-uh-taw', Ouray: 'yoo-RAY', 'Paso Robles': 'PASS-oh ROH-buhlz', 'Point Reyes': 'poynt RAYZ', Pontchartrain: 'PAHN-chuh-trayn',
   'Prairie du Chien': 'PRAIR-ee duh SHEEN', Puyallup: 'pyoo-AL-uhp', Quechee: 'KWEE-chee', Rainier: 'ruh-NEER', 'Reading Railroad': 'RED-ing RAYL-rohd', 'Reading Terminal': 'RED-ing TUR-muh-nuhl', Rehoboth: 'ruh-HOH-buhth',
   Rideau: 'ree-DOH', Rotorua: 'roh-tuh-ROO-uh', 'San Luis': 'san LOO-iss',
@@ -21,12 +21,23 @@ const PLACES = {
 };
 
 const PEOPLE = {
-  Abebe: 'ah-BEB-ay', Agnieszka: 'ahg-NYESH-kuh', Anouk: 'uh-NEWK', Aoife: 'EE-fuh', Castillo: 'kas-TEE-yoh', Diallo: 'dee-AH-loh',
-  Dolores: 'duh-LOR-iss', Elias: 'ee-LY-uhss', Eloise: 'EL-oh-eez', Fontenot: 'FAHN-tuh-noh', Giuseppe: 'juh-SEP-ay', Guidry: 'GID-ree',
-  Guillermo: 'gee-YAIR-moh', Haile: 'HY-lee', Haruto: 'HAH-roo-toh', Hermione: 'her-MY-uh-nee', Huynh: 'win', Isla: 'EYE-luh',
-  Kosciuszko: 'kah-shee-UHSS-koh', Leilani: 'lay-LAH-nee', Louis: 'LOO-iss', Lupe: 'LOO-pay', Maeve: 'mayv', Mija: 'MEE-hah', Mijo: 'MEE-hoh',
-  Morales: 'muh-RAH-less', Ng: 'ing', Nguyen: 'win', Nguyens: 'winz', Niamh: 'neev', Okafor: 'oh-KAH-for', Saoirse: 'SEER-shuh', Sasha: 'SAH-shuh', Siobhan: 'shih-VAWN',
-  Thibodeaux: 'TIB-uh-doh', Torres: 'TOR-ess', Vasquez: 'VASS-kez', Ximena: 'hee-MAY-nuh', Xiong: 'shawng', Xiongs: 'shawngz', Xu: 'shoo',
+  Abebe: 'ah-BEB-ay', Agnieszka: 'ahg-NYESH-kuh', Aidan: 'AY-duhn', Aiden: 'AY-duhn', Alejandra: 'ah-leh-HAHN-druh', Alejandro: 'ah-leh-HAHN-droh', Alfredo: 'al-FRAY-doh', Alma: 'AL-muh',
+  Anika: 'uh-NEE-kuh', Anna: 'AN-uh', Anouk: 'uh-NEWK', Aoife: 'EE-fuh', Arlene: 'ar-LEEN', Arya: 'AR-yuh', Avila: 'AH-vih-luh', Beth: 'beth', Brayden: 'BRAY-duhn', Calderon: 'kahl-duh-ROHN',
+  Caleb: 'KAY-luhb', Camila: 'kuh-MEE-luh', Cardenas: 'KAR-duh-nuhss', Carrillo: 'kuh-REE-yoh', Castillo: 'kas-TEE-yoh', Cesar: 'SAY-zar', Chavez: 'CHAH-vez', Colleen: 'kah-LEEN',
+  Darlene: 'dar-LEEN', Dejesus: 'day-hay-SOOSS', Diallo: 'dee-AH-loh', Dolores: 'duh-LOR-iss', Elena: 'uh-LAY-nuh', Elias: 'ee-LY-uhss', Eloise: 'EL-oh-eez', Esmeralda: 'ez-muh-RAHL-duh',
+  Esperanza: 'ess-puh-RAHN-zuh', Eva: 'EE-vuh', Felipe: 'fuh-LEE-pay', Flores: 'FLOR-ess', Fontenot: 'FAHN-tuh-noh', Freda: 'FREE-duh', Gallegos: 'guh-YAY-gohss', Giuseppe: 'juh-SEP-ay',
+  Gonzales: 'gahn-ZAH-less', Gonzalez: 'gahn-ZAH-lez', Greta: 'GRET-uh', Guidry: 'GID-ree', Guillermo: 'gee-YAIR-moh', Haile: 'HY-lee', Haruto: 'HAH-roo-toh', Hermione: 'her-MY-uh-nee',
+  Hoang: 'hwahng', Huynh: 'win', Igor: 'EE-gor', Imani: 'ih-MAH-nee', Isabelle: 'IZ-uh-bel', Isla: 'EYE-luh', Janelle: 'juh-NEL', Jared: 'JAIR-uhd', Jayla: 'JAY-luh', Jordyn: 'JOR-duhn',
+  Julianne: 'joo-lee-AN', Kaitlyn: 'KAYT-lin', Karen: 'KAIR-uhn', Katelyn: 'KAYT-lin', Kathleen: 'kath-LEEN', Kaylee: 'KAY-lee', Keisha: 'KEE-shuh', Khadija: 'kah-DEE-juh', Khalil: 'kuh-LEEL',
+  Kiara: 'kee-AR-uh', Kosciuszko: 'kah-shee-UHSS-koh', Lana: 'LAH-nuh', Leilani: 'lay-LAH-nee', Lena: 'LEE-nuh', Leona: 'lee-OH-nuh', Lila: 'LY-luh', Louis: 'LOO-iss', Lupe: 'LOO-pay', Maeve: 'mayv',
+  Makayla: 'muh-KAY-luh', Maria: 'muh-REE-uh', Marlene: 'mar-LEEN', Marquez: 'MAR-kez', Megan: 'MEG-uhn', Mejia: 'meh-HEE-uh', Mendez: 'MEN-dez', Mercedes: 'mer-SAY-deez', Mija: 'MEE-hah',
+  Mijo: 'MEE-hoh', Mila: 'MEE-luh', Moises: 'moy-SESS', Morales: 'muh-RAH-less', Mya: 'MY-uh', Myra: 'MY-ruh', Nadia: 'NAH-dee-uh', Nevaeh: 'nuh-VAY-uh', Ng: 'ing', Nguyen: 'win', Nguyens: 'winz',
+  Nia: 'NEE-uh', Niamh: 'neev', Nunez: 'NOON-yez', Okafor: 'oh-KAH-for', Padilla: 'puh-DEE-yuh', Paredes: 'puh-RAY-dess', Pauline: 'paw-LEEN', Pena: 'PAYN-yuh', Priya: 'PREE-yuh', Quiroz: 'kee-ROHZ',
+  Randall: 'RAN-duhl', Raul: 'rah-OOL', Reginald: 'REJ-ih-nuhld', Roberto: 'ruh-BAIR-toh', Rocha: 'ROH-chuh', Rosales: 'roh-SAH-less', Rowan: 'ROH-uhn', Roxanne: 'rahk-SAN', Rylee: 'RY-lee',
+  Sadie: 'SAY-dee', Saoirse: 'SEER-shuh', Sasha: 'SAH-shuh', Sergio: 'SAIR-hee-oh', Siobhan: 'shih-VAWN', Skylar: 'SKY-ler', Solis: 'soh-LEESS', Suarez: 'SWAHR-ez', Thibodeaux: 'TIB-uh-doh',
+  Tiana: 'tee-AH-nuh', Torres: 'TOR-ess', Trejo: 'TRAY-hoh', Trevino: 'truh-VEEN-yoh', Trina: 'TREE-nuh', Uma: 'OO-muh', Valenzuela: 'vah-len-ZWAY-luh', Vasquez: 'VASS-kez', Velez: 'VAY-lez',
+  Villanueva: 'vee-yah-NWAY-vuh', Villarreal: 'vee-yah-ray-AHL', Ximena: 'hee-MAY-nuh', Xiong: 'shawng', Xiongs: 'shawngz', Xu: 'shoo', Yesenia: 'yuh-SEN-ee-uh', Yuki: 'YOO-kee', Yusuf: 'YOO-suhf',
+  Zainab: 'ZAY-nab', Zuniga: 'ZOON-yih-guh',
 };
 
 const WORDS = {
@@ -40,7 +51,7 @@ const WORDS = {
   'papel picado': 'pah-PEL pee-KAH-doh', pappou: 'pah-POO', pierogies: 'puh-ROH-geez', pileated: 'PY-lee-ay-tid', pina: 'PEEN-yuh',
   pinata: 'pin-YAH-tuh', pinatas: 'pin-YAH-tuhz', 'poke bowl': 'POH-kay BOHL', 'poke bowls': 'POH-kay BOHLZ', pozole: 'puh-ZOH-lay',
   pupusa: 'poo-POO-suh', pupusas: 'poo-POO-suhz', quinceanera: 'keen-say-uhn-YAIR-uh', "rock 'n' roll": 'rahk uhn ROHL', senor: 'sayn-YOR',
-  saguaro: 'suh-WAHR-oh', saguaros: 'suh-WAHR-ohz', senora: 'sayn-YOR-uh', spanakopita: 'span-uh-KOH-puh-tuh', tofu: 'TOH-foo', tours: 'toorz', 'wi-fi': 'WY-fy', yiayia: 'YAH-yah',
+  saguaro: 'suh-WAHR-oh', saguaros: 'suh-WAHR-ohz', senora: 'sayn-YOR-uh', spanakopita: 'span-uh-KOH-puh-tuh', tofu: 'TOH-foo', tours: 'toorz', 'wi-fi': 'WY-fye', yiayia: 'YAH-yah',
 };
 
 /** Short forms with a way of their own, and what a town's computer club writes on its cards. */

@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
-import { isValidReading, type Lang, type ReadingEntry } from '@/lib/reading-book';
+import { isValidReading, tidyReading, type Lang, type ReadingEntry } from '@/lib/reading-book';
 import { spokenLine } from '@/lib/word-spans';
 import { useClipPlayer, type Clip } from './useClipPlayer';
 import styles from './voice.module.css';
@@ -58,6 +58,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
   const [surface, setSurface] = useState('');
   const [reading, setReading] = useState('');
   const [fixError, setFixError] = useState<string | null>(null);
+  const loudId = useId();
   const [saving, setSaving] = useState(false);
   const [taught, setTaught] = useState<{ surface: string; reading: string; others: number } | null>(null);
   const playButton = useRef<HTMLButtonElement>(null);
@@ -158,7 +159,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
 
   async function teach() {
     const s = surface.trim();
-    const r = reading.trim();
+    const r = tidyReading(lang, reading);
     if (!s || !text.includes(s)) {
       setFixError(t('common.error'));
       return;
@@ -243,6 +244,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
               onChange={(e) => setReading(e.target.value)}
               placeholder={lang === 'ja' ? t('fix.placeholder.ja') : t('fix.placeholder.en')}
               aria-label={t('book.reading')}
+              aria-describedby={lang === 'en' ? loudId : undefined}
               key={`${picked.from}-${picked.to}`}
               autoFocus
               autoCapitalize="off"
@@ -257,6 +259,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
               {t('fix.teach')}
             </button>
           </div>
+          {lang === 'en' ? <p id={loudId} className={styles.hint}>{t('fix.loud')}</p> : null}
           {fixError ? <p role="alert" className={styles.error}>{fixError}</p> : null}
         </div>
       ) : null}

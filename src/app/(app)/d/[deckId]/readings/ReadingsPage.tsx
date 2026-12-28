@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useDeck } from '@/components/app/DeckProvider';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
-import { isValidReading, isValidSurface, usesSurface } from '@/lib/reading-book';
+import { isValidReading, isValidSurface, tidyReading, usesSurface } from '@/lib/reading-book';
 import styles from '@/components/app/pages.module.css';
 import own from './readings.module.css';
 
@@ -20,13 +20,14 @@ export function ReadingsPage() {
 
   async function add() {
     setProblem(null);
-    if (!isValidSurface(surface.trim()) || !isValidReading(lang, reading.trim())) {
+    const said = tidyReading(lang, reading);
+    if (!isValidSurface(surface.trim()) || !isValidReading(lang, said)) {
       setProblem(t(lang === 'ja' ? 'fix.badReading.ja' : 'fix.badReading.en'));
       return;
     }
     setBusy(true);
     try {
-      await api.teach(deckId, surface.trim(), reading.trim());
+      await api.teach(deckId, surface.trim(), said);
       await reloadReadings();
       setSurface('');
       setReading('');

@@ -7,7 +7,7 @@ import { KNOWN_NAMES, KNOWN_WITH_ACCENTS } from './english-names';
 import { cardinal, label, numberWords, ordinal } from './english-numbers';
 import { senseOf, type Beside } from './english-senses';
 import type { Guesser } from './guess';
-import { respelled } from './respelling';
+import { respelled } from './respelled';
 import { PRIMARY, withStress } from './sounds';
 import { SpeechBuilder, type Speech } from './speech';
 
