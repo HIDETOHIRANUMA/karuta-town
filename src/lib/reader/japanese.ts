@@ -2,10 +2,11 @@
 // author wrote on the card, then the dictionary. A name that none of them has is still read,
 // kanji by kanji, and marked as a guess.
 
-import { toHiragana } from '../kana';
+import { moraCount, toHiragana } from '../kana';
 import { segmentReadings, type ReadingEntry } from '../reading-book';
-import { countKana, isCounter, numberValue } from './japanese-numbers';
-import { kanaSounds, letterNames, spokenKana } from './kana-sounds';
+import { BY_RHYTHM, ON_CARDS } from './japanese-names';
+import { countKana, countMany, isCounter, numberValue } from './japanese-numbers';
+import { kanaSounds, letterNames, spokenKana, spokenWord } from './kana-sounds';
 import { SpeechBuilder, type Speech } from './speech';
 import type { Morpheme, Splitter } from './splitter';
 import type { WordFile } from './word-file';
@@ -31,7 +32,8 @@ type Unit = {
   closes?: boolean;
 };
 
-const KANA_ONLY = /^[ぁ-ゖァ-ヺー]+$/;
+/** ヵ and ヶ look like kana and are read like kanji: 三ヶ月 かげつ, 関ヶ原 が. */
+const KANA_ONLY = /^[ぁ-ゔァ-ヴー]+$/;
 const KANJI = /[\p{Script=Han}々〆ヶ]/u;
 
 /** Full-width letters and digits to plain ones, わ〜い to わーい. Nothing moves: every index stays valid. */
@@ -50,33 +52,28 @@ const SIGNS: Record<string, string> = { km: 'きろ', cm: 'せんち', mm: 'み�
 /** Verse counts are said syllable by syllable. */
 const VERSE: Record<string, string> = { 五七五: 'ごしちご', 七五: 'しちご', 五七五七七: 'ごしちごしちしち' };
 
-const NUMBER = /^(?:\d[\d,]*(?:\.\d+)?[百千万]?|[〇一二三四五六七八九十百千万]+)$/;
+const NUMBER = /^(?:\d[\d,]*(?:\.\d+)?[百千万]?|[〇一二三四五六七八九十百千万]+|何[十百千万]*)$/;
 const isNumber = (m: Morpheme | undefined) => m !== undefined && (/^[\d,.]+$/.test(m.text) || (m.detail === '数' && NUMBER.test(m.text)));
 
-/** Words of local cards that the dictionary splits or reads its own way. The town's book and the author's reading go first. */
-const ON_CARDS: ReadingEntry[] = Object.entries({
-  一番星: 'いちばんぼし', 木もれ日: 'こもれび', 登り窯: 'のぼりがま', 祭り太鼓: 'まつりだいこ', 味噌蔵: 'みそぐら', 醤油蔵: 'しょうゆぐら', 川霧: 'かわぎり', 水車小屋: 'すいしゃごや', 水車: 'すいしゃ',
-  港町: 'みなとまち', 山道: 'やまみち', 城跡: 'しろあと', 曲がり角: 'まがりかど', 町角: 'まちかど', 古本市: 'ふるほんいち', 蚤の市: 'のみのいち', 目じるし: 'めじるし', 門前町: 'もんぜんまち', 県境: 'けんざかい',
-  日本: 'にほん', 日本一: 'にほんいち', 日本海: 'にほんかい', 日本晴れ: 'にほんばれ', 日本酒: 'にほんしゅ', 八幡さま: 'はちまんさま', 八幡様: 'はちまんさま', 八幡さん: 'はちまんさん', 八幡宮: 'はちまんぐう', 八幡神社: 'はちまんじんじゃ',
-  弘法大師: 'こうぼうだいし', 弘法: 'こうぼう', 和太鼓: 'わだいこ', 大太鼓: 'おおだいこ', 夜神楽: 'よかぐら', 鹿踊り: 'ししおどり', 精霊流し: 'しょうろうながし', 大漁旗: 'たいりょうばた', 大凧: 'おおだこ', 大銀杏: 'おおいちょう',
-  子守歌: 'こもりうた', 子守唄: 'こもりうた', 盆歌: 'ぼんうた', 盆唄: 'ぼんうた', 土人形: 'つちにんぎょう', 花時計: 'はなどけい', だんご汁: 'だんごじる', いちご狩り: 'いちごがり', 朝採れ: 'あさどれ', 直売所: 'ちょくばいじょ',
-  富士山: 'ふじさん', 富士山麓: 'ふじさんろく', 富士山頂: 'ふじさんちょう', ほたる: 'ほたる', つばめ: 'つばめ', 茶摘み: 'ちゃつみ', 河原: 'かわら', 仔牛: 'こうし', 仔馬: 'こうま', 仔犬: 'こいぬ', 仔猫: 'こねこ',
-  語り部: 'かたりべ', 案内人: 'あんないにん', 座敷童子: 'ざしきわらし', 白鳥: 'はくちょう', 山女魚: 'やまめ', 秋桜: 'こすもす', 蒲公英: 'たんぽぽ', 二十四の瞳: 'にじゅうしのひとみ', 'Wi-Fi': 'わいふぁい',
-}).map(([surface, reading]) => ({ surface, reading }));
-/** A kanji that stands alone on a card: 畑の土 is not ど, 赤い実 is not じつ. */
-const ALONE: Record<string, string> = { 土: 'つち', 実: 'み', 角: 'かど', 灯: 'ひ', 碑: 'ひ', 市場: 'いちば' };
+/** A kanji that stands alone on a card: 畑の土 is not ど, 赤い実 is not じつ, 海の幸 is not こう. */
+const ALONE: Record<string, string> = { 土: 'つち', 実: 'み', 角: 'かど', 灯: 'ひ', 碑: 'ひ', 幸: 'さち', 殿: 'との', 市場: 'いちば' };
 /** 田んぼ道, だるま市, むかで山: after a word in kana these are words, not the endings どう, し and さん. */
 const AFTER_KANA: Record<string, string> = { 道: 'みち', 市: 'いち', 上: 'うえ', 下: 'した', 歌: 'うた', 唄: 'うた', 山: 'やま', 島: 'じま', 谷: 'だに', 岩: 'いわ', 寺: 'でら', 祭: 'まつり', 村: 'むら' };
+/** After the name of a place: 木曽路, 馬籠宿, 犬山城, 野沢菜, 神田祭. */
+const AFTER_NAME: Record<string, string> = { 路: 'じ', 宿: 'じゅく', 城: 'じょう', 菜: 'な', 祭: 'まつり' };
 /** 大いちょう, 小えび, 大岩: before a word in hiragana or a kanji on its own the prefix is the native one. */
 const BEFORE_NATIVE: Record<string, string> = { 大: 'おお', 小: 'こ' };
 /** The second half of a compound is voiced: りんご狩り がり, 冬日和 びより, 滝桜 ざくら. */
 const SECOND: Record<string, string> = {
   狩り: 'がり', 日和: 'びより', 汁: 'じる', 畑: 'ばたけ', 桜: 'ざくら', 柿: 'がき', 時計: 'どけい', 太鼓: 'だいこ', 豆腐: 'どうふ', 暮らし: 'ぐらし', 囃子: 'ばやし', 窯: 'がま', 雲: 'ぐも', 坂: 'ざか', 橋: 'ばし', 凧: 'だこ', 空: 'ぞら', 風呂: 'ぶろ',
+  舟: 'ぶね', 瓦: 'がわら', 寿司: 'ずし', 鮨: 'ずし', 雛: 'びな', 笛: 'ぶえ', 菓子: 'がし', 細工: 'ざいく', 塚: 'づか', 蔵: 'ぐら', 星: 'ぼし', 霧: 'ぎり', 霞: 'がすみ',
 };
+/** The wind of a place or a time, and not a manner (京風, 昔風). */
+const BLOWS = /[夜海川浜山谷朝秋春夏冬北南東西潮松峰葉]$/;
 
 /** Whether the piece before is the first half of a compound: りんご(狩り), 勇み(太鼓), but not 流れる(雲) or 私(桜). */
 function opensCompound(before: Morpheme | undefined, earlier: Morpheme | undefined): boolean {
-  if (before?.kind === '名詞') return before.detail !== '代名詞';
+  if (before?.kind === '名詞') return before.detail !== '代名詞' && before.detail !== '数';
   if (before?.kind === '動詞') return /[いきぎしじちにひびみりえけげせぜてねべめれ]$/.test(before.text);
   // りん + ご: a word in kana that the dictionary cut in two.
   return before?.kind === '接頭詞' && /[ぁ-ゖー]$/.test(earlier?.text ?? '');
@@ -87,17 +84,35 @@ function homely(all: Morpheme[], i: number): string | undefined {
   if (ALONE[m.text]) return KANJI.test(before?.text.at(-1) ?? '') || KANJI.test(after?.text[0] ?? '') ? undefined : ALONE[m.text];
   // 米作り, 米つく: rice, not the America of the news.
   if (m.text === '米' && !KANJI.test(before?.text.at(-1) ?? '')) return 'こめ';
-  const afterNoun = before?.kind === '名詞' && before.detail !== '固有名詞';
+  const noun = before?.kind === '名詞';
+  const named = noun && before.detail === '固有名詞';
   // 日曜市, 陶器市: a market. A city's 市 follows a name.
-  if (m.text === '市' && afterNoun) return 'いち';
-  if (m.text === '池' && before?.kind === '名詞' && !/[水整殿]$/.test(before.text)) return 'いけ';
-  if (AFTER_KANA[m.text] && /[ぁ-ゖ]$/.test(before?.text ?? '') && (m.detail === '接尾' ? before.detail !== '固有名詞' : afterNoun)) return AFTER_KANA[m.text];
+  if (m.text === '市' && ((noun && !named) || before?.text === 'な')) return 'いち';
+  if (m.text === '池' && noun && !/[水整殿]$/.test(before.text)) return 'いけ';
+  if (AFTER_NAME[m.text] && named) return AFTER_NAME[m.text];
+  if (AFTER_KANA[m.text] && /[ぁ-ゖ]$/.test(before?.text ?? '') && (m.detail === '接尾' ? !named : noun && !named)) return AFTER_KANA[m.text];
+  // 土塀道, 雪道, 通学道, but 自転車道 and 北海道.
+  if (m.text === '道' && noun && (before.detail === '一般' || before.text === '通学') && !/車$/.test(before.text)) return 'みち';
+  if (m.text === '焼' && noun) return 'やき';
+  if (m.text === '風' && (!noun || BLOWS.test(before.text))) return 'かぜ';
   if (SECOND[m.text] && opensCompound(before, all[i - 2])) return SECOND[m.text];
-  // 夜が明ける, 夜も更けて: よ, not よる.
-  if (m.text === '夜' && /^[がもは]$/.test(after?.text ?? '') && /^[明更]け/.test(all.slice(i + 2).find((next) => next.text.trim())?.text ?? '')) return 'よ';
+  // 舟下り, 船祭り
+  if (/^[舟船]$/.test(m.text) && after?.kind === '名詞' && /^(下り|くだり|祭り|まつり|遊び|渡御|漕ぎ|こぎ|小屋|大工|行列)/.test(after.text)) return 'ふな';
+  if (m.text === '夜') {
+    // 夜が明ける, 夜も更けて, 夜祭り, 夜道: よ, not よる. 夜九時 is よる.
+    if (/^[がもは]$/.test(after?.text ?? '') && /^[明更]け/.test(all.slice(i + 2).find((next) => next.text.trim())?.text ?? '')) return 'よ';
+    if (after?.kind === '名詞' && KANJI.test(after.text[0]) && !/^(数|代名詞|サ変接続|副詞可能)$/.test(after.detail)) return 'よ';
+  }
   // お茶の香 is か; お香 is こう.
   if (m.text === '香' && before?.text === 'の') return 'か';
-  return m.kind === '接頭詞' && (/^[ぁ-ゖ]/.test(after?.text ?? '') || (after?.kind === '名詞' && /^\p{Script=Han}$/u.test(after.text))) ? BEFORE_NATIVE[m.text] : undefined;
+  // The stage of 清水 is in Kyoto. 佐渡の金山 was dug, 金山町 is a town.
+  if (m.text === '清水' && all.some((other) => /^(舞台|京都|音羽)$/.test(other.text))) return 'きよみず';
+  if (m.text === '金山' && !/^[町駅城橋]/.test(after?.text ?? '')) return 'きんざん';
+  // 何だ, 何の, 何で: なん; 何が, 何を: なに.
+  if (/^何で?$/.test(m.text) && (m.text === '何で' || /^[だでの]/.test(after?.text ?? ''))) return m.text.replace('何', 'なん');
+  if (m.kind !== '接頭詞' || !after) return undefined;
+  if (m.text === '御') return /[ぁ-ゖ]/.test(after.text) ? 'お' : undefined;
+  return /^[ぁ-ゖ]/.test(after.text) || (after.kind === '名詞' && /^\p{Script=Han}$/u.test(after.text)) ? BEFORE_NATIVE[m.text] : undefined;
 }
 
 /** 風 + 峰: a kanji read on its own. After a place, 川 and 町 are ordinary endings. */
@@ -116,6 +131,8 @@ const LATIN: Record<string, string> = { amplify: 'あんぷりふぁい', instag
 function unlisted(text: string, splitter: Splitter): string {
   if (KANA_ONLY.test(text)) return toHiragana(text);
   if (/^[A-Za-z]+$/.test(text)) return LATIN[text.toLowerCase()] ?? letterNames(text);
+  // 虹ヶ丘
+  if (text === 'ヶ' || text === 'ケ') return 'が';
   if ([...text].length < 2) return '';
   return [...text].map((c) => (KANA_ONLY.test(c) ? toHiragana(c) : toHiragana(splitter.split(c)[0]?.spelled ?? ''))).join('');
 }
@@ -142,8 +159,9 @@ function* units(text: string, morphemes: Morpheme[], splitter: Splitter, shift: 
         const next = morphemes[last + 1];
         const counter = !part && next && isCounter(next.text) ? next : null;
         // 4月1日 is ついたち; 1日 on its own is a day's length.
-        const firstDay = value === 1 && counter?.text === '日' && morphemes[i - 1]?.text === '月';
-        const kana = VERSE[written] ?? (part ? countKana(value, '点') + [...part].map((d) => countKana(Number(d), null)).join('') : firstDay ? 'ついたち' : countKana(value, counter?.text ?? null));
+        const firstDay = value === 1 && counter?.text === '日' && /月$/.test(morphemes[i - 1]?.text ?? '');
+        const count = written.startsWith('何') ? countMany : countKana;
+        const kana = VERSE[written] ?? (part ? countKana(value, '点') + [...part].map((d) => countKana(Number(d), null)).join('') : firstDay ? 'ついたち' : count(value, counter?.text ?? null));
         i = counter ? last + 1 : last;
         // 1日中, 1年中: all day, all year.
         const through = counter && /[日年]/.test(counter.text) && morphemes[i + 1]?.text === '中';
@@ -156,7 +174,8 @@ function* units(text: string, morphemes: Morpheme[], splitter: Splitter, shift: 
       // A phrase cannot open with a particle: へいのうえ is he, not e.
       const opens = m.kind === '助詞' && (i === 0 || /^\s+$/.test(morphemes[i - 1].text));
       const native = homely(morphemes, i);
-      yield unit(m, native ? spokenKana(native) : opens ? toHiragana(m.text) : saidKana(m), native ?? toHiragana(m.spelled ?? m.said), { lone: isLone(m), stretches: m.kind === '助動詞' && m.text === 'う', closes: /^助/.test(m.kind) });
+      const listed = toHiragana(m.spelled ?? m.said);
+      yield unit(m, native ? spokenKana(native) : opens ? toHiragana(m.text) : saidKana(m), native ?? listed, { lone: isLone(m) && (native ?? listed) === listed, stretches: m.kind === '助動詞' && m.text === 'う', closes: /^助/.test(m.kind) });
       continue;
     }
     const mark = MARKS[m.text[0]];
@@ -222,7 +241,7 @@ function cut(card: string, book: ReadingEntry[], { splitter }: JapaneseTools): U
   }
   const named = (run: (typeof runs)[number]): Unit => {
     const reading = toHiragana(run.reading!.replace(/\s+/g, ''));
-    return { start: run.start, end: run.start + run.text.length, text: run.text, said: spokenKana(reading), spelled: reading, kind: 'word', taught: run.taught };
+    return { start: run.start, end: run.start + run.text.length, text: run.text, said: spokenWord(run.text, reading), spelled: reading, kind: 'word', taught: run.taught };
   };
 
   const morphemes = splitter.split(masked);
@@ -235,6 +254,28 @@ function cut(card: string, book: ReadingEntry[], { splitter }: JapaneseTools): U
       const inside = whole ? morphemes.filter((m) => m.start >= run.at && m.end <= run.at + run.text.length) : splitter.split(run.text);
       const from = whole ? run.at : 0;
       out.push(...units(whole ? masked : run.text, inside, splitter, (index) => index - from + run.start));
+    }
+  }
+  return out;
+}
+
+/** Of two readings, the one that makes the line five or seven: 紅葉かな is もみじかな. */
+function keepRhythm(all: Unit[]): Unit[] {
+  const out = [...all];
+  const fits = (morae: number) => morae === 5 || morae === 7;
+  for (let start = 0, end = 0; start < all.length; start = end + 1) {
+    for (end = start; end < all.length && all[end].kind !== 'line'; ) end++;
+    const morae = all.slice(start, end).reduce((n, unit) => n + (unit.kind === 'word' ? moraCount(unit.spelled) : 0), 0);
+    if (fits(morae)) continue;
+    for (let i = start; i < end; i++) {
+      const unit = all[i];
+      const others = unit.taught ? undefined : BY_RHYTHM[unit.text];
+      // 日本語 and 紅葉狩り are words of their own, with one reading.
+      const alone = i + 1 === end || all[i + 1].closes || all[i + 1].kind === 'pause';
+      const other = alone && others?.includes(unit.spelled) ? others.find((reading) => fits(morae - moraCount(unit.spelled) + moraCount(reading))) : undefined;
+      if (!other) continue;
+      out[i] = { ...unit, said: spokenKana(other), spelled: other };
+      break;
     }
   }
   return out;
@@ -264,7 +305,7 @@ function followYomi(all: Unit[], yomi: string): Unit[] {
       if (meets) groups.at(-1)!.push(unit);
       else groups.push([unit]);
     }
-    const pattern = groups.map(([first, ...more]) => `(${first.taught ? first.spelled : toHiragana([first, ...more].map((u) => u.text).join('')).replace(/[^ぁ-ゖー]+/g, '.+?')})`).join('');
+    const pattern = groups.map(([first, ...more]) => `(${first.taught ? first.spelled : toHiragana([first, ...more].map((u) => u.text).join('')).replace(/[^ぁ-ゔー]+/g, '.+?')})`).join('');
     const found = new RegExp(`^${pattern}$`).exec(reading);
     if (!found) continue;
     groups.forEach((group, i) => {
@@ -273,7 +314,8 @@ function followYomi(all: Unit[], yomi: string): Unit[] {
         for (const unit of group) fixed.set(unit, { ...unit, guess: false });
         return;
       }
-      fixed.set(group[0], { ...together(group), said: spokenKana(read), spelled: read, guess: false });
+      const one = together(group);
+      fixed.set(group[0], { ...one, said: spokenWord(one.text, read), spelled: read, guess: false });
       for (const unit of group.slice(1)) fixed.set(unit, null);
     });
   }
@@ -281,7 +323,7 @@ function followYomi(all: Unit[], yomi: string): Unit[] {
 }
 
 export function japaneseSpeech(text: string, book: ReadingEntry[], tools: JapaneseTools, yomi = ''): Speech {
-  let all = joinPieces(cut(text, book, tools));
+  let all = keepRhythm(joinPieces(cut(text, book, tools)));
   if (yomi.trim()) all = followYomi(all, yomi);
   const speech = new SpeechBuilder();
   let clipped = false;

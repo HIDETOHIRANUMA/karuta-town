@@ -32,6 +32,13 @@ export function year(n: number): string | null {
   return `${cardinal(high)} ${low === 0 ? 'hundred' : low < 10 ? `oh ${ONES[low]}` : cardinal(low)}`;
 }
 
+/** Highway 101, Room 204, Route 495: a name made of figures, said one oh one, two oh four, four ninety-five. */
+export function label(n: number): string {
+  if (n < 100 || n > 999 || n % 100 === 0) return (n > 999 && year(n)) || cardinal(n);
+  const low = n % 100;
+  return `${ONES[Math.floor(n / 100)]} ${low < 10 ? `oh ${ONES[low]}` : cardinal(low)}`;
+}
+
 /** A number as it is written on a card: "1,200", "3.5", "1947", "21st", "50s". */
 export function numberWords(written: string): string {
   const [, digits, ending] = /^([\d.,]*\d)(.*)$/.exec(written)!;

@@ -121,7 +121,8 @@ export function senseOf(word: string, beside: Beside): Sense {
     const said = rule(beside, verb);
     return said !== null && typeof said === 'object' ? said : { role: said };
   }
-  // "farmers produce sweet corn", but "fresh produce" and "the farmers' produce"
-  if (verb || (THINGS.has(key) && many(beside.before) && !key.endsWith('s'))) return { role: 'VERB' };
+  // "farmers produce sweet corn", but "fresh produce", "the farmers' produce" and, on a new line, "incline up the hill"
+  const deed = many(beside.before) && !key.endsWith('s') && !(beside.opens && /^(up|down|at|in|on|of|for|from|to|by|with|is|was)$/.test(beside.after));
+  if (verb || (THINGS.has(key) && deed)) return { role: 'VERB' };
   return { role: THINGS.has(key) || NOUN_AFTER.has(beside.before) || COUNTED.has(beside.before) ? 'NOUN' : null };
 }

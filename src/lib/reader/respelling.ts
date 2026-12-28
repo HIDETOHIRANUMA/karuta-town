@@ -71,8 +71,8 @@ function byKey(part: string): string {
   return out;
 }
 
-/** Spellings that only a respelling uses, or that always sound the same. */
-const KEYED = /uh|ah|oh|eh|ih|aw|ay|ee|oy|uu|zh|dh|eye/;
+/** Spellings that only a respelling uses, or that always sound the same ("TUR-key"). */
+const KEYED = /uh|ah|oh|eh|ih|aw|ay|ee|oy|uu|zh|dh|eye|(?<![aeiou])ur$/;
 
 /** One part: an everyday word if it is one ("how", "sails", "wood"), otherwise by the key. */
 function soundsOfPart(part: string, lexicon: EnglishLexicon): string {

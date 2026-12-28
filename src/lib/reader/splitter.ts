@@ -67,13 +67,20 @@ export class Splitter {
   }
 
   split(text: string): Morpheme[] {
-    return this.names(inKana(this.pieces(text)), text);
+    let pieces = this.pieces(text);
+    // The list has 吉野ケ里 with a big ケ only, and 八ヶ岳 with a small one.
+    if (pieces.some((m) => m.said === null && m.text === 'ヶ')) {
+      const other = this.pieces(text.replaceAll('ヶ', 'ケ'));
+      if (!other.some((m) => m.said === null && m.text === 'ケ')) pieces = other.map((m) => ({ ...m, text: text.slice(m.start, m.end) }));
+    }
+    return this.names(inKana(pieces), text);
   }
 
   /**
    * A town's name written in hiragana is in no dictionary, so it comes back cut in odd places.
    * か + ざみね: a phrase can't open with a particle, so the two are one name. みなかみの橋: the
    * name has swallowed the の, and 橋 is then taken for an ending (きょう); cut again from the の.
+   * The same with 春の in 春の山, which a list of places has as はるの.
    */
   private names(all: Morpheme[], text: string): Morpheme[] {
     const out: Morpheme[] = [];
@@ -84,7 +91,7 @@ export class Splitter {
         all[i + 1] = { ...next, start: m.start, text: m.text + next.text };
         continue;
       }
-      if (m.detail === '固有名詞' && /^[ぁ-ゖー]+の$/.test(m.text) && next?.detail === '接尾' && next.text !== '市') {
+      if (m.detail === '固有名詞' && ((/^[ぁ-ゖー]+の$/.test(m.text) && next?.detail === '接尾' && next.text !== '市') || (/\p{Script=Han}の$/u.test(m.text) && next))) {
         const cut = m.end - 1;
         const rest = this.split(text.slice(cut));
         if (rest[0].text === 'の') {

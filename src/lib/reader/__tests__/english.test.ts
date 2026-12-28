@@ -62,6 +62,8 @@ describe.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('
     ['St. Paul on Main St.', 'Saint Paul on Main Street.'], ['Main St parade', 'Main Street parade'], ['Mount St. Helens', 'Mount Saint Helens'],
     ['Dr. Lee on Maple Dr.', 'Doctor Lee on Maple Drive.'], ['Rte. 66 at 5th Ave', 'Route sixty-six at fifth Avenue'], ['#7 is 5 ft. tall', 'number seven is five feet tall'],
     ['2½ miles, ½ a pie, 1/2 mile', 'two and a half miles, half a pie, one half mile'], ['50¢, 72°F, a 2x4', 'fifty cents, seventy-two degrees, a two by four'],
+    ['Nov. 19 in the rain', 'November nineteenth in the rain'], ['Sat. morning market', 'Saturday morning market'], ['July 4 on the lake', 'July fourth on the lake'], ['May 1947', 'May nineteen forty-seven'],
+    ['Highway 101 in fog', 'Highway one oh one in fog'], ['Bus 204 is late', 'Bus two oh four is late'], ['Route 66 at dusk', 'Route sixty-six at dusk'], 
     ['Gary, IN and Salem, OR', 'Gary, Indiana and Salem, Oregon'], ['World War II', 'World War Two'], ['Queen Elizabeth II', 'Queen Elizabeth the second'], ['RAIN ON THE HILL', 'rain on the hill'],
   ])('%s is read as %s', (written, inFull) => {
     expect(speech(written).sounds).toBe(speech(inFull).sounds);
@@ -70,6 +72,24 @@ describe.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('
     expect(says('Des Moines in June', 'Des Moines')).toBe('duh moyn');
     expect(says('a piñata in the elm', 'piñata')).toBe(says('a pinata in the elm', 'pinata'));
     expect(says('Hilo in the rain', 'Hilo', [{ surface: 'Hilo', reading: 'HY-loh' }])).toBe('HY-loh*');
+  });
+  it('says a name nobody taught it the same way when it owns something', () => {
+    for (const name of ['Zanesville', 'Okafor', 'Zelienople', 'Smithville']) {
+      const card = `${name}’s bridge`;
+      const alone = says(`${name} wakes`, name).replace('?', '');
+      expect(says(card, `${name}’s`).replace(/z\??$/i, '')).toBe(alone);
+    }
+  });
+  it.each([
+    ['The incline / climbs Mt. Washington', 'incline', 'IN-klyn'], ['tours of the mill', 'tours', 'toorz'], ['Boise in the snow', 'Boise', 'BOY-see'],
+    ['Up the hill / incline up Mt. Washington', 'incline', 'IN-klyn'], ['a saguaro at dusk', 'saguaro', 'suh-WAHR-oh'], ['MoonPies fly', 'MoonPies', 'MOON-pyz'],
+  ])('%s: %s is %s', (card, word, said) => {
+    expect(says(card, word)).toBe(said);
+  });
+  it('hears a spelling the way it was meant', () => {
+    const heard = (reading: string) => says('Turku in snow', 'Turku', [{ surface: 'Turku', reading }]);
+    expect(heard('TUR-koo')).toBe('TUR-koo*');
+    expect(heard('TOOR-koo')).toBe('TOOR-koo*');
   });
   it('rests where the verse breaks and never says "slash"', () => {
     const s = speech('Maple leaves come down / on the stalls');

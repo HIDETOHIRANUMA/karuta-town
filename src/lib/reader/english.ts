@@ -4,7 +4,7 @@
 import { OWNER, segmentReadings, type ReadingEntry } from '../reading-book';
 import { startsWithVowel, type EnglishLexicon, type Next } from './english-lexicon';
 import { KNOWN_NAMES, KNOWN_WITH_ACCENTS } from './english-names';
-import { cardinal, numberWords, ordinal } from './english-numbers';
+import { cardinal, label, numberWords, ordinal } from './english-numbers';
 import { senseOf, type Beside } from './english-senses';
 import type { Guesser } from './guess';
 import { respelled } from './respelling';
@@ -33,6 +33,18 @@ const SHORT: Record<string, string> = {
 };
 /** These are short for something without their full stop too: "Main St", "Dr Lee". */
 const NO_STOP = /^(St|Ave|Rd|Blvd|Ln|Hwy|Pkwy|Rte?|Mt|Ft|Dr|Mrs?|Jr|Sr)$/;
+/** Short for something with a full stop or before a number: "Nov. 19", "Dec 24", "Sat. morning". At the end of a verse "sun." is the sun. */
+const CALENDAR: Record<string, string> = {
+  Jan: 'January', Feb: 'February', Mar: 'March', Apr: 'April', Aug: 'August', Sep: 'September', Sept: 'September', Oct: 'October', Nov: 'November', Dec: 'December',
+  Mon: 'Monday', Tue: 'Tuesday', Tues: 'Tuesday', Wed: 'Wednesday', Thu: 'Thursday', Thur: 'Thursday', Thurs: 'Thursday', Fri: 'Friday', Sat: 'Saturday', Sun: 'Sunday',
+};
+const SHORT_DAY = new RegExp(String.raw`(${Object.keys(CALENDAR).join('|')})(?:\.(?=\s+[\p{Ll}\d&])|(?=\s+\d))`, 'uy');
+/** "July 4" is July fourth, but "in May 20 boats" is twenty. */
+const AFTER_MONTH = /\b(?:Jan(?:uary|\.)?|Feb(?:ruary|\.)?|Mar(?:ch|\.)?|Apr(?:il|\.)?|May|June|July|Aug(?:ust|\.)?|Sept?(?:ember|\.)?|Oct(?:ober|\.)?|Nov(?:ember|\.)?|Dec(?:ember|\.)?)\s+$/;
+/** What goes by its number: a road, a room, a bus, a house. */
+const NUMBERED = /\b(?:highway|hwy\.?|route|rte?\.?|interstate|freeway|flight|room|rm\.?|apartment|apt\.?|unit|bus|train|engine|ladder|box|locker|channel|no\.|i-|us[ -])\s*$/i;
+const RUNS = /^\s+(?:bus|train|tram|streetcar|trolley|freeway|express|line|runs|rolls|rattles|rumbles|stops|comes|goes|leaves|pulls|turns|is|was|along|past|through|toward|towards)\b/;
+const ON_A_STREET = /^\s+(?:\p{Lu}[\p{L}.'’]*\s+){1,3}(?:Street|St|Avenue|Ave|Road|Rd|Lane|Ln|Drive|Dr|Boulevard|Blvd|Way|Court|Place|Square)\b/u;
 const SAINTS = /^\s+(Albans|Andrews?|Ann|Anne|Anthony|Augustine|Bernard|Brendan|Catherine|Charles|Clair|Cloud|Croix|Francis|George|Helens?|Ignace|James|Johns?|Johnsbury|Joseph|Lawrence|Louis|Lucie|Marks?|Marys?|Matthew|Michaels?|Nicholas|Nick|Olaf|Patrick|Paul|Peter|Petersburg|Regis|Stephen|Thomas|Vincent)\b/i;
 const UNITS: Record<string, string> = { ft: 'feet', lb: 'pounds', lbs: 'pounds', oz: 'ounces', mi: 'miles', mph: 'miles per hour', km: 'kilometers', yd: 'yards', yds: 'yards', hr: 'hours', hrs: 'hours' };
 const FRACTIONS: Record<string, string> = { '½': 'half', '1/2': 'half', '¼': 'quarter', '1/4': 'quarter', '¾': 'three quarters', '3/4': 'three quarters', '⅓': 'third', '1/3': 'third', '⅔': 'two thirds', '2/3': 'two thirds' };
@@ -108,6 +120,14 @@ function inFull(short: string, afterName: boolean, next: string): string {
   return SHORT[short];
 }
 
+/** A number and what it stands in: a day of the month, the name of a road, or how many. */
+function number(written: string, before: string, next: string): string {
+  const n = /^\d{1,3}$/.test(written) ? Number(written) : 0;
+  if (n > 0 && n <= 31 && AFTER_MONTH.test(before) && !/^\s+\p{Ll}+s\b/u.test(next)) return ordinal(n);
+  if (n > 99 && (NUMBERED.test(before) || ON_A_STREET.test(next) || (/\bthe\s+$/i.test(before) && RUNS.test(next)) || (/\bon the\s+$/i.test(before) && /^\s*($|[/,.;!?])/.test(next)))) return label(n);
+  return numberWords(written);
+}
+
 function clock(written: string): string {
   const [hour, minute] = written.split(':').map(Number);
   return `${cardinal(hour)} ${minute === 0 ? "o'clock" : minute < 10 ? `oh ${cardinal(minute)}` : cardinal(minute)}`;
@@ -143,6 +163,16 @@ function* pieces(card: string, names: Map<number, Named> = new Map()): Generator
       space = false;
       continue;
     }
+    SHORT_DAY.lastIndex = at;
+    const day = shouted || /\p{L}/u.test(card[at - 1] ?? '') ? null : SHORT_DAY.exec(card);
+    if (day) {
+      const end = at + day[0].length;
+      yield { start: at, end, text: day[0], space, kind: 'words', say: CALENDAR[day[1]] };
+      at = end;
+      space = false;
+      afterName = true;
+      continue;
+    }
     PIECE.lastIndex = at;
     const m = PIECE.exec(text)!;
     const kind = Object.entries(m.groups!).find(([, v]) => v !== undefined)![0];
@@ -171,7 +201,7 @@ function* pieces(card: string, names: Map<number, Named> = new Map()): Generator
     else if (kind === 'minus') yield { ...words('minus'), space: true };
     else if (kind === 'by') yield { ...words('by'), space: true };
     else if (kind === 'heat') yield { ...words(/c/i.test(written) ? 'degrees Celsius' : 'degrees'), space: true };
-    else if (kind === 'number' || kind === 'digit') yield words(numberWords(written));
+    else if (kind === 'number' || kind === 'digit') yield words(number(written, card.slice(0, here.start), next));
     else if (kind === 'fraction') yield words(fraction(written, next));
     else if (kind === 'unit') yield { ...words(oneOf(UNITS[written.replace('.', '').toLowerCase()], text.slice(0, here.start))), space: true };
     else if (kind === 'money') yield words(money(written));
@@ -226,6 +256,25 @@ function joinListed(tokens: Token[], lexicon: EnglishLexicon): Token[] {
   return out;
 }
 
+/** "MoonPies", "PopTies": two words with a capital each, when the dictionaries have both. */
+function twoWords(word: string, lexicon: EnglishLexicon): string | null {
+  const halves = /^(\p{Lu}\p{Ll}{2,})(\p{Lu}\p{Ll}{2,})$/u.exec(word);
+  const [first, second] = halves ? [lexicon.say(halves[1], null, 'consonant'), lexicon.say(halves[2])] : [null, null];
+  return first && second ? first + withStress(second, -0.5) : null;
+}
+
+/** Endings of town names, as they are said behind another word: Zanes|ville, Smith|ville. */
+const TOWN_ENDINGS: Record<string, string> = { ville: 'vˌɪl', burg: 'bˌɜɹɡ', field: 'fˌild', wood: 'wˌʊd', port: 'pˌɔɹt', town: 'tˌWn', dale: 'dˌAl', view: 'vjˌu', side: 'sˌId', brook: 'bɹˌʊk', ford: 'fəɹd', land: 'lənd' };
+const TOWN = new RegExp(`^(\\p{Lu}\\p{Ll}{3,})(${Object.keys(TOWN_ENDINGS).join('|')})$`, 'u');
+
+/** A name no dictionary has. Its 's is no part of the riddle: "Zumbrota's" is Zumbrota with a z. */
+function unheard(word: string, tools: EnglishTools): string {
+  const owner = /^(.+)['’]s$/i.exec(word);
+  if (owner) return tools.lexicon.owner(unheard(owner[1], tools));
+  const [, stem = '', ending = ''] = TOWN.exec(word) ?? [];
+  return stem ? (tools.lexicon.say(stem, null, 'consonant') ?? tools.guesser.guess(stem)) + TOWN_ENDINGS[ending] : tools.guesser.guess(word);
+}
+
 function sayTokens(written: Token[], card: string, tools: EnglishTools, after: Next = 'pause'): Said[] {
   const tokens = joinListed(written, tools.lexicon);
   const said: Said[] = [];
@@ -251,8 +300,9 @@ function sayTokens(written: Token[], card: string, tools: EnglishTools, after: N
         // "café", "Hawai‘i"
         const plain = word.normalize('NFKD').replace(/\p{M}|['’‘ʻ](?=[aeiou])/gu, '');
         const listed = tools.lexicon.say(word, role, next, beside.after === 'to') ?? tools.lexicon.say(plain, role, next);
-        guess = listed === null;
-        sounds = listed ?? tools.guesser.guess(plain);
+        const two = listed === null ? twoWords(plain, tools.lexicon) : null;
+        guess = listed === null && two === null;
+        sounds = listed ?? two ?? unheard(plain, tools);
       }
       if (sounds) next = startsWithVowel(sounds);
     }
