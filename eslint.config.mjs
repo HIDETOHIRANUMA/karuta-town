@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The Amplify adapter's build output.
     ".amplify/**",
+    // Downloaded models and dictionaries.
+    "voice-model/**",
   ]),
 ]);
 

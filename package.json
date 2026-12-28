@@ -7,8 +7,12 @@
     "node": ">=22.12"
   },
   "scripts": {
+    "voice:fetch": "node scripts/fetch-voice.mjs",
+    "predev": "npm run voice:fetch",
     "dev": "next dev",
+    "predev:fake": "npm run voice:fetch",
     "dev:fake": "KT_FAKE_BACKEND=1 next dev",
+    "prebuild": "npm run voice:fetch",
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
@@ -27,11 +31,14 @@
     "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/credential-providers": "^3.1197.0",
     "@aws-sdk/s3-request-presigner": "^3.1197.0",
+    "lindera-wasm-ipadic-nodejs": "^2.3.4",
     "next": "16.5.3",
+    "onnxruntime-node": "^1.31.1",
     "qrcode": "^1.5.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "server-only": "^0.0.1",
+    "wasm-media-encoders": "^0.7.0"
   },
   "devDependencies": {
     "@aws-amplifygen3/adapter-nextjs": "^1.1.1",

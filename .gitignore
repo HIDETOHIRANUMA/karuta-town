@@ -41,6 +41,9 @@ yarn-error.log*
 next-env.d.ts
 /.amplify/
 
+# the reader's voice, downloaded by npm run voice:fetch
+/voice-model/
+
 .secrets/
 /amplify.local.json
 
