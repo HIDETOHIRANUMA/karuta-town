@@ -1,7 +1,7 @@
 /**
  * For a database that sleeps. The free one does after five quiet minutes, and takes a few seconds
  * to wake. A read that reaches it meanwhile is held until it is up. A write is held too, or turned
- * away with an empty 502 (six of 41 were, when measured). A page can't tell that from a lost
+ * away with an empty 502 (nine of 77 were, when measured). A page can't tell that from a lost
  * connection, and nobody can say how far such a write got, so it should not simply be sent again.
  *
  * So whoever wants to write rings first: a small read goes ahead, and the write follows once

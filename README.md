@@ -249,7 +249,7 @@ out pauses that part of the app until the next month. No other AWS service is sw
 logs go to CloudWatch, where 5 GB a month is
 [free](https://aws.amazon.com/cloudwatch/pricing/).
 
-What the app spends is allowance. The busiest day, 36 builds and every test included, took 13% of a
+What the app spends is allowance. The busiest day, more than 35 builds and every test included, took 13% of a
 month's processor time and under 3% of any other allowance, and wrote 0.7 MB of logs. Measured on the
 live site on 28 December 2026:
 
