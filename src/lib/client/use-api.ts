@@ -27,35 +27,40 @@ export function useApi(): Api {
 
 export type Loaded<V> = { data: V | null; error: ApiError | null; loading: boolean; reload: () => Promise<void>; set: (v: V) => void };
 
-/** Run a query on mount (and when deps change); `reload` runs it again without a spinner. */
-export function useLoad<V>(fn: (api: Api) => Promise<V>, deps: unknown[]): Loaded<V> {
+/**
+ * Run a query once per `key` (and again on `reload`). Loading is derived: it is true until a
+ * result for the current key has arrived, so a new key shows the spinner without an extra render.
+ */
+export function useLoad<V>(fn: (api: Api) => Promise<V>, key: string): Loaded<V> {
   const api = useApi();
-  const [data, setData] = useState<V | null>(null);
-  const [error, setError] = useState<ApiError | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [state, setState] = useState<{ key: string | null; data: V | null; error: ApiError | null }>({ key: null, data: null, error: null });
   const fnRef = useRef(fn);
-  fnRef.current = fn;
+  useEffect(() => {
+    fnRef.current = fn;
+  });
   const run = useCallback(async () => {
     try {
       const v = await fnRef.current(api);
-      setData(v);
-      setError(null);
+      setState({ key, data: v, error: null });
     } catch (e) {
-      setError(e instanceof ApiError ? e : new ApiError('unknown', String(e)));
-    } finally {
-      setLoading(false);
+      setState({ key, data: null, error: e instanceof ApiError ? e : new ApiError('unknown', String(e)) });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [api, ...deps]);
+  }, [api, key]);
   useEffect(() => {
-    setLoading(true);
     void run();
   }, [run]);
-  return { data, error, loading, reload: run, set: setData };
+  const fresh = state.key === key;
+  return {
+    data: fresh ? state.data : null,
+    error: fresh ? state.error : null,
+    loading: !fresh,
+    reload: run,
+    set: (v: V) => setState({ key, data: v, error: null }),
+  };
 }
 
 export function useMe(): { me: Me | null; loading: boolean; reload: () => Promise<void> } {
-  const { data, loading, reload } = useLoad((api) => api.me(), []);
+  const { data, loading, reload } = useLoad((api) => api.me(), 'me');
   return { me: data, loading, reload };
 }
 

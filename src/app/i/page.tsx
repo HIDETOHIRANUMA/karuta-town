@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
+import { useHash } from '@/lib/client/use-hash';
 import { errorText, useApi, useMe } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import styles from '@/components/app/auth.module.css';
@@ -13,26 +14,18 @@ export default function InvitePage() {
   const api = useApi();
   const router = useRouter();
   const { me } = useMe();
-  const [code, setCode] = useState<string | null>(null);
+  const code = useHash();
   const [deck, setDeck] = useState<{ title: string; place: string; open: boolean } | null>(null);
-  const [bad, setBad] = useState(false);
-  const [name, setName] = useState('');
+  const [peekFailed, setPeekFailed] = useState(false);
+  const [nameInput, setName] = useState<string | null>(null);
+  const name = nameInput ?? (me && !me.guest ? me.name : '');
+  const bad = code === '' || peekFailed;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
-    const c = window.location.hash.slice(1);
-    setCode(c);
-    if (!c) {
-      setBad(true);
-      return;
-    }
-    api.peekInvite(c).then(setDeck, () => setBad(true));
-  }, [api]);
-  useEffect(() => {
-    if (me && !me.guest && !name) setName(me.name);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [me]);
+    if (code) api.peekInvite(code).then(setDeck, () => setPeekFailed(true));
+  }, [api, code]);
 
   async function join() {
     if (!code) return;

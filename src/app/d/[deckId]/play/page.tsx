@@ -65,8 +65,8 @@ export default function PlayPage() {
   const [playersText, setPlayersText] = useState("");
   const [players, setPlayers] = useState<string[]>([]);
   const [takenBy, setTakenBy] = useState<Record<string, string>>({});
-  const [sound, setSound] = useState(true);
-  useEffect(() => setSound(sfxOn()), []);
+  // Read once on the client; the checkbox only shows during a game, never in the server HTML.
+  const [sound, setSound] = useState(() => typeof window !== 'undefined' && sfxOn());
   const book = readings.map((r) => ({
     surface: r.surface,
     reading: r.reading,

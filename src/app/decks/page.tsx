@@ -11,7 +11,7 @@ import styles from '@/components/app/decks.module.css';
 export default function DecksPage() {
   const t = useT();
   const router = useRouter();
-  const { data: decks, error, loading } = useLoad((api) => api.myDecks(), []);
+  const { data: decks, error, loading } = useLoad((api) => api.myDecks(), 'my-decks');
   useEffect(() => {
     if (error?.code === 'signed-out') router.replace('/login?next=/decks');
   }, [error, router]);

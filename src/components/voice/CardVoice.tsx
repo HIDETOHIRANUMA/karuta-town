@@ -7,6 +7,7 @@ import { useClipPlayer, type Clip } from './useClipPlayer';
 import styles from './voice.module.css';
 
 type Span = Clip['spans'][number];
+const NO_SPANS: Span[] = [];
 
 export type CardVoiceProps = {
   lang: Lang;
@@ -56,13 +57,16 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
   const player = useClipPlayer(clip);
 
   const bookKey = useMemo(() => readings.map((r) => `${r.surface}=${r.reading}`).join('|'), [readings]);
-  // A new wording or a new reading book means a new clip.
-  useEffect(() => {
+  // A new wording or a new reading book means a new clip: reset while rendering, not after.
+  const clipFor = `${text}\u0000${bookKey}`;
+  const [shownFor, setShownFor] = useState(clipFor);
+  if (shownFor !== clipFor) {
+    setShownFor(clipFor);
     setClip(null);
     setPicked(null);
-  }, [text, bookKey]);
+  }
 
-  const spans = clip?.spans ?? [];
+  const spans = clip?.spans ?? NO_SPANS;
   const current = player.playing && player.nowMs !== null ? spanIndexAt(spans, player.nowMs) : -1;
 
   useEffect(() => {

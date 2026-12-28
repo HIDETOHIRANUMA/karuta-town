@@ -75,10 +75,7 @@ export default function CardEditorPage() {
     },
     [api, deckId, lang, reloadReadings, t],
   );
-  const others = useCallback(
-    (surface: string) => cards.filter((c) => c.letter !== letter && usesSurface(c.text, surface, lang)).length,
-    [cards, lang, letter],
-  );
+  const others = (surface: string) => cards.filter((c) => c.letter !== letter && usesSurface(c.text, surface, lang)).length;
 
   async function save() {
     if (!card) return;

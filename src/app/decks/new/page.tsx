@@ -17,14 +17,13 @@ export default function NewDeckPage() {
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [lang, setLang] = useState<Lang>(uiLang === 'ja' ? 'ja' : 'en');
-  const [name, setName] = useState('');
+  const [nameInput, setName] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
+  const name = nameInput ?? me?.name ?? '';
   useEffect(() => {
     if (!loading && !me) router.replace('/login?next=/decks/new');
-    if (me && !name) setName(me.name);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loading, me, router]);
 
   async function create() {

@@ -4,6 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
 import { useApi } from '@/lib/client/use-api';
+import { useHash } from '@/lib/client/use-hash';
 import { useT } from '@/lib/i18n/client';
 import styles from '@/components/app/auth.module.css';
 
@@ -14,8 +15,11 @@ export default function JoinSeatPage() {
   const api = useApi();
   const router = useRouter();
   const { seatId } = useParams<{ seatId: string }>();
+  const hash = useHash();
   const [code, setCode] = useState('');
-  const [state, setState] = useState<'ask' | 'joining' | 'bad' | 'hello'>('joining');
+  const [result, setState] = useState<'joining' | 'bad' | 'hello' | null>(null);
+  // Before anything has happened: joining if the link carried a code, else ask for one.
+  const state = result ?? (hash === null || hash ? 'joining' : 'ask');
   const [name, setName] = useState('');
   const tried = useRef(false);
 
@@ -33,15 +37,11 @@ export default function JoinSeatPage() {
   }
 
   useEffect(() => {
-    if (tried.current) return;
+    if (!hash || tried.current) return;
     tried.current = true;
-    const fromHash = window.location.hash.slice(1);
-    if (fromHash) {
-      history.replaceState(null, '', window.location.pathname);
-      void join(fromHash);
-    } else setState('ask');
+    void join(hash).finally(() => history.replaceState(null, '', window.location.pathname));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [hash]);
 
   return (
     <>

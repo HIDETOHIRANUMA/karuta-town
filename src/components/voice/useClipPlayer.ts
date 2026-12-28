@@ -11,6 +11,8 @@ export type Clip = {
   durationMs: number;
 };
 
+type Run = { key: string | null; playing: boolean; nowMs: number | null };
+
 /**
  * One audio element for a card: play it all, or only the stretch of one word
  * ("this is how the voice read it"), with the playback time for the word highlight.
@@ -20,50 +22,66 @@ export function useClipPlayer(clip: Clip | null) {
   const frame = useRef<number | null>(null);
   const until = useRef<number | null>(null);
   const silentStart = useRef<number | null>(null);
-  const [nowMs, setNowMs] = useState<number | null>(null);
-  const [playing, setPlaying] = useState(false);
+  const loop = useRef<() => void>(() => {});
+  const [run, setRun] = useState<Run>({ key: null, playing: false, nowMs: null });
 
-  const stopLoop = () => {
+  const key = clip?.key ?? null;
+  const url = clip?.url ?? null;
+  const durationMs = clip?.durationMs ?? 0;
+  // What was playing belongs to the clip it was started for: a new clip starts stopped.
+  const mine = run.key === key;
+  const playing = mine && run.playing;
+  const nowMs = mine ? run.nowMs : null;
+
+  const stopLoop = useCallback(() => {
     if (frame.current !== null) cancelAnimationFrame(frame.current);
     frame.current = null;
-  };
+  }, []);
 
   const stop = useCallback(() => {
     stopLoop();
     audioRef.current?.pause();
     silentStart.current = null;
     until.current = null;
-    setPlaying(false);
-    setNowMs(null);
-  }, []);
+    setRun({ key, playing: false, nowMs: null });
+  }, [key, stopLoop]);
+
+  // One frame of the highlight clock. Kept in a ref so the loop can schedule itself.
+  useEffect(() => {
+    loop.current = () => {
+      const a = audioRef.current;
+      const t = a ? a.currentTime * 1000 : silentStart.current !== null ? performance.now() - silentStart.current : 0;
+      const end = until.current ?? (a ? Infinity : durationMs);
+      if (t >= end) {
+        stop();
+        return;
+      }
+      setRun({ key, playing: true, nowMs: t });
+      frame.current = requestAnimationFrame(() => loop.current());
+    };
+  });
 
   useEffect(() => {
-    stop();
-    if (!clip?.url) {
-      audioRef.current = null;
-      return;
+    const a = url ? new Audio(url) : null;
+    const onEnded = () => stop();
+    if (a) {
+      a.preload = 'auto';
+      a.addEventListener('ended', onEnded);
     }
-    const a = new Audio(clip.url);
-    a.preload = 'auto';
-    a.addEventListener('ended', () => stop());
     audioRef.current = a;
     return () => {
-      a.pause();
-      a.src = '';
+      stopLoop();
+      silentStart.current = null;
+      until.current = null;
+      if (a) {
+        a.removeEventListener('ended', onEnded);
+        a.pause();
+        a.removeAttribute('src');
+        a.load();
+      }
+      if (audioRef.current === a) audioRef.current = null;
     };
-  }, [clip?.key, clip?.url, stop]);
-
-  const tick = useCallback(() => {
-    const a = audioRef.current;
-    const t = a ? a.currentTime * 1000 : silentStart.current !== null ? performance.now() - silentStart.current : 0;
-    setNowMs(t);
-    const end = until.current ?? (a ? Infinity : clip?.durationMs ?? 0);
-    if (t >= end) {
-      stop();
-      return;
-    }
-    frame.current = requestAnimationFrame(tick);
-  }, [clip?.durationMs, stop]);
+  }, [url, stop, stopLoop]);
 
   const playRange = useCallback(
     async (fromMs = 0, toMs?: number) => {
@@ -75,19 +93,19 @@ export function useClipPlayer(clip: Clip | null) {
         try {
           await a.play();
         } catch {
-          setPlaying(false);
+          setRun({ key, playing: false, nowMs: null });
           return;
         }
       } else {
         silentStart.current = performance.now() - fromMs;
       }
-      setPlaying(true);
-      frame.current = requestAnimationFrame(tick);
+      setRun({ key, playing: true, nowMs: fromMs });
+      frame.current = requestAnimationFrame(() => loop.current());
     },
-    [tick],
+    [key, stopLoop],
   );
 
-  useEffect(() => () => stopLoop(), []);
+  const play = useCallback(() => playRange(0), [playRange]);
 
-  return { playing, nowMs, play: () => playRange(0), playRange, stop };
+  return { playing, nowMs, play, playRange, stop };
 }
