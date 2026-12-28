@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { LETTER_SETS } from '@/lib/kana';
+import { errorText } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import { AppHeader } from './AppHeader';
 import { useDeck } from './DeckProvider';
@@ -16,7 +17,7 @@ export function DeckFrame({ children }: { children: ReactNode }) {
   const t = useT();
   const path = usePathname();
   const router = useRouter();
-  const { deckId, deck, cards, members, isOwner, loading, error, paused } = useDeck();
+  const { deckId, deck, cards, members, isOwner, loading, error, tryAgain, paused } = useDeck();
 
   useEffect(() => {
     if (error?.code === 'signed-out') router.replace(`/login?next=${encodeURIComponent(path)}`);
@@ -42,14 +43,21 @@ export function DeckFrame({ children }: { children: ReactNode }) {
     );
   }
   if (error || !deck) {
+    const gone = !error || error.code === 'not-found' || error.code === 'not-member';
     return (
       <>
         <AppHeader />
         <main className={`page ${styles.state}`}>
-          <p>{error?.code === 'offline' ? t('error.offline') : t('common.notFound')}</p>
-          <Link className="btn" href="/decks">
-            {t('nav.myDecks')}
-          </Link>
+          <p role="alert">{gone ? t('common.notFound') : errorText(t, error)}</p>
+          {gone ? (
+            <Link className="btn" href="/decks">
+              {t('nav.myDecks')}
+            </Link>
+          ) : (
+            <button className="btn btn-solid" onClick={tryAgain}>
+              {t('common.again')}
+            </button>
+          )}
         </main>
       </>
     );

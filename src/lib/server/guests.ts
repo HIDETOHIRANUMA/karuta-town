@@ -25,8 +25,8 @@ export async function deleteDeckFully(deckId: string): Promise<{ guests: number 
     const { data } = await admin.getUser({ id });
     if (!isGuestEmail(data?.user?.email)) continue;
     // A guest made for this deck belongs to no other; check anyway before deleting.
-    const { data: still } = await db.from('deck_members').select('deck_id').eq('user_id', id).limit(1);
-    if (still?.length) continue;
+    const still = check(await db.from('deck_members').select('deck_id').eq('user_id', id).limit(1), 'other decks') as unknown[];
+    if (still.length) continue;
     const { error } = await admin.deleteUser({ userId: id });
     if (!error) guests++;
   }

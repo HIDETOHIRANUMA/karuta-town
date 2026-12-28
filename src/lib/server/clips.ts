@@ -1,6 +1,6 @@
 import 'server-only';
 import type { Recording } from '../reader';
-import { check, serviceClient } from './backend';
+import { check, found, serviceClient } from './backend';
 import { LIMITS } from './env';
 import { addressOf, count, spend, thisMonth } from './limits';
 import type { ClipStore } from './voice';
@@ -25,9 +25,10 @@ export function clipStore({ user, deck, visitor }: Listener): ClipStore {
   }
   return {
     async find(key) {
-      const { data } = await serviceClient().from('voice_clips').select('starts_ms, duration_ms, last_used').eq('key', key).maybeSingle<{ starts_ms: number[]; duration_ms: number; last_used: string }>();
-      if (data && data.last_used < daysAgo(DAYS_KEPT / 2)) await serviceClient().from('voice_clips').update({ last_used: daysAgo(0) }).eq('key', key);
-      return data && { startsMs: data.starts_ms, durationMs: data.duration_ms };
+      const kept = serviceClient().from('voice_clips').select('starts_ms, duration_ms, last_used').eq('key', key);
+      const clip = found(await kept.maybeSingle<{ starts_ms: number[]; duration_ms: number; last_used: string }>(), 'clip');
+      if (clip && clip.last_used < daysAgo(DAYS_KEPT / 2)) await serviceClient().from('voice_clips').update({ last_used: daysAgo(0) }).eq('key', key);
+      return clip && { startsMs: clip.starts_ms, durationMs: clip.duration_ms };
     },
     async save(key, voice, clip) {
       const row = { key, voice, audio: Buffer.from(clip.audio).toString('base64'), starts_ms: clip.startsMs, duration_ms: clip.durationMs, cpu_ms: clip.cpuMs };
@@ -48,8 +49,8 @@ export function clipStore({ user, deck, visitor }: Listener): ClipStore {
 
 export async function clipAudio(key: string): Promise<Uint8Array | null> {
   if (standIn) return memory.get(key)?.audio ?? null;
-  const { data } = await serviceClient().from('voice_clips').select('audio').eq('key', key).maybeSingle<{ audio: string }>();
-  return data && Buffer.from(data.audio, 'base64');
+  const clip = found(await serviceClient().from('voice_clips').select('audio').eq('key', key).maybeSingle<{ audio: string }>(), 'clip');
+  return clip && Buffer.from(clip.audio, 'base64');
 }
 
 /** Clips nobody has asked for in a month or two. A card that wants one again is voiced once more. */

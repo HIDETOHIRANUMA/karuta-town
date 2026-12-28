@@ -59,9 +59,10 @@ export function useLoad<V>(fn: (api: Api) => Promise<V>, key: string): Loaded<V>
   };
 }
 
-export function useMe(): { me: Me | null; loading: boolean; reload: () => Promise<void> } {
-  const { data, loading, reload } = useLoad((api) => api.me(), 'me');
-  return { me: data, loading, reload };
+/** `signedOut` only once the server has said so: while it can't be reached, nobody knows. */
+export function useMe(): { me: Me | null; signedOut: boolean } {
+  const { data, error, loading } = useLoad((api) => api.me(), 'me');
+  return { me: data, signedOut: !loading && !data && !error };
 }
 
 /** Words for an error, for a notice under a button. */

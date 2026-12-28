@@ -3,11 +3,28 @@
 import { createClient } from '@aws-amplifygen3/backend-client-js';
 import { CARD_COLUMNS, DECK_COLUMNS, MEMBER_COLUMNS, READING_COLUMNS, type Card, type Deck, type Member, type Reading } from '@/lib/types';
 import { ApiError, type Api, type ApiErrorCode, type DeckWithRole, type GuestLogin, type Me, type NewSeat, type Seat } from './api';
+import { database } from './wake';
 
 type PgError = { code?: string; message?: string; details?: string | null } | null;
+type Answer<T> = { data: T | null; error: PgError; status?: number };
+
+/** No answer at all, or one that says the server itself is in trouble. */
+const unreachable = (status: number | undefined) => status === 0 || (status ?? 0) >= 500;
+
+/** What a refusal by one of the app's own routes means to the page. */
+const REFUSALS: Record<number, ApiErrorCode> = {
+  400: 'bad-input',
+  401: 'signed-out',
+  403: 'not-member',
+  404: 'not-found',
+  429: 'limit',
+  502: 'offline',
+  503: 'offline',
+  504: 'offline',
+};
 
 /** Turn a Data API refusal into something the page can say in words. */
-export function toApiError(e: PgError, fallback: ApiErrorCode = 'unknown'): ApiError {
+export function toApiError({ error: e, status }: Pick<Answer<unknown>, 'error' | 'status'>): ApiError {
   const code = e?.code ?? '';
   const msg = `${e?.message ?? ''} ${e?.details ?? ''}`;
   if (code === '23505' || code === 'WRITE_CONFLICT') return new ApiError('taken', msg);
@@ -17,22 +34,31 @@ export function toApiError(e: PgError, fallback: ApiErrorCode = 'unknown'): ApiE
   if (code === '42501' && /not taking/.test(msg)) return new ApiError('closed', msg);
   if (code === '42501') return new ApiError('not-member', msg);
   if (code === 'PGRST116') return new ApiError('not-found', msg);
-  if (/fetch|network/i.test(msg)) return new ApiError('offline', msg);
-  return new ApiError(fallback, msg);
+  return new ApiError(unreachable(status) ? 'offline' : 'unknown', msg);
 }
 
-function must<T>(res: { data: T | null; error: PgError }, notFound = false): T {
-  if (res.error) throw toApiError(res.error);
+function authError(e: { status?: number; code?: string; message?: string }): ApiError {
+  return new ApiError(unreachable(e.status) ? 'offline' : 'auth', e.code ?? e.message);
+}
+
+function must<T>(res: Answer<T>, notFound = false): T {
+  if (res.error) throw toApiError(res);
   if (res.data === null) throw new ApiError(notFound ? 'not-found' : 'unknown');
   return res.data;
 }
 
 export function createAmplifyApi(url: string, key: string, locale: string): Api {
-  const backend = createClient(url, key, { auth: { locale } });
+  const backend = createClient(url, key, { auth: { locale }, global: { fetch: database.fetch } });
+
+  /** Who is signed in here, or null. Not being able to find out is an error, not a null. */
+  async function session() {
+    const { data, error } = await backend.auth.getSession();
+    if (error && unreachable((error as { status?: number }).status)) throw new ApiError('offline');
+    return data?.session ?? null;
+  }
 
   async function token(): Promise<string> {
-    const { data } = await backend.auth.getSession();
-    const jwt = data?.session?.access_token;
+    const jwt = (await session())?.access_token;
     if (!jwt) throw new ApiError('signed-out');
     return jwt;
   }
@@ -48,40 +74,24 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
       throw new ApiError('offline', e instanceof Error ? e.message : undefined);
     }
     const out = (await res.json().catch(() => ({}))) as T & { error?: string; message?: string };
-    if (!res.ok) {
-      const code: ApiErrorCode =
-        res.status === 429 || out.error === 'limit'
-          ? 'limit'
-          : res.status === 401
-            ? 'signed-out'
-            : res.status === 404
-              ? 'not-found'
-              : res.status === 403
-                ? 'not-member'
-                : res.status === 400
-                  ? 'bad-input'
-                  : 'unknown';
-      throw new ApiError(code, out.message ?? out.error);
-    }
+    if (!res.ok) throw new ApiError(REFUSALS[res.status] ?? 'unknown', out.message ?? out.error);
     return out;
   }
 
   const api: Api = {
     async me(): Promise<Me | null> {
-      const { data, error } = await backend.auth.getSession();
-      if (error && (error as { status?: number }).status === 0) throw new ApiError('offline');
-      const u = data?.session?.user;
+      const u = (await session())?.user;
       if (!u) return null;
       const email = u.email ?? null;
       return { id: u.id, name: u.name ?? '', email, guest: !!email && email.endsWith('.invalid') };
     },
     async signIn(email, password) {
       const { error } = await backend.auth.signIn.email({ email, password });
-      if (error) throw new ApiError((error as { status?: number }).status === 0 ? 'offline' : 'auth', error.code ?? error.message);
+      if (error) throw authError(error);
     },
     async signUp(email, password, name, callbackURL) {
       const { data, error } = await backend.auth.signUp.email({ email, password, name, callbackURL });
-      if (error) throw new ApiError((error as { status?: number }).status === 0 ? 'offline' : 'auth', error.code ?? error.message);
+      if (error) throw authError(error);
       return { signedIn: !!data?.session };
     },
     async signOut() {
@@ -148,11 +158,11 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
     async teach(deckId, surface, reading) {
       const ins = await backend.from('readings').insert({ deck_id: deckId, surface, reading }).select(READING_COLUMNS).single();
       if (!ins.error) return ins.data as Reading;
-      const err = toApiError(ins.error);
+      const err = toApiError(ins);
       if (err.code !== 'taken') throw err;
       // The word is already in the book: change its reading (its adder or the owner may).
       const upd = await backend.from('readings').update({ reading }).eq('deck_id', deckId).eq('surface', surface).select(READING_COLUMNS).maybeSingle();
-      if (upd.error) throw toApiError(upd.error);
+      if (upd.error) throw toApiError(upd);
       if (!upd.data) throw new ApiError('not-member');
       return upd.data as Reading;
     },
@@ -180,7 +190,7 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
     },
     peekInvite: (code) => route('/api/invite/peek', { code }, { auth: false }),
     async joinInvite(code, name) {
-      const signedIn = !!(await api.me().catch(() => null));
+      const signedIn = !!(await session());
       const out = await route<{ deckId: string; email?: string; password?: string; nickname?: string }>(
         '/api/invite/join',
         { code, name },

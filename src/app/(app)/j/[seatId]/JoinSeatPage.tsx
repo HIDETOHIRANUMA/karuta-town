@@ -37,6 +37,8 @@ export function JoinSeatPage() {
     } catch (e) {
       const wrongCode = e instanceof ApiError && e.code === 'not-member';
       setProblem(wrongCode ? t('join.bad') : errorText(t, e));
+      // The code from the link is still good: leave it in the field for another press.
+      if (!wrongCode) setCode(c);
       setState('bad');
     }
   }

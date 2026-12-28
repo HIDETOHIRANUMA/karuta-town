@@ -16,6 +16,8 @@ export type DeckState = {
   isOwner: boolean;
   loading: boolean;
   error: ApiError | null;
+  /** Load the deck once more, after it could not be loaded. */
+  tryAgain: () => void;
   /** Cards and members again (the board polls this). */
   refresh: () => Promise<void>;
   reloadDeck: () => Promise<void>;
@@ -47,6 +49,7 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
   const [readings, setReadings] = useState<Reading[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
+  const [attempt, setAttempt] = useState(0);
   const [photos, setPhotos] = useState<Record<string, string>>({});
   const [paused, setPaused] = useState(false);
   const path = usePathname();
@@ -54,16 +57,14 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
   const idle = useRef(false);
   const photosAt = useRef(0);
 
-  const fail = (e: unknown) => setError(e instanceof ApiError ? e : new ApiError('unknown', String(e)));
-
   const refresh = useCallback(async () => {
     try {
       const [c, m] = await Promise.all([api.cards(deckId), api.members(deckId)]);
       setCards(c);
       setMembers(m);
     } catch (e) {
-      // A dropped poll is not worth a banner; the next one tries again.
-      if (!(e instanceof ApiError && e.code === 'offline')) fail(e);
+      // A poll that fails is not worth a word, let alone the board; the next one tries again.
+      if (e instanceof ApiError && e.code === 'signed-out') setError(e);
     }
   }, [api, deckId]);
   const reloadDeck = useCallback(async () => setDeck(await api.deck(deckId)), [api, deckId]);
@@ -84,7 +85,7 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
         setMembers(m);
         setReadings(r);
       } catch (e) {
-        if (alive) fail(e);
+        if (alive) setError(e instanceof ApiError ? e : new ApiError('unknown', String(e)));
       } finally {
         if (alive) setLoading(false);
       }
@@ -92,7 +93,12 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
     return () => {
       alive = false;
     };
-  }, [api, deckId]);
+  }, [api, deckId, attempt]);
+  const tryAgain = useCallback(() => {
+    setError(null);
+    setLoading(true);
+    setAttempt((n) => n + 1);
+  }, []);
 
   // Photo links whenever a card gets, changes or loses its photo, and again before they expire.
   const photoKey = cards
@@ -163,6 +169,7 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
       isOwner: !!deck && !!me && deck.owner_id === me.id,
       loading,
       error,
+      tryAgain,
       refresh,
       reloadDeck,
       reloadReadings,
@@ -172,7 +179,7 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
       dropCard: (cardId) => setCards((cs) => cs.filter((c) => c.id !== cardId)),
       nameOf: (userId) => members.find((m) => m.user_id === userId)?.display_name ?? '',
     }),
-    [deckId, me, deck, members, cards, readings, loading, error, refresh, reloadDeck, reloadReadings, photos, paused],
+    [deckId, me, deck, members, cards, readings, loading, error, tryAgain, refresh, reloadDeck, reloadReadings, photos, paused],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

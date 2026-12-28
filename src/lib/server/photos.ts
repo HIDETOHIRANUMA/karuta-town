@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { check, serviceClient, subjectOf, userClient } from './backend';
+import { check, found, serviceClient, subjectOf, userClient } from './backend';
 import { env, LIMITS } from './env';
 import { HttpError } from './http';
 
@@ -19,9 +19,9 @@ export async function cardForPhoto(req: Request, cardId: string) {
 /** Keep a card's photo in place of the one before it. It waits for the deck's owner. */
 export async function savePhoto(cardId: string, jpeg: Uint8Array): Promise<string> {
   const db = serviceClient();
-  const { count, error } = await db.from('photos').select('id', { count: 'exact', head: true });
-  if (error) throw new HttpError(500, 'photos', error.message);
-  if ((count ?? 0) >= LIMITS.photosKept) throw new HttpError(429, 'limit');
+  const all = await db.from('photos').select('id', { count: 'exact', head: true });
+  found(all, 'photos');
+  if ((all.count ?? 0) >= LIMITS.photosKept) throw new HttpError(429, 'limit');
   check(await db.from('photos').delete().eq('card_id', cardId).select('id'), 'old photo');
   const photo = check(await db.from('photos').insert({ card_id: cardId, jpeg: Buffer.from(jpeg).toString('base64') }).select('id').single<{ id: string }>(), 'photo');
   check(await db.from('cards').update({ photo_id: photo.id, photo_state: 'waiting' }).eq('id', cardId).select('id').maybeSingle(), 'card');
@@ -29,8 +29,8 @@ export async function savePhoto(cardId: string, jpeg: Uint8Array): Promise<strin
 }
 
 export async function photoBytes(id: string): Promise<Uint8Array | null> {
-  const { data } = await serviceClient().from('photos').select('jpeg').eq('id', id).maybeSingle<{ jpeg: string }>();
-  return data && Buffer.from(data.jpeg, 'base64');
+  const photo = found(await serviceClient().from('photos').select('jpeg').eq('id', id).maybeSingle<{ jpeg: string }>(), 'photo');
+  return photo && Buffer.from(photo.jpeg, 'base64');
 }
 
 const HOUR = 3_600_000;

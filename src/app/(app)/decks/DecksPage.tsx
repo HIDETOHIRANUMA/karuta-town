@@ -4,14 +4,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
-import { useLoad } from '@/lib/client/use-api';
+import { errorText, useLoad } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import styles from '@/components/app/decks.module.css';
 
 export function DecksPage() {
   const t = useT();
   const router = useRouter();
-  const { data: decks, error, loading } = useLoad((api) => api.myDecks(), 'my-decks');
+  const { data: decks, error, loading, reload } = useLoad((api) => api.myDecks(), 'my-decks');
   useEffect(() => {
     if (error?.code === 'signed-out') router.replace('/login?next=/decks');
   }, [error, router]);
@@ -29,7 +29,12 @@ export function DecksPage() {
         {loading ? (
           <p className="muted">{t('common.loading')}</p>
         ) : error && error.code !== 'signed-out' ? (
-          <p role="alert" className={styles.problem}>{t('common.error')}</p>
+          <div className={styles.empty}>
+            <p role="alert">{errorText(t, error)}</p>
+            <button className="btn" onClick={reload}>
+              {t('common.again')}
+            </button>
+          </div>
         ) : !decks?.length ? (
           <div className={styles.empty}>
             <p>{t('deck.none')}</p>

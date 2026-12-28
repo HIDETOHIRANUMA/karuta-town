@@ -13,7 +13,7 @@ export function NewDeckPage() {
   const { t, lang: uiLang } = useLang();
   const api = useApi();
   const router = useRouter();
-  const { me, loading } = useMe();
+  const { me, signedOut } = useMe();
   const [title, setTitle] = useState('');
   const [place, setPlace] = useState('');
   const [lang, setLang] = useState<Lang>(uiLang === 'ja' ? 'ja' : 'en');
@@ -23,8 +23,8 @@ export function NewDeckPage() {
 
   const name = nameInput ?? me?.name ?? '';
   useEffect(() => {
-    if (!loading && !me) router.replace('/login?next=/decks/new');
-  }, [loading, me, router]);
+    if (signedOut) router.replace('/login?next=/decks/new');
+  }, [signedOut, router]);
 
   async function create() {
     setBusy(true);

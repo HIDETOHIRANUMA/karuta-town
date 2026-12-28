@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHmac } from 'node:crypto';
-import { check, serviceClient } from './backend';
+import { check, found, serviceClient } from './backend';
 import { env } from './env';
 import { clientAddress, HttpError } from './http';
 
@@ -21,9 +21,7 @@ export function addressOf(req: Request): string {
 }
 
 async function bump(subject: string, kind: LimitKind, period: string, max: number, by: number): Promise<boolean> {
-  const { data, error } = await serviceClient().rpc('bump_usage', { p_subject: subject, p_kind: kind, p_period: period, p_max: max, p_by: by });
-  if (error) throw new HttpError(500, 'limits', error.message);
-  return data === true;
+  return found(await serviceClient().rpc('bump_usage', { p_subject: subject, p_kind: kind, p_period: period, p_max: max, p_by: by }), 'limits') === true;
 }
 
 /** Add to a count without a limit (what something turned out to cost). */

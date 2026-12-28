@@ -1,4 +1,4 @@
-import { adminClient, check, serviceClient } from '@/lib/server/backend';
+import { adminClient, check, found, serviceClient } from '@/lib/server/backend';
 import { LIMITS } from '@/lib/server/env';
 import { body, handle, HttpError, json, uuid } from '@/lib/server/http';
 import { addressOf, spend } from '@/lib/server/limits';
@@ -14,11 +14,14 @@ export async function POST(req: Request) {
     await spend(addressOf(req), 'join', LIMITS.joinPerIp);
 
     const db = serviceClient();
-    const { data: seat } = await db
-      .from('seats')
-      .select('id, deck_id, nickname, code_hash, user_id')
-      .eq('id', seatId)
-      .maybeSingle<{ id: string; deck_id: string; nickname: string; code_hash: string; user_id: string | null }>();
+    const seat = found(
+      await db
+        .from('seats')
+        .select('id, deck_id, nickname, code_hash, user_id')
+        .eq('id', seatId)
+        .maybeSingle<{ id: string; deck_id: string; nickname: string; code_hash: string; user_id: string | null }>(),
+      'seat',
+    );
     if (!seat || !seatCodeMatches(code, seat.code_hash)) throw new HttpError(403, 'bad-code');
 
     const admin = adminClient();

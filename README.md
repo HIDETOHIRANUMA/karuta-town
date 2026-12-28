@@ -195,6 +195,10 @@ flowchart LR
   ([pricing](https://aws.amazon.com/amplify/pricing/)). The front pages are static files, a deck
   nobody has touched for ten minutes stops polling until the next tap, play night and the print
   sheets never poll, and only a deliberate deploy builds.
+- **The free database sleeps, so whoever writes rings first.** After five quiet minutes it goes to
+  sleep, and it needs a few seconds to wake. A read is held until it is up. A write can be turned
+  away with an empty 502, which a page can't tell from a lost connection. So the first write after a
+  quiet spell sends a small read ahead ([`src/lib/doorbell.ts`](src/lib/doorbell.ts)).
 - **When the voice has used its share, the game goes on.** Voicing may use half of the month's
   processor time. After that, or if the server is out of reach, the visitor's own device reads the
   cards, from the same reading book.
