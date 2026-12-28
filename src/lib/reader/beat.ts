@@ -31,10 +31,13 @@ export function weigh(typed: string, sounds: string, next: string | undefined): 
   return bare || leans || 'ʌəɐ'.includes(vowel) || (vowel === 'ɪ' && !closed) ? 1 : 2;
 }
 
+/** How many of the last syllables are such an ending: one in Hanlontown. ("Deland" is duh-LAND all the same.) */
+export function endingOf(all: Syllable[], surface: string): number {
+  return ENDINGS.find(([ending, n]) => ending.test(surface) && (all.length > n + 1 || (all.length === n + 1 && all[0].weight > 0)))?.[1] ?? 0;
+}
+
 export function beatOf(all: Syllable[], surface: string): number {
-  // ("Deland" is duh-LAND all the same.)
-  const [, cut = 0] = ENDINGS.find(([ending, n]) => ending.test(surface) && (all.length > n + 1 || (all.length === n + 1 && all[0].weight > 0))) ?? [];
-  const w = all.slice(0, all.length - cut).map((s) => s.weight);
+  const w = all.slice(0, all.length - endingOf(all, surface)).map((s) => s.weight);
   const n = w.length;
   if (n < 2) return 0;
   if (n === 2) return w[1] >= 2 && (w[0] === 0 || LOUD_ENDS.test(all[1].sounds)) ? 1 : 0;

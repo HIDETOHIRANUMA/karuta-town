@@ -1,7 +1,7 @@
 // What a town types for a name, into sounds: "HOW-stuhn", "how ston" and "Howstun" are all hˈWstən.
 // The key is in key.ts, the cutting of one-piece spellings in claps.ts, the beat in beat.ts.
 
-import { beatOf, weigh, type Syllable } from './beat';
+import { beatOf, endingOf, weigh, type Syllable } from './beat';
 import { claps, inTheKey } from './claps';
 import type { EnglishLexicon } from './english-lexicon';
 import { KEYED, byKey, everyday, inPassing, vowelsOf } from './key';
@@ -149,6 +149,7 @@ function usualBeat(all: Typed[], surface: string, lexicon: EnglishLexicon): { ma
 function oneWord(reading: string, surface: string, lexicon: EnglishLexicon, tail = Infinity): string {
   const all = typed(reading, surface, lexicon);
   if (!all.length) return '';
+  const name = lexicon.say(surface) ?? '';
   /** The loud syllable of a part in capitals. */
   const loudest = (part: number) => {
     const from = all.findIndex((s) => s.part === part);
@@ -160,9 +161,11 @@ function oneWord(reading: string, surface: string, lexicon: EnglishLexicon, tail
   let main: number;
   let light: Set<number>;
   if (capitals.length && all.some((s) => !s.capital)) {
-    // Of two loud parts the later one has the beat: "MISS-iss-IPP-ee".
-    main = loudest(capitals.at(-1)!);
-    light = new Set(capitals.slice(0, -1).map(loudest));
+    // Of two loud parts the one the dictionary stresses has the beat, "AN-DOH-ver", or else the later one, "PAW-HUHS-kuh", but no ending: "HAN-luhn-TOWN".
+    const loud = capitals.map(loudest);
+    const usual = vowelsOf(name) === all.length ? beatAt(name) : -1;
+    main = loud.includes(usual) ? usual : (loud.findLast((i) => i < all.length - endingOf(all, surface)) ?? loud[0]);
+    light = new Set(loud.filter((i) => i !== main));
   } else {
     const usual = usualBeat(all, surface, lexicon);
     const before = Math.max(0, all.length - tail);
@@ -171,7 +174,6 @@ function oneWord(reading: string, surface: string, lexicon: EnglishLexicon, tail
     light = usual?.light ?? new Set(all.flatMap((s, i) => (i !== main && ((s.weight === 3 && /[AIOWYiuɔɑæ]/.test(s.sounds)) || (main - i === 2 && s.weight === 2)) ? [i] : [])));
   }
 
-  const name = lexicon.say(surface) ?? '';
   const said = all.map((s, i) => {
     let { sounds } = s;
     if (s.piece) {

@@ -124,9 +124,9 @@ Four things fall out of that:
    two readings (紅葉 is *kōyō* or *momiji*) the reader takes the one that fits the line
    ([`src/lib/reader/japanese.ts`](src/lib/reader/japanese.ts)).
 4. **You teach it by writing the way you would tell a friend.** *How stun*, *KAY-roh*, みなかみ.
-   For English the app reads your respelling the way a person would
-   ([`src/lib/reader/respelling.ts`](src/lib/reader/respelling.ts)) and shows it back in the same
-   style, so the box starts with what the voice says now.
+   For English the app reads your respelling the way a person would, in one piece or in many, with
+   or without capitals ([`src/lib/reader/respelled.ts`](src/lib/reader/respelled.ts)), and shows it
+   back in the same style, so the box starts with what the voice says now.
 
 **How much does it get wrong?** Each reader was tested on 128 new cards, written without sight of its
 rules, and every word was checked. In English 98 words in 100 came out right, in Japanese 97, and in
@@ -135,6 +135,24 @@ Illinois, Versailles in Kentucky, Boise, 谷中, 四万十. The rules have since
 agrees on; the rest are the town's to teach. With the reading written on the card, all but one of the
 Japanese cards came out right, and that one was a bug, since mended. This counts sounds. The melody of
 a word is left to the voice, and was not checked.
+
+**And does teaching work?** In 1948, the year after the Gunma deck, the State University of Iowa
+published a guide to Iowa's place names as the people who live there say them. Its
+[second edition, of 1959](https://publications.iowa.gov/30011/1/UIPronunciationGuide.pdf), gives 387
+different places, only the difficult ones, each with a spelling that shows how it is said. So a script
+put every name on a card, entered the guide's spelling in the town's reading book exactly as it was
+printed, misprints and all, and compared the sounds the voice is given, and where the stress falls,
+with the guide's:
+
+| | Untaught | Taught |
+|---|---|---|
+| The 193 names kept aside until the reader was finished, first try | 112 (58%) | 174 (90%) |
+| All 387, after mending what the test showed | 212 (55%) | 366 (95%) |
+
+Of the last 21, three are misprints and 17 come down to two letters that the guide uses in its own
+way: it writes *BOD* for Bode, and *WUL* for the *wool* of Woolstock. (The guide's one odd sign, @ for
+the *a* of *fat*, was entered as an *a*. The faint vowels beside the stress count as one, and so do
+the vowels of *cot* and *caught*.)
 
 ## How it fits together
 

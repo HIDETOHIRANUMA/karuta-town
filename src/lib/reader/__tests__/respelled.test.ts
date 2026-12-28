@@ -34,7 +34,7 @@ describe.skipIf(!existsSync(path.join(model, 'ready')))('what a town types for a
   it.each([
     // the loud part in capitals, or left to the name's own shape
     ['Nevada', 'ne-VAY-da', 'nuh-VAY-duh'], ['Wadena', 'wahDEEnuh', 'wah-DEE-nuh'], ['Calais', 'cal us', 'KAL-uhs'], ['Tripoli', 'trih po luh', 'trih-POH-luh'], ['Madrid', 'mad rid', 'MAD-rid'],
-    ['Louisville', 'loo ee ville', 'LOO-ee-vil'], ['Sunbury', 'sun berry', 'SUHN-bair-ee'], ['Mississippi', 'MISS-iss-IPP-ee', 'mis-ih-SIP-ee'],
+    ['Louisville', 'loo ee ville', 'LOO-ee-vil'], ['Sunbury', 'sun berry', 'SUHN-bair-ee'], ['Mississippi', 'MISS-iss-IPP-ee', 'mis-ih-SIP-ee'], ['Andover', 'AN-DOH-ver', 'AN-doh-ver'], ['Cherokee', 'CHAIR-OH-kee', 'CHAIR-oh-kee'], ['Pawhuska', 'PAW-HUHS-kuh', 'paw-HUHS-kuh'], ['Hanlontown', 'HAN-luhn-TOWN', 'HAN-luhn-town'],
     // letters that can be read in two ways
     ['Worcester', 'WUSS-ter', 'WUUS-ter'], ['Worcester', 'wooster', 'WUUS-ter'], ['Athens', 'AY-thens', 'AY-thenz'], ['Dubuque', 'duh-BYOOK', 'duh-BYOOK'], ['Toledo', 'tolido', 'tuh-LEE-doh'], ['Massillon', 'MASS-ih-lon', 'MAS-ih-luhn'],
     ['Michigan', 'MISH-i-gun', 'MISH-ih-guhn'], ['Colfax', 'colefax', 'KOHL-faks'], ['Delhi', 'DEL-high', 'DEL-hye'], ['Milan', 'MY-lun', 'MY-luhn'], ['Dallas', 'DAL-us', 'DAL-uhs'],
