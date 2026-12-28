@@ -86,8 +86,13 @@ export function errorText(t: T, e: unknown, vars: Record<string, string | number
       return t('error.badInput');
     case 'bad-reading':
       return t('error.badReading');
-    case 'auth':
-      return t('auth.error', { reason: (e as ApiError).message });
+    case 'auth': {
+      const reason = (e as ApiError).message;
+      if (reason === 'INVALID_EMAIL_OR_PASSWORD') return t('auth.wrong');
+      if (reason.startsWith('USER_ALREADY_EXISTS')) return t('auth.exists');
+      if (reason === 'over_request_rate_limit') return t('auth.slow');
+      return t('auth.error', { reason });
+    }
     default:
       return t('common.error');
   }

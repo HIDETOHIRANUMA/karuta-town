@@ -21,7 +21,7 @@ export default function JoinSeatPage() {
   // Before anything has happened: joining if the link carried a code, else ask for one.
   const state = result ?? (hash === null || hash ? 'joining' : 'ask');
   const [name, setName] = useState('');
-  const tried = useRef(false);
+  const tried = useRef<string | null>(null);
 
   async function join(c: string) {
     setState('joining');
@@ -37,8 +37,8 @@ export default function JoinSeatPage() {
   }
 
   useEffect(() => {
-    if (!hash || tried.current) return;
-    tried.current = true;
+    if (!hash || tried.current === hash) return;
+    tried.current = hash;
     void join(hash).finally(() => history.replaceState(null, '', window.location.pathname));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hash]);

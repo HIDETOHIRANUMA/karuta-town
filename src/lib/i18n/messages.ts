@@ -198,6 +198,9 @@ const en = {
   'auth.noAccount': 'New here? Create an account',
   'auth.checkEmail': 'Check your email for a link to finish signing up.',
   'auth.error': 'That did not work: {reason}',
+  'auth.wrong': 'That email and password do not match. Check both and try again.',
+  'auth.exists': 'There is already an account with this email. Sign in instead.',
+  'auth.slow': 'Too many tries in a row. Wait a minute, then try again.',
   'auth.offline': 'The server could not be reached. Try again in a moment.',
 
   'sandbox.title': 'Open a sandbox deck',
@@ -467,6 +470,9 @@ const ja: Record<MessageKey, string> = {
   'auth.noAccount': 'はじめての方はアカウントを作る',
   'auth.checkEmail': '届いたメールのリンクを開くと、登録が終わります。',
   'auth.error': 'うまくいきませんでした：{reason}',
+  'auth.wrong': 'メールアドレスかパスワードがちがいます。確かめてもう一度入れてください。',
+  'auth.exists': 'このメールアドレスは登録ずみです。ログインしてください。',
+  'auth.slow': '続けて何度も試されました。1分ほど待ってからためしてください。',
   'auth.offline': 'サーバーにつながりませんでした。少ししてからもう一度。',
 
   'sandbox.title': 'お試しのかるたを開く',

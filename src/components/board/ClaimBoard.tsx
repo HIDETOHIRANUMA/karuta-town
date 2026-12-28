@@ -54,7 +54,7 @@ export function ClaimBoard({ letters, entries, selected, busy, onPick, legend = 
         </div>
       ) : null}
 
-      <div className={[styles.board, isKana ? styles.kana : styles.alpha, compact ? styles.compact : ''].join(' ')} role="grid">
+      <div className={[styles.board, isKana ? styles.kana : styles.alpha, compact ? styles.compact : ''].join(' ')} role="group" aria-label={t('deck.board')}>
         {letters.map((letter) => {
           const e = entries[letter];
           const state = e?.state ?? 'open';
@@ -67,9 +67,8 @@ export function ClaimBoard({ letters, entries, selected, busy, onPick, legend = 
             <button
               key={letter}
               type="button"
-              role="gridcell"
               aria-label={label}
-              aria-selected={selected === letter}
+              aria-pressed={selected ? selected === letter : undefined}
               className={[
                 styles.tile,
                 styles[state],

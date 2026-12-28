@@ -2,7 +2,11 @@
 
 import { useSyncExternalStore } from 'react';
 
-const never = () => () => {};
+/** A second code opened in the same tab changes only this part of the address. */
+function onChange(changed: () => void) {
+  window.addEventListener('hashchange', changed);
+  return () => window.removeEventListener('hashchange', changed);
+}
 
 /**
  * The part of the address after #, without the #. Null while rendering on the server and during
@@ -10,5 +14,5 @@ const never = () => () => {};
  * because browsers never send that part to a server.
  */
 export function useHash(): string | null {
-  return useSyncExternalStore(never, () => window.location.hash.slice(1), () => null);
+  return useSyncExternalStore(onChange, () => window.location.hash.slice(1), () => null);
 }
