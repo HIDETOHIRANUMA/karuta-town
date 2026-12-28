@@ -1,8 +1,9 @@
 # Deploying Karuta Town on AWS
 
 Karuta Town is one Amplify Gen 3 app with its own backend and nothing beside it: no bucket, no voice
-service, no queue. On the Basic plan, with overages off, there is nothing here that can send a
-bill. What is left to do by hand is one narrow role per environment and two secrets.
+service, no queue. Amplify never bills on its Basic plan, and the app's logs (0.3 MB on a day full
+of deploys) stay far below the 5 GB a month CloudWatch takes for free. What is left to do by hand is
+one narrow role per environment and two secrets.
 
 | File | What it is |
 |---|---|
@@ -49,7 +50,7 @@ The unused `PowerUserAccess` roles that `create` made can be deleted once
 
 | Allowance a month (Basic plan) | What uses it here |
 |---|---|
-| 5 hours of active CPU, builds included | Voicing a card for the first time, one to three seconds. The app stops itself at 2.5 hours and lets the visitor's device read instead. A build is under a minute. |
+| 5 hours of active CPU, builds included | Voicing a card for the first time, one to six seconds. The app stops itself at 2.5 hours and lets the visitor's device read instead. A build is under a minute. |
 | 400 GB-hours of compute memory | A server instance stays up for about five minutes after its last request. The front pages and every clip already played come from the edge and start none. |
 | 100 backend capacity unit hours and 1 GB of database, for each backend | Awake, the smallest backend uses half a unit, so this is 200 hours of open decks. It sleeps after five minutes without a request, and a deck nobody touches for ten minutes stops asking. Photos stop at 1,000. |
 
@@ -59,10 +60,10 @@ and production share one backend's allowance. `aws amplifygen3 app get --app <ap
 
 ## Three things to know
 
-- **250 MB is the limit for a server bundle.** Both voice models, ONNX Runtime and the Japanese
-  dictionary come to 186 MB, but only because [`next.config.ts`](../next.config.ts) lists what the
-  voice routes need: tracing alone misses the runtime's shared library and picks up binaries for
-  other systems.
+- **The voice makes the server bundle about 185 MB, and Amplify takes it.** That is two models, ONNX
+  Runtime and the dictionaries of both languages, and nothing more, because
+  [`next.config.ts`](../next.config.ts) lists what the voice routes need: tracing alone misses the
+  runtime's shared library and picks up binaries for other systems.
 - **Calls the server signs have a subject.** On the deployed backend `auth.uid()` is the role's ARN
   for them, not null. A rule that means "not a signed-in user" has to ask
   `current_user = 'service_role'`. Ours didn't at first, and the sandbox stopped at three cards. The
@@ -73,6 +74,7 @@ and production share one backend's allowance. `aws amplifygen3 app get --app <ap
 
 [`.github/workflows/keepalive.yml`](../.github/workflows/keepalive.yml) calls `/api/health` once a
 day, so the database is used at least once a week, and `/api/cleanup`, which deletes try-it decks
-older than three days together with their photos and guest accounts. Set the repository variable
+older than three days together with their photos and guest accounts, clips nobody has asked for in a
+month or two, and the counts of the day before. Set the repository variable
 `KT_SITE_URL` and the repository secret `KT_CLEANUP_SECRET` (the same value as the app's) to turn it
 on. It needs no AWS credentials.

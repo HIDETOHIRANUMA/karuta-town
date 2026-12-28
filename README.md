@@ -60,8 +60,8 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 - **Hear it, and teach it.** A voice reads the card with each word lit as it is spoken. When it
   gets a word wrong, tap that word, type how your town says it, and every card that uses the word is
   read that way from then on.
-- **The letter catches the mistake.** Karuta's oldest rule is that a card begins with its letter.
-  So when the voice opens the み card with す, the app says so before anyone has to notice.
+- **The letter catches the mistake.** The first rule of a letter deck is that a card begins with its
+  letter. So when the voice opens the み card with す, the app says so before anyone has to notice.
 - **The teacher approves.** Cards and photos wait for the deck's owner. Until then a photo is seen
   only by the person who took it and the owner.
 - **Seat cards for children with no email.** One A4 sheet of cards, each with a name, a QR code
@@ -110,20 +110,23 @@ Four things fall out of that:
 2. **Word timing comes for free.** The model works out how long to hold every sound before it
    speaks. Added up per word, that lights each word while it is read, and it tells the app exactly
    which word a child tapped, even in Japanese, which is written without spaces.
-3. **The game's own rule tests the voice.** A karuta card must begin with its letter. The app knows
-   the first sound the voice will make, so it can catch *suijō* on the み card by itself
-   ([`src/lib/card-check.ts`](src/lib/card-check.ts)).
+3. **The game's own rules check the voice.** A card begins with its letter, so once it is voiced the
+   app can catch *suijō* on the み card by itself
+   ([`src/lib/card-check.ts`](src/lib/card-check.ts)). And a verse runs 5-7-5, so where a word has
+   two readings (紅葉 is *kōyō* or *momiji*) the reader takes the one that fits the line
+   ([`src/lib/reader/japanese.ts`](src/lib/reader/japanese.ts)).
 4. **You teach it by writing the way you would tell a friend.** *How stun*, *KAY-roh*, みなかみ.
    For English the app reads your respelling the way a person would
    ([`src/lib/reader/respelling.ts`](src/lib/reader/respelling.ts)) and shows it back in the same
    style, so the box starts with what the voice says now.
 
-**How much does it get wrong?** Each reader was tested on 128 new cards it had never seen, and every
-word was checked. In English 99 words in 100 came out right, and nine cards in ten had no mistake at
-all. In Japanese it was 97 words in 100, and four cards in five. What it missed is what local life is
-made of: Dolores, Calle Ocho, 茶摘み, 日曜市, a pond called 竜神池. The rules have since learned the general
-ones; the names are the town's to teach. With the reading written on the card, all 128 Japanese cards
-came out right.
+**How much does it get wrong?** Each reader was tested on 128 new cards, written without sight of its
+rules, and every word was checked. In English 98 words in 100 came out right, and three cards in four
+had no mistake at all. In Japanese it was 97 words in 100, and four cards in five. Two in three of the
+misses were names: Cairo in Illinois, Versailles in Kentucky, Boise, 谷中, 四万十. The rules have since
+learned the ones everybody agrees on; the rest are the town's to teach. With the reading written on
+the card, all but one of the Japanese cards came out right, and that one was a bug, since mended. This
+counts sounds. The melody of a word is left to the voice, and was not checked.
 
 ## How it fits together
 
@@ -143,7 +146,7 @@ flowchart LR
   GH["GitHub Actions<br/>checks, daily keep-alive"]
 
   UI -->|claims, cards, readings| API --> PG
-  UI -->|play| EDGE -->|first time only| SSR
+  UI -->|clip audio| EDGE -->|first time only| SSR
   UI -->|voice a card| SSR -->|clips, photos| PG
   IMG --> SSR
   UI -.-> OWN
@@ -155,12 +158,12 @@ flowchart LR
 - **Server routes do only what a browser must not**: voicing cards, handing out photos, seat codes,
   invites, sandbox decks and cleanup.
 - **Clips and photos live in Postgres.** A card's voice is about 50 KB and a photo at most 300 KB,
-  so even a whole deck with a picture on every card stays within 20 MB, and there is no bucket to
-  secure. What is behind a clip's address never changes, so Amplify's edge keeps it after the first
-  play and the next listener doesn't wake the server at all.
+  so even a whole deck with a picture on every card is about 20 MB, and there is no bucket to
+  secure. What is behind a clip's address never changes, so Amplify's edge keeps the sound after the
+  first play. Hearing a card again costs one look-up, and no voicing.
 - **No WebSockets and no cron inside the app**: the board polls every six seconds while someone is
-  using it, and a GitHub Actions schedule calls the health and cleanup routes once a day,
-  and its log says how much of the month's allowance is used.
+  using it, and a GitHub Actions schedule calls the health and cleanup routes once a day. Its log
+  says how much of the voice's share of the month is used.
 - **It stays inside the free plan's allowances**, because on Amplify's Basic plan an allowance that
   runs out pauses that part of the app until the next month
   ([pricing](https://aws.amazon.com/amplify/pricing/)). The front pages are static files, a deck
@@ -172,17 +175,17 @@ flowchart LR
 
 ## What the database itself guarantees
 
-All of this is in [`migrations/`](migrations/) and tested on every push against Postgres 17
-([`tests/rls/policies.test.ts`](tests/rls/policies.test.ts)).
+The first four are rules in [`migrations/`](migrations/), tested on every push against Postgres 17
+([`tests/rls/policies.test.ts`](tests/rls/policies.test.ts)). The last two need server code as well.
 
 | Risk | What stops it |
 |---|---|
 | Two people take the same letter | `unique (deck_id, letter)` on `cards` |
 | A writer takes more letters than the deck allows | `cards_guard` trigger, with an advisory lock per writer so two quick taps can't both pass the count |
 | Someone outside a deck reads its cards or reading book | Row level security on every table, through two helpers in a `private` schema the Data API does not serve, which return only the caller's own decks |
-| A writer approves their own card or photo | Column grants plus `cards_guard`: only the deck's owner changes approval, and an edit after approval sends the card back |
-| A photo is seen before it is approved | The browser has no access to the photo table. The server hands out a link, signed and good for two hours at most, only to someone row level security lets see that card, and a waiting photo only to its author and the owner |
-| A seat code is read out of the database, or guessed | Codes are stored as HMAC-SHA256 with a server-only key and compared in constant time. A code works only together with its seat's own random id, tries are counted per address and day, and addresses are kept only as hashes |
+| A writer approves their own card or photo | Column grants plus `cards_guard`: only the deck's owner changes approval, and an edit after approval, even of the printed name, sends the card back |
+| A photo is seen before it is approved | The browser has no access to the photo table. The server hands out a link, signed and good for two hours at most, only to someone row level security lets see that card, and a waiting photo only to its author and the owner. When the owner shares the deck, its approved photos are open to anyone with the deck's link |
+| A seat code is read out of the database, or guessed | Codes are stored as HMAC-SHA256 with a server-only key and compared in constant time. A code works only together with its seat's own random id, and tries are counted per address and day |
 
 ## Privacy and safety
 
@@ -199,27 +202,32 @@ All of this is in [`migrations/`](migrations/) and tested on every push against 
 - **Only the publishable key reaches the browser.** The service role is a signature made in server
   routes; there are no AWS keys anywhere in the app, in its settings or in CI.
 - **The app's AWS role can do almost nothing**: write its logs, refresh its cache and connect to its
-  own database ([`infra/`](infra/)). There is no permission in it for any service that bills.
+  own database ([`infra/`](infra/)). It has no permission for a bucket, a voice service or a model.
 - **A public demo can't use up the month**: per-user, per-deck, per-address and overall daily limits
-  on voicing, photos, sandbox decks and joins. A clip that exists is never made twice.
+  on voicing, photos, sandbox decks and joins. A clip is made once and kept while its card is in use.
+- **No visitor's address is stored.** The limits count an address behind a keyed hash, and the
+  counts of a day are deleted the next day.
 
 ## Running cost
 
-Nothing: $0 a month. The app runs on Amplify's Basic plan and uses no other AWS service, and
-"Amplify never bills you on Basic" ([pricing](https://aws.amazon.com/amplify/pricing/), read on
-28 December 2026): an allowance that runs out pauses that part of the app until the next month. So what
-the app spends is allowance. Measured on the live site on 28 December 2026:
+Nothing: $0 a month. The app runs on Amplify's Basic plan, and "Amplify never bills you on Basic"
+([pricing](https://aws.amazon.com/amplify/pricing/), read on 28 December 2026): an allowance that runs
+out pauses that part of the app until the next month. No other AWS service is switched on. The app's
+logs go to CloudWatch, where 5 GB a month is
+[free](https://aws.amazon.com/cloudwatch/pricing/); a full day of deploys and tests wrote 0.3 MB. So
+what the app spends is allowance. Measured on the live site on 28 December 2026:
 
 | | Takes | Allowance a month |
 |---|---|---|
 | Voicing a new English card (6.4 s of speech) | 1.4 s of processor time | 5 vCPU-hours, builds included |
 | Voicing a new Japanese card (4.9 s of speech) | 5.2 s of processor time | the same 5 hours |
-| Playing a card again | nothing: the edge has it | 1 million requests |
+| Playing a card again | one look-up; the edge has the sound | 1 million requests |
 | A ten-minute visit (the database goes back to sleep five minutes later) | 0.125 BCU-hours | 100 BCU-hours, or 200 hours awake |
-| A 44-card deck with a voice and a photo on every card | 20 MB at most | 1 GB of database |
+| A 44-card deck with a voice and a photo on every card | about 20 MB | 1 GB of database |
 
 Voicing stops at half of the processor time, which is about 6,400 new English cards or 1,700 Japanese
-ones a month. After that the listener's own device reads. The daily job prints how far along the month is.
+ones a month. After that the listener's own device reads. The daily job prints how much of that share is
+used.
 
 ## Run it yourself
 
@@ -253,8 +261,9 @@ aws amplifygen3 local run
 **On AWS**: [`infra/README.md`](infra/README.md) walks through the least-privilege role, the app,
 the two secrets and the first deploy.
 
-**The landing-page demo** plays static clips from `public/voice/`, so it doesn't wake the server.
-They are voiced the same way as a card in a real deck: `npm run demo:clips` makes them again.
+**The landing-page demo** plays static clips from `public/voice/`, so it wakes the server only for a
+visitor who types a spelling of their own. They are voiced the same way as a card in a real deck:
+`npm run demo:clips` makes them again.
 
 ## Built with the Agent Toolkit for AWS
 
@@ -275,8 +284,9 @@ this project, and its references set several of the decisions above. Details and
 - On the landing page: Suzuki Harunobu, *Young Women Playing Poem Cards*, c. 1766/67. The Art
   Institute of Chicago, Clarence Buckingham Collection. Public domain
   ([CC0](https://www.artic.edu/artworks/90463)).
-- The voice: [Kitten TTS 2](https://github.com/KittenML/KittenTTS) by KittenML (Apache-2.0), run by
-  ONNX Runtime (MIT). Dictionaries from [misaki](https://github.com/hexgrad/misaki) (Apache-2.0),
+- The voice: Kitten TTS 2 [Nano](https://huggingface.co/KittenML/kitten-tts-2-nano) and
+  [Mini](https://huggingface.co/KittenML/kitten-tts-2-mini) by KittenML (Apache-2.0), run by ONNX
+  Runtime (MIT). Dictionaries from [misaki](https://github.com/hexgrad/misaki) (Apache-2.0),
   CMUdict (BSD) and IPADIC through [lindera](https://github.com/lindera/lindera) (MIT). Every
   component and its licence: [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - The other sounds (the drum, the paper, the bell) are synthesized in the browser at run time; there

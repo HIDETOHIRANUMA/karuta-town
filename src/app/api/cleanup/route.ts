@@ -21,8 +21,8 @@ function authorized(req: Request): boolean {
 }
 
 // Called once a day by GitHub Actions, and again while `more` is true. Sandbox decks older than
-// three days go with their photos and guest accounts; so do voice clips nobody has asked for in
-// two months, and yesterday's counts. The answer, which the job prints, also says how much of
+// three days go with their photos and guest accounts; so do voice clips nobody has asked for in a
+// month or two, and yesterday's counts. The answer, which the job prints, also says how much of
 // the voice's share of the month is used.
 export async function POST(req: Request) {
   return handle(async () => {

@@ -22,7 +22,7 @@ file pinned to one version and checked against its SHA-256.
 | [CMU Pronouncing Dictionary](http://www.speech.cs.cmu.edu/cgi-bin/cmudict) | Carnegie Mellon University | BSD-style | English words misaki does not list |
 | [cutlet](https://github.com/polm/cutlet) | Paul O'Leary McCann | MIT | The table from kana to sounds, copied into [`kana-sounds.ts`](src/lib/reader/kana-sounds.ts) as misaki adapted it |
 | [lindera](https://github.com/lindera/lindera) | The lindera authors | MIT | Cutting Japanese into words |
-| [IPADIC](https://github.com/lindera/lindera-ipadic) | Nara Institute of Science and Technology, ICOT | IPADIC licence | Japanese words and their readings, inside lindera's package |
+| [IPADIC](https://github.com/lindera/lindera/tree/main/lindera-ipadic) | Nara Institute of Science and Technology, ICOT | IPADIC licence | Japanese words and their readings, inside lindera's package |
 
 ## The app
 

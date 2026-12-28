@@ -9,7 +9,10 @@ import type { ClipStore } from './voice';
 const memory = ((globalThis as { ktClips?: Map<string, Recording> }).ktClips ??= new Map());
 const standIn = process.env.KT_FAKE_BACKEND === '1';
 
-/** A clip stays for two months after the last time anyone asked for it. */
+/**
+ * A clip goes sixty days after the day noted on it. Asking for it notes a new day, once the old
+ * one is thirty days back: a clip in use stays, and listening is nearly always one read.
+ */
 const DAYS_KEPT = 60;
 const daysAgo = (days: number) => new Date(Date.now() - days * 86_400_000).toISOString().slice(0, 10);
 
@@ -23,7 +26,6 @@ export function clipStore({ user, deck, visitor }: Listener): ClipStore {
   return {
     async find(key) {
       const { data } = await serviceClient().from('voice_clips').select('starts_ms, duration_ms, last_used').eq('key', key).maybeSingle<{ starts_ms: number[]; duration_ms: number; last_used: string }>();
-      // The day is noted once a month at most, so listening is nearly always just this one read.
       if (data && data.last_used < daysAgo(DAYS_KEPT / 2)) await serviceClient().from('voice_clips').update({ last_used: daysAgo(0) }).eq('key', key);
       return data && { startsMs: data.starts_ms, durationMs: data.duration_ms };
     },
@@ -50,7 +52,7 @@ export async function clipAudio(key: string): Promise<Uint8Array | null> {
   return data && Buffer.from(data.audio, 'base64');
 }
 
-/** Clips nobody has asked for in two months. A card that wants one again is voiced once more. */
+/** Clips nobody has asked for in a month or two. A card that wants one again is voiced once more. */
 export async function dropOldClips(): Promise<number> {
   return (check(await serviceClient().from('voice_clips').delete().lt('last_used', daysAgo(DAYS_KEPT)).select('key'), 'old clips') as unknown[]).length;
 }
