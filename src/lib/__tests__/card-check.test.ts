@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { checkCard, isPublishable } from '../card-check';
-import { syllableCount, wordSyllables } from '../english';
+import { syllableCount, syllableGroups, wordSyllables } from '../english';
 
 describe('checkCard (Japanese)', () => {
   it('reads rhythm and first sound from the reading', () => {
@@ -35,5 +35,19 @@ describe('checkCard (English)', () => {
     expect(wordSyllables('river')).toBe(2);
     expect(wordSyllables('the')).toBe(1);
     expect(syllableCount('Every letter, one author')).toBe(8);
+  });
+  it('reads short capitals as letters, unless the whole verse shouts', () => {
+    expect(wordSyllables('AWS')).toBe(5);
+    expect(wordSyllables('YMCA')).toBe(4);
+    expect(wordSyllables('OK')).toBe(2);
+    expect(syllableGroups('AWS / Amplify Your Ideas: / a town reads its own.')).toEqual([5, 7, 5]);
+    expect(syllableCount('HOUSTON STREET AT DAWN')).toBe(5);
+  });
+  it('splits a final "ea" after a vowel and a consonant', () => {
+    expect(wordSyllables('idea')).toBe(3);
+    expect(wordSyllables('ideas')).toBe(3);
+    expect(wordSyllables('area')).toBe(3);
+    expect(wordSyllables('flea')).toBe(1);
+    expect(wordSyllables('bread')).toBe(1);
   });
 });

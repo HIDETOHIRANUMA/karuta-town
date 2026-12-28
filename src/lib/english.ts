@@ -14,8 +14,19 @@ export function firstLetter(text: string): string | null {
 
 const VOWEL_GROUP = /[aeiouy]+/g;
 
-/** Estimated syllables in one English word. */
-export function wordSyllables(raw: string): number {
+/** A short word in capitals (AWS, YMCA, OK) is read letter by letter; W is "dub-ul-you". */
+function spelledOut(raw: string): number | null {
+  if (!/^[A-Z]{2,4}$/.test(raw)) return null;
+  return [...raw].reduce((n, ch) => n + (ch === 'W' ? 3 : 1), 0);
+}
+
+/**
+ * Estimated syllables in one English word. `spellCaps` reads short words in capitals as
+ * letters; it is off when the whole verse is in capitals.
+ */
+export function wordSyllables(raw: string, spellCaps = true): number {
+  const spelled = spellCaps ? spelledOut(raw.replace(/['\u2019]s$/, '')) : null;
+  if (spelled !== null) return spelled;
   let word = raw.toLowerCase().replace(/[^a-z]/g, '');
   if (!word) return 0;
   if (word.length <= 3) return 1;
@@ -28,14 +39,16 @@ export function wordSyllables(raw: string): number {
   }
   word = word.replace(/^y/, '');
   const groups = word.match(VOWEL_GROUP);
-  return Math.max(1, groups ? groups.length : 0);
+  // "idea", "area", "Korea": a final "ea" after a vowel and a consonant is two syllables.
+  const split = /[aeiou][^aeiouy]eas?$/.test(word) ? 1 : 0;
+  return Math.max(1, (groups ? groups.length : 0) + split);
 }
 
-export function syllableCount(text: string): number {
+export function syllableCount(text: string, spellCaps = /[a-z]/.test(text)): number {
   return text
     .split(/[^A-Za-z'\u2019]+/)
     .filter(Boolean)
-    .reduce((sum, w) => sum + wordSyllables(w), 0);
+    .reduce((sum, w) => sum + wordSyllables(w, spellCaps), 0);
 }
 
 /**
@@ -44,8 +57,9 @@ export function syllableCount(text: string): number {
  */
 export function syllableGroups(text: string): number[] {
   const breaks = text.includes('/') ? /[\n/]+/ : /[,;:\u2013\u2014\n]+/;
+  const spellCaps = /[a-z]/.test(text);
   return text
     .split(breaks)
-    .map((part) => syllableCount(part))
+    .map((part) => syllableCount(part, spellCaps))
     .filter((n) => n > 0);
 }
