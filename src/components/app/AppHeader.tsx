@@ -16,7 +16,7 @@ export function AppHeader() {
   const { me } = useMe();
   return (
     <header className={site.header}>
-      <Logo />
+      <Logo compact />
       <span className={site.spacer} />
       <nav className={site.nav}>
         {me && !me.guest && (

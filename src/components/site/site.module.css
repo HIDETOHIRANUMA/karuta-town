@@ -47,7 +47,36 @@
   gap: 8px;
 }
 @media (max-width: 640px) {
-  .hideSmall {
+  .header {
+    gap: 8px;
+    min-height: 60px;
+  }
+  .logo {
+    gap: 9px;
+    font-size: 1.125rem;
+  }
+  .mark {
+    width: 21px;
+    height: 28px;
+  }
+  .mark::after {
+    left: 3px;
+    top: 3px;
+    width: 8px;
+    height: 8px;
+  }
+  .nav {
+    gap: 2px;
+  }
+  .nav :global(.btn-small) {
+    padding-inline: 9px;
+  }
+  .nav .hideSmall {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .compactWord {
     display: none;
   }
 }

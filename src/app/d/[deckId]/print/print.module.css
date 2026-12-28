@@ -30,8 +30,24 @@
 .sheets {
   display: grid;
   gap: 28px;
-  justify-content: center;
+  justify-content: safe center;
   overflow-x: auto;
+}
+/* On a tablet or phone the A4 preview is shown smaller; printing always uses the real size. */
+@media screen and (max-width: 860px) {
+  .sheet {
+    zoom: 0.8;
+  }
+}
+@media screen and (max-width: 700px) {
+  .sheet {
+    zoom: 0.62;
+  }
+}
+@media screen and (max-width: 540px) {
+  .sheet {
+    zoom: 0.44;
+  }
 }
 /* One A4 sheet: nine cards of 60 x 84.2 mm (karuta proportions), cut along the grey lines. */
 .sheet {

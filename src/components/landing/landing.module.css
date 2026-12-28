@@ -101,6 +101,17 @@
   z-index: 3;
   width: clamp(140px, 13.5vw, 190px);
 }
+@media (max-width: 560px) {
+  .fan {
+    height: 300px;
+  }
+  .fan > div {
+    width: 29vw;
+  }
+  .fan > div:nth-child(4) {
+    width: 26vw;
+  }
+}
 
 /* ---------- guided demo ---------- */
 .demo {

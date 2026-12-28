@@ -4,13 +4,11 @@
   gap: 48px;
   align-items: start;
 }
-@media (max-width: 900px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-  .preview {
-    order: -1;
-  }
+.head {
+  display: grid;
+  justify-items: start;
+  gap: 12px;
+  margin-bottom: 24px;
 }
 .form {
   display: grid;
@@ -46,6 +44,9 @@
 .verse {
   font-size: 1.5rem;
   line-height: 1.6;
+  /* Grows with the verse where the browser can; a short card stays three lines tall. */
+  field-sizing: content;
+  min-height: calc(3lh + 28px);
 }
 .problems {
   margin: 0;
@@ -120,4 +121,23 @@
   font-size: 5rem;
   color: var(--accent);
   line-height: 1;
+}
+
+/* Phones and small tablets: one column. Last in the file so it wins over the rules above. */
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  /* One column: a smaller preview sits above the form and scrolls with it. */
+  .preview {
+    order: -1;
+    position: static;
+  }
+  .previewPair {
+    max-width: 300px;
+  }
+  .verse {
+    font-size: 1.25rem;
+  }
 }

@@ -30,6 +30,8 @@ const id = (p: string) => `${p}-${Date.now().toString(36)}-${(n++).toString(36)}
 const SEAT_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
 const seatCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => SEAT_ALPHABET[b % SEAT_ALPHABET.length]).join('');
 const inviteCode = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b % 64]).join('');
+/** 16 hex characters, like the slug the database makes for a public deck. */
+const shareSlug = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');
 const uuidish = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
@@ -203,7 +205,7 @@ export function createFakeApi(): Api {
       if (!isOwner(deckId)) throw new ApiError('not-member');
       const d = deckOf(deckId);
       Object.assign(d, patch);
-      if (patch.is_public === true && !d.share_slug) d.share_slug = Math.random().toString(16).slice(2, 10).padEnd(16, '0');
+      if (patch.is_public === true && !d.share_slug) d.share_slug = shareSlug();
       if (patch.is_public === false) d.share_slug = null;
       save();
       return { ...d };

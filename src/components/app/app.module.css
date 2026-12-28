@@ -73,6 +73,12 @@
   overflow-x: auto;
   scrollbar-width: none;
 }
+@media (max-width: 640px) {
+  .tabs {
+    padding-right: 28px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+}
 .tab {
   position: relative;
   display: inline-flex;

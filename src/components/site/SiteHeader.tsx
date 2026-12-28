@@ -3,11 +3,12 @@ import type { ReactNode } from 'react';
 import { LangSwitch } from './LangSwitch';
 import styles from './site.module.css';
 
-export function Logo() {
+/** `compact`: on a phone only the mark shows, to leave room for a signed-in menu. */
+export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link href="/" className={styles.logo}>
+    <Link href="/" className={styles.logo} aria-label="Karuta Town">
       <span className={styles.mark} aria-hidden />
-      Karuta Town
+      <span className={compact ? styles.compactWord : undefined}>Karuta Town</span>
     </Link>
   );
 }

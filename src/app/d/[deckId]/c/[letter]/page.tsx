@@ -149,8 +149,8 @@ export default function CardEditorPage() {
   const author = penName.trim() || card.pen_name || nameOf(card.author_id);
 
   return (
-    <div className={styles.layout}>
-      <div className={styles.form}>
+    <>
+      <div className={styles.head}>
         <Link className={styles.back} href={`/d/${deckId}`}>
           ← {t('card.backToBoard')}
         </Link>
@@ -158,120 +158,124 @@ export default function CardEditorPage() {
           <span className={styles.letterMark}>{letter}</span>
           {t('card.title', { letter })}
         </h2>
-        {!canEdit && <p className="muted">{t('card.notYours', { name: author })}</p>}
+      </div>
+      <div className={styles.layout}>
+        <div className={styles.form}>
+          {!canEdit && <p className="muted">{t('card.notYours', { name: author })}</p>}
 
-        {canEdit && (
-          <>
-            <label className="field">
-              <span>{t('card.text')}</span>
-              <textarea
-                className={`textarea input-card ${styles.verse}`}
-                rows={lang === 'ja' ? 2 : 3}
-                value={text}
-                maxLength={MAX_CARD_TEXT[lang] + 10}
-                onChange={(e) => setText(e.target.value)}
-                lang={lang}
-              />
-              <small>{t('card.textHint', { letter })}</small>
-            </label>
-            {lang === 'ja' && (
+          {canEdit && (
+            <>
               <label className="field">
-                <span>{t('card.yomi')}</span>
-                <input className="input" value={yomi} onChange={(e) => setYomi(e.target.value)} lang="ja" />
-                <small>{t('card.yomiHint')}</small>
+                <span>{t('card.text')}</span>
+                <textarea
+                  className={`textarea input-card ${styles.verse}`}
+                  rows={lang === 'ja' ? 2 : 3}
+                  value={text}
+                  maxLength={MAX_CARD_TEXT[lang] + 10}
+                  onChange={(e) => setText(e.target.value)}
+                  lang={lang}
+                />
+                <small>{t('card.textHint', { letter })}</small>
               </label>
-            )}
-            <RhythmMeter lang={lang} letter={letter} text={text} yomi={yomi} />
-            {check.problems.filter((p) => p !== 'empty').length > 0 && (
-              <ul className={styles.problems}>
-                {check.problems
-                  .filter((p) => p !== 'empty')
-                  .map((p) => (
-                    <li key={p}>{t(`card.problem.${p}`, { letter, max: MAX_CARD_TEXT[lang] })}</li>
-                  ))}
-              </ul>
-            )}
-          </>
-        )}
+              {lang === 'ja' && (
+                <label className="field">
+                  <span>{t('card.yomi')}</span>
+                  <input className="input" value={yomi} onChange={(e) => setYomi(e.target.value)} lang="ja" />
+                  <small>{t('card.yomiHint')}</small>
+                </label>
+              )}
+              <RhythmMeter lang={lang} letter={letter} text={text} yomi={yomi} />
+              {check.problems.filter((p) => p !== 'empty').length > 0 && (
+                <ul className={styles.problems}>
+                  {check.problems
+                    .filter((p) => p !== 'empty')
+                    .map((p) => (
+                      <li key={p}>{t(`card.problem.${p}`, { letter, max: MAX_CARD_TEXT[lang] })}</li>
+                    ))}
+                </ul>
+              )}
+            </>
+          )}
 
-        {(text.trim() || card.text.trim()) && (
-          <div className={styles.voiceBox}>
-            <CardVoice
-              lang={lang}
-              text={canEdit ? text.trim() || card.text : card.text}
-              readings={book}
-              getClip={getClip}
-              onTeach={teach}
-              othersUsing={others}
-              onNow={setNow}
-            />
-          </div>
-        )}
-
-        {canEdit && (
-          <>
-            <label className="field">
-              <span>{t('card.penName')}</span>
-              <input className="input" value={penName} maxLength={20} onChange={(e) => setPenName(e.target.value)} />
-            </label>
-
-            <div className={styles.photoRow}>
-              <label className="btn btn-small">
-                {photoUrl ? t('photo.change') : t('photo.add')}
-                <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
-              </label>
-              <span className={styles.photoNote}>
-                {photoState === 'uploading'
-                  ? t('photo.uploading')
-                  : photoState === 'checking'
-                    ? t('photo.checking')
-                    : photoState === 'flagged' || card.image_state === 'flagged'
-                      ? t('photo.flagged')
-                      : photoState === 'ready'
-                        ? t('photo.ready')
-                        : t('photo.privacy')}
-              </span>
+          {(text.trim() || card.text.trim()) && (
+            <div className={styles.voiceBox}>
+              <CardVoice
+                lang={lang}
+                text={canEdit ? text.trim() || card.text : card.text}
+                readings={book}
+                getClip={getClip}
+                onTeach={teach}
+                othersUsing={others}
+                onNow={setNow}
+              />
             </div>
+          )}
 
-            <div className={styles.actions}>
-              <button className="btn btn-solid btn-big" disabled={!canSave} onClick={save}>
-                {saving ? t('common.loading') : t('card.save')}
-              </button>
-              {!dirty && savedAt && <span className={styles.saved}>{t('card.saved')}</span>}
-              {card.author_id === me?.id && !card.approved_at && (
-                <button className="btn btn-quiet btn-small" onClick={release}>
-                  {t('card.release')}
+          {canEdit && (
+            <>
+              <label className="field">
+                <span>{t('card.penName')}</span>
+                <input className="input" value={penName} maxLength={20} onChange={(e) => setPenName(e.target.value)} />
+              </label>
+
+              <div className={styles.photoRow}>
+                <label className="btn btn-small">
+                  {photoUrl ? t('photo.change') : t('photo.add')}
+                  <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
+                </label>
+                <span className={styles.photoNote}>
+                  {photoState === 'uploading'
+                    ? t('photo.uploading')
+                    : photoState === 'checking'
+                      ? t('photo.checking')
+                      : photoState === 'flagged' || card.image_state === 'flagged'
+                        ? t('photo.flagged')
+                        : photoState === 'ready'
+                          ? t('photo.ready')
+                          : t('photo.privacy')}
+                </span>
+              </div>
+
+              <div className={styles.actions}>
+                <button className="btn btn-solid btn-big" disabled={!canSave} onClick={save}>
+                  {saving ? t('common.loading') : t('card.save')}
+                </button>
+                {!dirty && savedAt && <span className={styles.saved}>{t('card.saved')}</span>}
+                {card.author_id === me?.id && !card.approved_at && (
+                  <button className="btn btn-quiet btn-small" onClick={release}>
+                    {t('card.release')}
+                  </button>
+                )}
+              </div>
+              {card.approved_at && !isOwner && <p className="muted">{t('card.approvedNote')}</p>}
+              {!card.approved_at && card.text.trim() && !isOwner && <p className="muted">{t('card.needsApproval')}</p>}
+            </>
+          )}
+
+          {isOwner && card.text.trim() && !dirty && (
+            <div className={styles.ownerRow}>
+              {card.approved_at ? (
+                <button className="btn btn-small" onClick={() => approve(false)}>
+                  {t('review.unapprove')}
+                </button>
+              ) : (
+                <button className="btn btn-ink" onClick={() => approve(true)}>
+                  {t('card.approve')}
                 </button>
               )}
             </div>
-            {card.approved_at && !isOwner && <p className="muted">{t('card.approvedNote')}</p>}
-            {!card.approved_at && card.text.trim() && !isOwner && <p className="muted">{t('card.needsApproval')}</p>}
-          </>
-        )}
+          )}
+          {problem && <p className={styles.problem}>{problem}</p>}
+        </div>
 
-        {isOwner && card.text.trim() && !dirty && (
-          <div className={styles.ownerRow}>
-            {card.approved_at ? (
-              <button className="btn btn-small" onClick={() => approve(false)}>
-                {t('review.unapprove')}
-              </button>
-            ) : (
-              <button className="btn btn-ink" onClick={() => approve(true)}>
-                {t('card.approve')}
-              </button>
-            )}
+        <div className={styles.preview}>
+          <p className={styles.previewLabel}>{t('card.preview')}</p>
+          <div className={styles.previewPair}>
+            <ReadingCard lang={lang} letter={letter} text={text.trim() ? text : card.text} readings={book} author={author} face={deck!.card_face} now={now} emptyLabel={letter} />
+            <PictureCard lang={lang} letter={letter} photoUrl={photoUrl} art={photoUrl ? null : pic.art} face={deck!.card_face} />
           </div>
-        )}
-        {problem && <p className={styles.problem}>{problem}</p>}
-      </div>
-
-      <div className={styles.preview}>
-        <p className={styles.previewLabel}>{t('card.preview')}</p>
-        <div className={styles.previewPair}>
-          <ReadingCard lang={lang} letter={letter} text={text.trim() ? text : card.text} readings={book} author={author} face={deck!.card_face} now={now} emptyLabel={letter} />
-          <PictureCard lang={lang} letter={letter} photoUrl={photoUrl} art={photoUrl ? null : pic.art} face={deck!.card_face} />
         </div>
       </div>
-    </div>
+    </>
   );
 }
