@@ -2,6 +2,7 @@
 // dictionary (IPADIC) are one WebAssembly file: nothing to compile, the same on every machine.
 
 import { TokenizerBuilder, type Tokenizer } from 'lindera-wasm-ipadic-nodejs';
+import { spokenKana } from './kana-sounds';
 
 export type Morpheme = {
   /** Where it is in the text (UTF-16 indices). */
@@ -19,6 +20,41 @@ export type Morpheme = {
 
 const HIRAGANA = /^[ぁ-ゖー]+$/;
 
+/**
+ * What young children write in kana. The dictionary lists these words in kanji, so in kana it cuts them up and takes
+ * は and へ for particles: はは is said ha-wa, なのはな na-no-wa-na. A bar keeps two vowels from running together.
+ */
+const IN_KANA = new Map(
+  (
+    'あかとんぼ ほたる つばめ いのしし こうのとり はくちょう てんとうむし かぶとむし すずむし あげは あげはちょう ひがんばな あさがお こすもす さざんか なのはな れんこん とまと とうふ なっとう そうめん きりたんぽ だんご おだんご はなみだんご ' +
+    'ぼたもち ようかん せんべい おせんべい しんちゃ しんまい たまご おにぎり おむすび わた|あめ ほしがき おはやし どんどやき ちょうちん とうろう かやぶき ため|いけ あさやけ ゆうやけ ゆうだち おおゆき たいふう かみなり しもばしら にほんばれ ' +
+    'おばあちゃん おじいちゃん おにいちゃん おねえちゃん おかあさん おとうさん いもうと おとうと はは ちちはは きんぎょ なつまつり あきまつり ぼんおどり はなびたいかい おめん おぞうに かがみもち おとしだま たこ|あげ はねつき こままわし かきぞめ ' +
+    'せつぶん ひなまつり かぶと かしわもち おぼん おつきみ じゅうごや としこしそば ゆきがっせん そりすべり すきーじょう うんどうかい えんそく がっこう えき|まえ でんしゃ とうだい しおひがり おんせん おしろ いしがき とり|い こまいぬ おじぞうさま ' +
+    'おじぞうさん おいなりさん だいぶつ めがねばし すいしゃ ちゃばたけ いねかり とらくたー だがしや おつきさま おへそ おはなみ おはなし はらっぱ はっぱ はまぐり へいわ たいへいよう ちへいせん すいへいせん しょうてんがい おまつり おみこし あさ くさ にわ かぞく'
+  )
+    .split(' ')
+    .map((word) => [word.replaceAll('|', ''), word.split('|').map(spokenKana).join('')]),
+);
+
+/** Puts the words of IN_KANA back together where the dictionary's cuts fall on both of their ends: 朝がおそい stays as it is. */
+function inKana(all: Morpheme[]): Morpheme[] {
+  const out: Morpheme[] = [];
+  for (let i = 0; i < all.length; ) {
+    let found: Morpheme | undefined;
+    let next = i + 1;
+    for (let end = i, text = ''; end < all.length && end < i + 8 && HIRAGANA.test(all[end].text); end++) {
+      text += all[end].text;
+      const said = IN_KANA.get(text);
+      if (!said) continue;
+      found = { start: all[i].start, end: all[end].end, text, kind: '名詞', detail: '一般', finer: '*', spelled: text, said };
+      next = end + 1;
+    }
+    out.push(found ?? all[i]);
+    i = next;
+  }
+  return out;
+}
+
 export class Splitter {
   private readonly tokenizer: Tokenizer;
 
@@ -31,7 +67,7 @@ export class Splitter {
   }
 
   split(text: string): Morpheme[] {
-    return this.names(this.pieces(text), text);
+    return this.names(inKana(this.pieces(text)), text);
   }
 
   /**

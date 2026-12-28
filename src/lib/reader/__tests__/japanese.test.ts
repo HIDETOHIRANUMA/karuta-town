@@ -6,7 +6,7 @@ import { kanaSounds, letterNames, spokenKana } from '../kana-sounds';
 import { Splitter } from '../splitter';
 import { WordFile } from '../word-file';
 
-const tools = { splitter: new Splitter(), words: new WordFile(Buffer.from('わたれば\n朝ごはん\n')) };
+const tools = { splitter: new Splitter(), words: new WordFile(Buffer.from('がき\nきた\nには\nわたれば\n朝ごはん\n')) };
 const read = (text: string, book: ReadingEntry[] = [], yomi = '') => {
   const speech = japaneseSpeech(text, book, tools, yomi);
   return speech.words.map((w) => `${text.slice(w.start, w.end)}=${w.kana}${w.taught ? '*' : ''}${w.guess ? '?' : ''}`).join(' ');
@@ -67,6 +67,22 @@ describe('a Japanese card', () => {
     expect(read('大いちょう 一番星')).toBe('大=おお いちょう=いちょう 一番星=いちばんぼし');
     expect(read('猫が3匹')).toBe('猫=ねこ が=が 3匹=さんびき');
     expect(read('五七五')).toBe('五七五=ごしちご');
+  });
+  it.each([
+    ['りんご狩り', 'りんごがり'], ['冬日和', 'ふゆびより'], ['夕焼け空', 'ゆうやけぞら'], ['岩風呂', 'いわぶろ'], ['勇み太鼓', 'いさみだいこ'], ['流れる雲', 'ながれるくも'], ['町の桜', 'まちのさくら'],
+    ['大岩', 'おおいわ'], ['むかで山', 'むかでやま'], ['竜神池', 'りゅうじんいけ'], ['日曜市', 'にちよういち'], ['静岡市', 'しずおかし'], ['米作り', 'こめづくり'], ['お茶の香', 'おちゃのか'],
+    ['夜が明ける', 'よがあける'], ['夜がこわい', 'よるがこわい'], ['千羽鶴と三羽', 'せんばづるとさんば'], ['日本一の富士山', 'にほんいちのふじさん'],
+  ])('reads %s as %s', (text, kana) => {
+    expect(japaneseSpeech(text, [], tools).words.map((w) => w.kana).join('')).toBe(kana);
+  });
+  it('keeps the words of a card written in kana whole: は inside はは is no particle', () => {
+    expect(read('ははのひに')).toBe('はは=はは の=の ひ=ひ に=に');
+    expect(read('なのはなと おとうと')).toBe('なのはな=なのはな と=と おとうと=おとうと');
+    expect(japaneseSpeech('ははは へいわ', [], tools).sounds).toContain('heːβa');
+    expect(read('あさがおそい')).toMatch(/が=が おそい=おそい$/);
+  });
+  it('joins the endings of a word, never a particle to the word after it', () => {
+    expect(read('春がきた 町には')).toBe('春=はる が=が きた=きた 町=まち には=には');
   });
   it('lengthens わ〜い and 行こう, and closes up わっしょい', () => {
     expect(japaneseSpeech('わ〜い 行こう わっしょい', [], tools).sounds).toBe('βaːi, ikoː, βaʔɕoi.');

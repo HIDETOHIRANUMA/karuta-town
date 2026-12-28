@@ -27,6 +27,8 @@ type Unit = {
   lone?: boolean;
   /** The う of 行こう: it only makes the sound before it longer. */
   stretches?: boolean;
+  /** A particle or an auxiliary: it closes a word, it never opens one. 春がきた has no がき in it. */
+  closes?: boolean;
 };
 
 const KANA_ONLY = /^[ぁ-ゖァ-ヺー]+$/;
@@ -54,20 +56,48 @@ const isNumber = (m: Morpheme | undefined) => m !== undefined && (/^[\d,.]+$/.te
 /** Words of local cards that the dictionary splits or reads its own way. The town's book and the author's reading go first. */
 const ON_CARDS: ReadingEntry[] = Object.entries({
   一番星: 'いちばんぼし', 木もれ日: 'こもれび', 登り窯: 'のぼりがま', 祭り太鼓: 'まつりだいこ', 味噌蔵: 'みそぐら', 醤油蔵: 'しょうゆぐら', 川霧: 'かわぎり', 水車小屋: 'すいしゃごや', 水車: 'すいしゃ',
-  港町: 'みなとまち', 山道: 'やまみち', 城跡: 'しろあと', 曲がり角: 'まがりかど', 町角: 'まちかど', 古本市: 'ふるほんいち', 蚤の市: 'のみのいち', 目じるし: 'めじるし',
+  港町: 'みなとまち', 山道: 'やまみち', 城跡: 'しろあと', 曲がり角: 'まがりかど', 町角: 'まちかど', 古本市: 'ふるほんいち', 蚤の市: 'のみのいち', 目じるし: 'めじるし', 門前町: 'もんぜんまち', 県境: 'けんざかい',
+  日本: 'にほん', 日本一: 'にほんいち', 日本海: 'にほんかい', 日本晴れ: 'にほんばれ', 日本酒: 'にほんしゅ', 八幡さま: 'はちまんさま', 八幡様: 'はちまんさま', 八幡さん: 'はちまんさん', 八幡宮: 'はちまんぐう', 八幡神社: 'はちまんじんじゃ',
+  弘法大師: 'こうぼうだいし', 弘法: 'こうぼう', 和太鼓: 'わだいこ', 大太鼓: 'おおだいこ', 夜神楽: 'よかぐら', 鹿踊り: 'ししおどり', 精霊流し: 'しょうろうながし', 大漁旗: 'たいりょうばた', 大凧: 'おおだこ', 大銀杏: 'おおいちょう',
+  子守歌: 'こもりうた', 子守唄: 'こもりうた', 盆歌: 'ぼんうた', 盆唄: 'ぼんうた', 土人形: 'つちにんぎょう', 花時計: 'はなどけい', だんご汁: 'だんごじる', いちご狩り: 'いちごがり', 朝採れ: 'あさどれ', 直売所: 'ちょくばいじょ',
+  富士山: 'ふじさん', 富士山麓: 'ふじさんろく', 富士山頂: 'ふじさんちょう', ほたる: 'ほたる', つばめ: 'つばめ', 茶摘み: 'ちゃつみ', 河原: 'かわら', 仔牛: 'こうし', 仔馬: 'こうま', 仔犬: 'こいぬ', 仔猫: 'こねこ',
+  語り部: 'かたりべ', 案内人: 'あんないにん', 座敷童子: 'ざしきわらし', 白鳥: 'はくちょう', 山女魚: 'やまめ', 秋桜: 'こすもす', 蒲公英: 'たんぽぽ', 二十四の瞳: 'にじゅうしのひとみ',
 }).map(([surface, reading]) => ({ surface, reading }));
 /** A kanji that stands alone on a card: 畑の土 is not ど, 赤い実 is not じつ. */
-const ALONE: Record<string, string> = { 土: 'つち', 実: 'み', 角: 'かど' };
-/** 田んぼ道, だるま市, やぐらの上: after a word in kana these are words, not the endings どう, し and じょう. */
-const AFTER_KANA: Record<string, string> = { 道: 'みち', 市: 'いち', 上: 'うえ', 下: 'した' };
-/** 大いちょう, 小えび: before a word in hiragana the prefix is the native one. */
-const BEFORE_KANA: Record<string, string> = { 大: 'おお', 小: 'こ' };
+const ALONE: Record<string, string> = { 土: 'つち', 実: 'み', 角: 'かど', 灯: 'ひ', 碑: 'ひ', 市場: 'いちば' };
+/** 田んぼ道, だるま市, むかで山: after a word in kana these are words, not the endings どう, し and さん. */
+const AFTER_KANA: Record<string, string> = { 道: 'みち', 市: 'いち', 上: 'うえ', 下: 'した', 歌: 'うた', 唄: 'うた', 山: 'やま', 島: 'じま', 谷: 'だに', 岩: 'いわ', 寺: 'でら', 祭: 'まつり', 村: 'むら' };
+/** 大いちょう, 小えび, 大岩: before a word in hiragana or a kanji on its own the prefix is the native one. */
+const BEFORE_NATIVE: Record<string, string> = { 大: 'おお', 小: 'こ' };
+/** The second half of a compound is voiced: りんご狩り がり, 冬日和 びより, 滝桜 ざくら. */
+const SECOND: Record<string, string> = {
+  狩り: 'がり', 日和: 'びより', 汁: 'じる', 畑: 'ばたけ', 桜: 'ざくら', 柿: 'がき', 時計: 'どけい', 太鼓: 'だいこ', 豆腐: 'どうふ', 暮らし: 'ぐらし', 囃子: 'ばやし', 窯: 'がま', 雲: 'ぐも', 坂: 'ざか', 橋: 'ばし', 凧: 'だこ', 空: 'ぞら', 風呂: 'ぶろ',
+};
+
+/** Whether the piece before is the first half of a compound: りんご(狩り), 勇み(太鼓), but not 流れる(雲) or 私(桜). */
+function opensCompound(before: Morpheme | undefined, earlier: Morpheme | undefined): boolean {
+  if (before?.kind === '名詞') return before.detail !== '代名詞';
+  if (before?.kind === '動詞') return /[いきぎしじちにひびみりえけげせぜてねべめれ]$/.test(before.text);
+  // りん + ご: a word in kana that the dictionary cut in two.
+  return before?.kind === '接頭詞' && /[ぁ-ゖー]$/.test(earlier?.text ?? '');
+}
 
 function homely(all: Morpheme[], i: number): string | undefined {
   const [before, m, after] = [all[i - 1], all[i], all[i + 1]];
   if (ALONE[m.text]) return KANJI.test(before?.text.at(-1) ?? '') || KANJI.test(after?.text[0] ?? '') ? undefined : ALONE[m.text];
-  if (m.detail === '接尾' && AFTER_KANA[m.text]) return /[ぁ-ゖ]$/.test(before?.text ?? '') && before.detail !== '固有名詞' ? AFTER_KANA[m.text] : undefined;
-  return m.kind === '接頭詞' && /^[ぁ-ゖ]/.test(after?.text ?? '') ? BEFORE_KANA[m.text] : undefined;
+  // 米作り, 米つく: rice, not the America of the news.
+  if (m.text === '米' && !KANJI.test(before?.text.at(-1) ?? '')) return 'こめ';
+  const afterNoun = before?.kind === '名詞' && before.detail !== '固有名詞';
+  // 日曜市, 陶器市: a market. A city's 市 follows a name.
+  if (m.text === '市' && afterNoun) return 'いち';
+  if (m.text === '池' && before?.kind === '名詞' && !/[水整殿]$/.test(before.text)) return 'いけ';
+  if (AFTER_KANA[m.text] && /[ぁ-ゖ]$/.test(before?.text ?? '') && (m.detail === '接尾' ? before.detail !== '固有名詞' : afterNoun)) return AFTER_KANA[m.text];
+  if (SECOND[m.text] && opensCompound(before, all[i - 2])) return SECOND[m.text];
+  // 夜が明ける, 夜も更けて: よ, not よる.
+  if (m.text === '夜' && /^[がもは]$/.test(after?.text ?? '') && /^[明更]け/.test(all.slice(i + 2).find((next) => next.text.trim())?.text ?? '')) return 'よ';
+  // お茶の香 is か; お香 is こう.
+  if (m.text === '香' && before?.text === 'の') return 'か';
+  return m.kind === '接頭詞' && (/^[ぁ-ゖ]/.test(after?.text ?? '') || (after?.kind === '名詞' && /^\p{Script=Han}$/u.test(after.text))) ? BEFORE_NATIVE[m.text] : undefined;
 }
 
 /** 風 + 峰: a kanji read on its own. After a place, 川 and 町 are ordinary endings. */
@@ -123,7 +153,7 @@ function* units(text: string, morphemes: Morpheme[], splitter: Splitter, shift: 
       // A phrase cannot open with a particle: へいのうえ is he, not e.
       const opens = m.kind === '助詞' && (i === 0 || /^\s+$/.test(morphemes[i - 1].text));
       const native = homely(morphemes, i);
-      yield unit(m, native ? spokenKana(native) : opens ? toHiragana(m.text) : saidKana(m), native ?? toHiragana(m.spelled ?? m.said), { lone: isLone(m), stretches: m.kind === '助動詞' && m.text === 'う' });
+      yield unit(m, native ? spokenKana(native) : opens ? toHiragana(m.text) : saidKana(m), native ?? toHiragana(m.spelled ?? m.said), { lone: isLone(m), stretches: m.kind === '助動詞' && m.text === 'う', closes: /^助/.test(m.kind) });
       continue;
     }
     const mark = MARKS[m.text[0]];
@@ -160,7 +190,7 @@ function joinListed(all: Unit[], words: WordFile): Unit[] {
     let end = i + 1;
     if (plain(all[i])) {
       let far = i + 1;
-      while (far - i < 8 && plain(all[far]) && all[far].start === all[far - 1].end) far++;
+      while (far - i < 8 && plain(all[far]) && all[far].start === all[far - 1].end && (!all[i].closes || all[far].closes)) far++;
       while (far > end && !words.has(all.slice(i, far).map((u) => u.text).join(''))) far--;
       end = far;
     }

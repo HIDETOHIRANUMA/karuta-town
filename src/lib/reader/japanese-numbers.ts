@@ -81,6 +81,7 @@ export function countKana(n: number, counter: string | null): string {
   } else if (/(さん|せん|まん)$/.test(said)) {
     if (breathy) unit = (counter === '分' || counter === '泊' ? POPPED : VOICED)[first] + unit.slice(1);
     else if (['階', '軒', '足'].includes(counter)) unit = VOICED[first] + unit.slice(1);
+    else if (counter === '羽') unit = 'ば';
   } else if (ones === 4 && (counter === '分' || counter === '泊')) unit = POPPED[first] + unit.slice(1);
   return said + unit;
 }
