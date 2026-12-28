@@ -111,7 +111,7 @@ export const LESSONS: Record<UiLang, Plan> = {
         verse: 'All the cards are cut / the little ones shuffle close / ready? On your marks',
         when: 'Lesson 8',
         title: 'All play',
-        body: 'Print on thick paper, nine cards to a sheet, and cut. Then invite the younger class. The app shuffles, reads and keeps the score, and goes on if the Wi-Fi doesn’t.',
+        body: 'Print on thick paper, nine cards to a sheet, and cut. Then invite the younger class. The app shuffles, reads and keeps the score, and goes on if the Wi-\u2060Fi doesn’t.',
         inApp: ['deck.print', 'deck.play', 'play.prepare'],
       },
     ],
