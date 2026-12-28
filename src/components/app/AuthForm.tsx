@@ -79,7 +79,7 @@ export function AuthForm({ mode }: { mode: 'signin' | 'signup' }) {
       <button className="btn btn-solid btn-big" disabled={busy}>
         {mode === 'signin' ? t('auth.signIn') : t('auth.signUp')}
       </button>
-      {problem && <p className={styles.problem}>{problem}</p>}
+      {problem && <p role="alert" className={styles.problem}>{problem}</p>}
       <Link className={styles.switch} href={`${mode === 'signin' ? '/signup' : '/login'}?next=${encodeURIComponent(next)}`}>
         {mode === 'signin' ? t('auth.noAccount') : t('auth.haveAccount')}
       </Link>

@@ -10,7 +10,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 :lang(ja) .kicker {
   letter-spacing: 0.12em;
@@ -194,7 +194,7 @@
   display: flex;
   gap: 12px;
   align-items: baseline;
-  color: var(--faint);
+  color: var(--sub);
   font-size: 0.9375rem;
   transition: color 0.2s ease;
 }
@@ -223,9 +223,6 @@
   background: var(--accent);
   border-color: var(--accent) !important;
   color: #fff;
-}
-.stepDone {
-  color: var(--sub) !important;
 }
 .stepDone::before {
   content: '✓' !important;

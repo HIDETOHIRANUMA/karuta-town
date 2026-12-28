@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
 import { isValidReading, type Lang, type ReadingEntry } from '@/lib/reading-book';
 import { spokenLine } from '@/lib/word-spans';
@@ -60,6 +60,8 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
   const [fixError, setFixError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [taught, setTaught] = useState<{ surface: string; reading: string; others: number } | null>(null);
+  const playButton = useRef<HTMLButtonElement>(null);
+  const wordRow = useRef<HTMLDivElement>(null);
 
   // A new wording or a new reading book means a new clip.
   const bookKey = useMemo(() => readings.map((r) => `${r.surface}=${r.reading}`).join('|'), [readings]);
@@ -102,6 +104,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
   }, [wanted, clip, clipFor, t]);
 
   function onPlay() {
+    if (loading) return;
     if (player.playing) {
       player.stop();
     } else if (clip) {
@@ -132,6 +135,13 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
     setTaught(null);
     setFixError(null);
     choose(i, i);
+  }
+
+  /** Shuts the form without teaching, and puts the keyboard back on the word. */
+  function leave() {
+    const word = wordRow.current?.querySelectorAll('button')[picked?.from ?? 0];
+    setPicked(null);
+    word?.focus();
   }
 
   function widen(delta: 1 | -1) {
@@ -165,6 +175,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
       await onTeach(s, r);
       setTaught({ surface: s, reading: r, others: othersUsing?.(s) ?? 0 });
       setPicked(null);
+      playButton.current?.focus({ preventScroll: true }); // the form it was in is gone
       // The parent has passed the new book by now, so this voices the card with it.
       setWanted(autoPlayAfterTeach);
     } catch (e) {
@@ -185,10 +196,10 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
   return (
     <div className={lang === 'en' ? styles.en : undefined}>
       <div className={styles.line}>
-        <button type="button" className={styles.play} onClick={onPlay} disabled={loading} aria-label={player.playing ? t('voice.stop') : t('voice.play')}>
+        <button ref={playButton} type="button" className={styles.play} onClick={onPlay} aria-disabled={loading} aria-label={player.playing ? t('voice.stop') : t('voice.play')}>
           <PlayIcon playing={player.playing} />
         </button>
-        <div className={styles.words} lang={lang}>
+        <div ref={wordRow} className={styles.words} lang={lang}>
           {clip ? (
             renderWords(text, spans, current, picked, onTeach ? pick : undefined)
           ) : (
@@ -196,12 +207,12 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
           )}
         </div>
       </div>
-      {error ? <p className={styles.error}>{error}</p> : null}
+      {error ? <p role="alert" className={styles.error}>{error}</p> : null}
       {clip?.device ? <p className={styles.hint}>{t('voice.device')}</p> : null}
       {!hideHint && clip && onTeach && !picked && !taught ? <p className={styles.hint}>{guesses ? t('voice.guess') : t('voice.tapToFix')}</p> : null}
 
       {picked ? (
-        <div className={styles.bubble} style={{ marginTop: 14 }}>
+        <div className={styles.bubble} style={{ marginTop: 14 }} onKeyDown={(e) => e.key === 'Escape' && !e.nativeEvent.isComposing && leave()}>
           <div className={styles.heard}>
             <span>{t('fix.heard')}</span>
             <button type="button" className="btn btn-small" onClick={hearPicked}>
@@ -246,7 +257,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
               {t('fix.teach')}
             </button>
           </div>
-          {fixError ? <p className={styles.error}>{fixError}</p> : null}
+          {fixError ? <p role="alert" className={styles.error}>{fixError}</p> : null}
         </div>
       ) : null}
 

@@ -132,7 +132,8 @@ export function ListenDeck({ deck }: { deck: PublicDeck }) {
           const on = current === i;
           return (
             <li key={c.id} id={`card-${c.id}`} className={on ? styles.on : undefined}>
-              <button className={styles.pair} onClick={() => start(i, false)} aria-label={`${t('voice.play')} ${c.letter}`}>
+              <button className={styles.pair} onClick={() => start(i, false)}>
+                <span className="visually-hidden">{`${t('voice.play')} ${c.letter}: `}</span>
                 <ReadingCard lang={deck.lang} letter={c.letter} text={c.text} readings={deck.readings} author={c.penName} face={deck.face} now={on && span ? { start: span.start, end: span.end } : null} />
                 <PictureCard lang={deck.lang} letter={c.letter} photoUrl={c.photoUrl} art={scene ? <Art id={scene} /> : null} face={deck.face} />
               </button>

@@ -79,7 +79,7 @@ export function ClaimBoard({ letters, entries, selected, busy, onPick, legend = 
               style={pos ? ({ '--g': pos.g, '--v': pos.v } as React.CSSProperties) : undefined}
               onClick={() => onPick?.(letter)}
             >
-              <span className={styles.k}>{letter}</span>
+              <span className={styles.k}>{letter}</span>{' '}
               {state !== 'open' ? <span className={styles.n}>{e?.mine ? t('board.yours') : e?.name}</span> : null}
             </button>
           );

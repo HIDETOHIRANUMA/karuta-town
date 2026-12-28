@@ -73,31 +73,33 @@ export function DeckFrame({ children }: { children: ReactNode }) {
   return (
     <>
       <AppHeader />
-      <div className={styles.deckHead}>
-        <div className="page">
-          <p className={styles.place}>{deck.place}</p>
-          <h1 className={styles.deckTitle}>{deck.title}</h1>
-          <div className={styles.progressRow}>
-            <span className={styles.meter} aria-hidden>
-              <span style={{ width: `${(written / total) * 100}%` }} />
-            </span>
-            <span className={styles.progressText}>{t('deck.progress', { done: written, total })}</span>
-            <span className="muted">{t('deck.members', { n: members.length })}</span>
+      <main>
+        <div className={styles.deckHead}>
+          <div className="page">
+            <p className={styles.place}>{deck.place}</p>
+            <h1 className={styles.deckTitle}>{deck.title}</h1>
+            <div className={styles.progressRow}>
+              <span className={styles.meter} aria-hidden>
+                <span style={{ width: `${(written / total) * 100}%` }} />
+              </span>
+              <span className={styles.progressText}>{t('deck.progress', { done: written, total })}</span>
+              <span className="muted">{t('deck.members', { n: members.length })}</span>
+            </div>
+            <nav ref={tabRow} className={styles.tabs} aria-label={deck.title}>
+              {tabs
+                .filter((tab) => !tab.ownerOnly || isOwner)
+                .map((tab) => (
+                  <Link key={tab.href} href={tab.href} className={styles.tab} aria-current={current(tab.href) ? 'page' : undefined}>
+                    {tab.label}
+                    {!!tab.badge && <span className={styles.badge}>{tab.badge}</span>}
+                  </Link>
+                ))}
+            </nav>
           </div>
-          <nav ref={tabRow} className={styles.tabs} aria-label={deck.title}>
-            {tabs
-              .filter((tab) => !tab.ownerOnly || isOwner)
-              .map((tab) => (
-                <Link key={tab.href} href={tab.href} className={styles.tab} aria-current={current(tab.href) ? 'page' : undefined}>
-                  {tab.label}
-                  {!!tab.badge && <span className={styles.badge}>{tab.badge}</span>}
-                </Link>
-              ))}
-          </nav>
         </div>
-      </div>
-      {deck.is_sandbox && <SandboxGuide />}
-      <main className={`page ${styles.body}`}>{children}</main>
+        {deck.is_sandbox && <SandboxGuide />}
+        <div className={`page ${styles.body}`}>{children}</div>
+      </main>
       {paused && (
         <p className={styles.pausedNote} role="status">
           {/* One sentence per line when it has to wrap. */}

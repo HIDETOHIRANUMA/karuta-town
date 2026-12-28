@@ -10,7 +10,7 @@
 .who small {
   font-size: var(--step--1);
   font-weight: 500;
-  color: var(--accent);
+  color: var(--accent-deep);
 }
 
 .state {

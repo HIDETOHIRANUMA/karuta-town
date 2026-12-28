@@ -3,7 +3,7 @@
 
 const en = {
   'lang.switch': '日本語',
-  'lang.switchLabel': 'Show this page in Japanese',
+  'lang.switchLabel': '日本語で表示する',
 
   'nav.myDecks': 'My decks',
   'nav.signIn': 'Sign in',
@@ -276,7 +276,7 @@ export type MessageKey = keyof typeof en;
 
 const ja: Record<MessageKey, string> = {
   'lang.switch': 'English',
-  'lang.switchLabel': 'このページを英語で表示する',
+  'lang.switchLabel': 'Show this page in English',
 
   'nav.myDecks': 'わたしのかるた',
   'nav.signIn': 'ログイン',

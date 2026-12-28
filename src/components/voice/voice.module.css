@@ -28,7 +28,7 @@
   width: 18px;
   height: 18px;
 }
-.play[disabled] {
+.play[aria-disabled='true'] {
   opacity: 0.5;
   cursor: progress;
 }

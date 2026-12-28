@@ -172,7 +172,7 @@
   background: transparent;
   border-style: dashed;
   border-color: var(--line-strong);
-  color: var(--faint);
+  color: var(--sub);
   font-weight: 500;
 }
 .legend .lClaimed {

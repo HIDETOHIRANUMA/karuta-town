@@ -20,6 +20,16 @@ export function isLetterInSet(set: LetterSet, letter: string): boolean {
   return LETTER_SETS[set].includes(letter);
 }
 
+/** The letter in the address of a card's page: %E3%81%BF is み. */
+export function decodeLetter(part: string | string[] | undefined): string {
+  const raw = Array.isArray(part) ? part[0] : (part ?? '');
+  try {
+    return decodeURIComponent(raw);
+  } catch {
+    return raw;
+  }
+}
+
 const KATAKANA_START = 0x30a1; // ァ
 const KATAKANA_END = 0x30f6; // ヶ
 const HIRAGANA_OFFSET = 0x60;

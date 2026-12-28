@@ -12,15 +12,15 @@
   --card: #fffefa;
   --ink: #24201b;
   --ink-2: #3b352d;
-  --sub: #6e665b;
-  --faint: #9a9081;
+  --sub: #6b6358;
+  --faint: #857b6c; /* the big letters of open places; too light for small text */
   --line: #d9cfbe;
   --line-strong: #b9ae9c;
   --accent: #c63f2a;
   --accent-deep: #a8321f;
   --accent-wash: #f6e1d9;
   --accent-ink: #fff;
-  --ok: #4f7a4a;
+  --ok: #476f42;
   --warn: #9a6a12;
 
   --f-display: var(--font-fraunces), var(--font-mincho), 'Hiragino Mincho ProN', serif;
@@ -284,7 +284,7 @@ select {
   color: var(--ink);
 }
 .chip small {
-  color: var(--accent);
+  color: var(--accent-deep);
   font-size: var(--step--1);
 }
 
