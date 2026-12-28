@@ -191,7 +191,7 @@ All of this is in [`migrations/`](migrations/) and tested on every push against 
 | Someone outside a deck reads its cards or reading book | Row level security on every table, through two helpers in a `private` schema the Data API does not serve, which return only the caller's own decks |
 | A writer approves their own card or photo | Column grants plus `cards_guard`: only the deck's owner changes approval, and an edit after approval sends the card back |
 | A photo is seen before it is approved | The browser has no access to the photo table. The server hands out a link, signed and good for two hours at most, only to someone row level security lets see that card, and a waiting photo only to its author and the owner |
-| A seat code is read out of the database, or guessed | Codes are stored as HMAC-SHA256 with a server-only key and compared in constant time; joins are limited to 60 tries per address per day, and addresses are counted only as hashes |
+| A seat code is read out of the database, or guessed | Codes are stored as HMAC-SHA256 with a server-only key and compared in constant time. A code works only together with its seat's own random id, tries are counted per address and day, and addresses are kept only as hashes |
 
 ## Privacy and safety
 

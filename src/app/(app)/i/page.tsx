@@ -3,6 +3,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
+import { ApiError } from '@/lib/client/api';
 import { useHash } from '@/lib/client/use-hash';
 import { errorText, useApi, useMe } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
@@ -16,15 +17,17 @@ export default function InvitePage() {
   const { me } = useMe();
   const code = useHash();
   const [deck, setDeck] = useState<{ title: string; place: string; open: boolean } | null>(null);
-  const [peekFailed, setPeekFailed] = useState(false);
+  const [failed, setFailed] = useState<unknown>(null);
   const [nameInput, setName] = useState<string | null>(null);
   const name = nameInput ?? (me && !me.guest ? me.name : '');
-  const bad = code === '' || peekFailed;
+  // A link that is wrong or was replaced says so; no connection, or too many tries, says that.
+  const wrongLink = failed instanceof ApiError && ['not-member', 'not-found', 'bad-input'].includes(failed.code);
+  const bad = code === '' || wrongLink ? t('invite.bad') : failed ? errorText(t, failed) : null;
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
 
   useEffect(() => {
-    if (code) api.peekInvite(code).then(setDeck, () => setPeekFailed(true));
+    if (code) api.peekInvite(code).then(setDeck, setFailed);
   }, [api, code]);
 
   async function join() {
@@ -52,7 +55,7 @@ export default function InvitePage() {
           }}
         >
           {bad ? (
-            <p className={styles.problem}>{t('invite.bad')}</p>
+            <p className={styles.problem}>{bad}</p>
           ) : !deck ? (
             <p className="muted">{t('common.loading')}</p>
           ) : (

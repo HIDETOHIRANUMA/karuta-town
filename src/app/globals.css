@@ -3,6 +3,10 @@
    --f-card (the cards themselves). One accent colour, used for marks and the main action. */
 
 :root {
+  /* One page width and one margin for every page, the header and the footer. */
+  --page: 1200px;
+  --gutter: clamp(20px, 4vw, 48px);
+  --inset: max(var(--gutter), (100% - var(--page)) / 2);
   --bg: #f4eee2;
   --paper: #fbf8f1;
   --card: #fffefa;
@@ -290,7 +294,7 @@ select {
 }
 
 .page {
-  width: min(1240px, 100% - 40px);
+  width: min(var(--page), 100% - 2 * var(--gutter));
   margin-inline: auto;
 }
 

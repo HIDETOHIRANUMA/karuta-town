@@ -19,7 +19,7 @@ export function AppHeader() {
   const { me } = useMe();
   useEffect(wake, []);
   return (
-    <header className={`${site.header} ${styles.header}`}>
+    <header className={site.header}>
       <Logo compact />
       <span className={site.spacer} />
       <nav className={site.nav}>

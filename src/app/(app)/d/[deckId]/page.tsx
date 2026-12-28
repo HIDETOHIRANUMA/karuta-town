@@ -116,7 +116,7 @@ export default function BoardPage() {
                 <li key={c.id}>
                   <Link href={`/d/${deckId}/c/${encodeURIComponent(c.letter)}`} className={styles.mineItem}>
                     <span className={styles.mineLetter}>{c.letter}</span>
-                    <span className={styles.mineText}>{c.text.trim() || <span className="muted">{t('card.problem.empty')}</span>}</span>
+                    <span className={styles.mineText}>{c.text.trim().replace(/\s*\/\s*/g, '\n') || <span className="muted">{t('card.problem.empty')}</span>}</span>
                     <span className={styles.mineState} data-state={letterState(c)}>
                       {t(`board.legend.${letterState(c)}`)}
                     </span>

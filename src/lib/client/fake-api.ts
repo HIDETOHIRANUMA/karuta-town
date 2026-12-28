@@ -7,6 +7,7 @@
 import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
 import { LETTER_SETS } from '@/lib/kana';
 import type { Lang } from '@/lib/reading-book';
+import { makeSeatCode } from '@/lib/seat-code';
 import type { Card, Deck, Member, Reading } from '@/lib/types';
 import { ApiError, type Api, type DeckWithRole, type GuestLogin, type Me, type NewSeat, type Seat } from './api';
 
@@ -25,9 +26,7 @@ type State = {
 const KEY = 'kt_fake_state_v2';
 let n = 0;
 const id = (p: string) => `${p}-${Date.now().toString(36)}-${(n++).toString(36)}`;
-// The same alphabet as the server's seat codes (no 0/o, 1/l/i), so screenshots look like the real thing.
-const SEAT_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-const seatCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => SEAT_ALPHABET[b % SEAT_ALPHABET.length]).join('');
+const seatCode = () => makeSeatCode((below) => Math.floor(Math.random() * below));
 const inviteCode = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b % 64]).join('');
 /** 16 hex characters, like the slug the database makes for a public deck. */
 const shareSlug = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, '0')).join('');

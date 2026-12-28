@@ -1,5 +1,5 @@
 .section {
-  width: min(1200px, 100% - 40px);
+  width: min(var(--page), 100% - 2 * var(--gutter));
   margin: 0 auto;
   padding-top: clamp(64px, 9vw, 120px);
 }
@@ -45,7 +45,7 @@
 
 /* ---------- hero ---------- */
 .hero {
-  width: min(1200px, 100% - 40px);
+  width: min(var(--page), 100% - 2 * var(--gutter));
   margin: 0 auto;
   padding-top: clamp(40px, 7vw, 96px);
   display: grid;

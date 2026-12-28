@@ -35,9 +35,10 @@ export const LIMITS = {
   photoAll: 200,
   /** Photos kept at any time: about 200 MB of the database. */
   photosKept: 1000,
-  /** A whole school or office can sit behind one address. */
+  // A whole school or office can sit behind one address.
   sandboxPerIp: 40,
   sandboxAll: 300,
-  joinPerIp: 60,
+  /** A code is only good together with its seat's own random id, so this is not what keeps it safe. */
+  joinPerIp: 600,
   listenPerIp: 120,
 };

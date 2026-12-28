@@ -1,18 +1,12 @@
 import 'server-only';
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { makeSeatCode, plainCode } from '@/lib/seat-code';
 import { env } from './env';
 
-// Seat codes are typed by children if a scan fails, so no 0/o, 1/l/i.
-const ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
-
-export function newSeatCode(): string {
-  let s = '';
-  for (let i = 0; i < 8; i++) s += ALPHABET[randomInt(ALPHABET.length)];
-  return s;
-}
+export const newSeatCode = (): string => makeSeatCode((below) => randomInt(below));
 
 export function hashSeatCode(code: string): string {
-  return createHmac('sha256', env.seatSecret()).update(code.trim().toLowerCase()).digest('hex');
+  return createHmac('sha256', env.seatSecret()).update(plainCode(code)).digest('hex');
 }
 
 export function seatCodeMatches(code: string, hash: string): boolean {

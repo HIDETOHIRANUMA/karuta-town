@@ -2,8 +2,6 @@
 // translation is a type error, not a blank button.
 
 const en = {
-  'app.name': 'Karuta Town',
-  'app.tagline': 'A card game a town writes together',
   'lang.switch': '日本語',
   'lang.switchLabel': 'Show this page in Japanese',
 
@@ -17,13 +15,8 @@ const en = {
   'board.ledeDone': 'Every letter has an author.',
   'board.stillOpen': 'Still open',
   'board.yours': 'Yours',
-  'board.open': 'open',
-  'board.written': '{n} / {total} written',
-  'board.approved': 'approved',
-  'board.claimed': 'claimed',
   'board.claimThis': 'Claim {letter}',
   'board.claimed.you': 'You hold {letter}.',
-  'board.takenBy': '{letter} is already {name}’s.',
   'board.limit': 'You can hold {n} cards in this deck.',
   'board.closed': 'This deck is not taking new cards.',
   'board.legend.open': 'Open',
@@ -33,8 +26,6 @@ const en = {
 
   'card.title': 'Card {letter}',
   'card.writtenBy': 'Written by {name}',
-  'card.reading': 'Reading card',
-  'card.picture': 'Picture card',
   'card.text': 'Your card',
   'card.textHint.ja': 'Start with {letter}. Put a space between the parts of the verse.',
   'card.textHint.en': 'Start with {letter}. Put / between the lines.',
@@ -119,6 +110,7 @@ const en = {
   'seats.codeOnce': 'Codes are shown only now. Print them before you leave this page.',
 
   'join.title': 'Joining the deck…',
+  'join.ask': 'Type the code on your seat card.',
   'join.bad': 'This seat card does not work. Ask your teacher for a new one.',
   'join.hello': 'Hello, {name}!',
 
@@ -201,7 +193,6 @@ const en = {
   'auth.wrong': 'That email and password do not match. Check both and try again.',
   'auth.exists': 'There is already an account with this email. Sign in instead.',
   'auth.slow': 'Too many tries in a row. Wait a minute, then try again.',
-  'auth.offline': 'The server could not be reached. Try again in a moment.',
 
   'guide.openCard': 'Open card {letter}',
   'guide.openBoard': 'Open the board',
@@ -229,9 +220,6 @@ const en = {
   'listen.title': 'Listen to {title}',
   'listen.by': 'Written by {n} people of {place}',
   'listen.play': 'Play the deck',
-
-  'common.back': 'Back',
-  'common.cancel': 'Cancel',
   'common.close': 'Close',
   'common.loading': 'Loading…',
   'common.error': 'Something went wrong. Try again.',
@@ -240,7 +228,7 @@ const en = {
   'error.signedOut': 'You are signed out. Sign in again to go on.',
   'error.notMember': 'You are not allowed to do that in this deck.',
   'error.taken': 'Someone else just took that one.',
-  'error.limit': 'That is today’s limit for this deck. Try again tomorrow.',
+  'error.limit': 'That is today’s limit. Try again tomorrow.',
   'error.badInput': 'Something in the form is not right yet.',
   'error.badReading': 'That reading cannot be used. Check the letters.',
 
@@ -256,8 +244,6 @@ const en = {
   'invite.joinLede': 'Write one card for your town’s karuta. Pick a name for the board; no email needed.',
   'invite.join': 'Join the deck',
   'invite.bad': 'This invite link is not on any more. Ask for a new one.',
-
-  'nav.signedInAs': 'Signed in as {name}',
   'nav.guest': 'guest',
   'nav.guestName': 'Guest',
   'deck.members': '{n} people',
@@ -266,21 +252,16 @@ const en = {
   'deck.write': 'Write',
   'deck.edit': 'Edit',
   'deck.noCards': 'You have no letter yet. Pick one on the board.',
-  'deck.ownerTools': 'For the deck owner',
-  'deck.waiting': '{n} waiting',
   'deck.sandboxEnds': 'Sandbox deck: everything here is deleted three days after it was made.',
   'deck.paused': 'Updates paused while nobody is using this page. Tap anywhere to catch up.',
   'deck.deleteConfirm': 'Type the deck name to delete it, with every card, photo and seat card.',
-  'deck.deleted': 'The deck was deleted.',
   'card.preview': 'How it will look',
   'card.backToBoard': 'Back to the board',
   'card.notYours': 'This card belongs to {name}.',
   'card.open': '{letter} is still open.',
   'card.claimNow': 'Claim {letter} and write it',
   'card.approve': 'Approve this card',
-  'card.listenFirst': 'Listen to your card before you save it.',
   'seats.scan': 'Scan to join',
-  'seats.orType': 'or open {url}',
   'seats.reset': 'New code for {name}',
   'seats.none': 'No seat cards yet.',
   'seats.sheetNote': 'Cut along the lines and hand each child their own card. A lost card can be given a new code.',
@@ -294,8 +275,6 @@ const en = {
 export type MessageKey = keyof typeof en;
 
 const ja: Record<MessageKey, string> = {
-  'app.name': 'Karuta Town',
-  'app.tagline': '町のみんなで書く、町のかるた',
   'lang.switch': 'English',
   'lang.switchLabel': 'このページを英語で表示する',
 
@@ -309,13 +288,8 @@ const ja: Record<MessageKey, string> = {
   'board.ledeDone': 'すべての文字に作者がいます。',
   'board.stillOpen': 'まだあいている文字',
   'board.yours': 'あなたの札',
-  'board.open': 'あき',
-  'board.written': '{total}枚中{n}枚書けた',
-  'board.approved': '承認ずみ',
-  'board.claimed': '予約ずみ',
   'board.claimThis': '「{letter}」を自分の札にする',
   'board.claimed.you': '「{letter}」はあなたの札です。',
-  'board.takenBy': '「{letter}」はもう{name}さんの札です。',
   'board.limit': 'このかるたでは、1人{n}枚までです。',
   'board.closed': 'このかるたは、いま新しい札を受けつけていません。',
   'board.legend.open': 'あき',
@@ -325,8 +299,6 @@ const ja: Record<MessageKey, string> = {
 
   'card.title': '「{letter}」の札',
   'card.writtenBy': '作：{name}',
-  'card.reading': '読み札',
-  'card.picture': '絵札',
   'card.text': 'あなたの札',
   'card.textHint.ja': '「{letter}」で始めます。句の切れ目には空白を入れます。',
   'card.textHint.en': '「{letter}」で始めます。行の切れ目には / を入れます。',
@@ -411,6 +383,7 @@ const ja: Record<MessageKey, string> = {
   'seats.codeOnce': 'コードはいまだけ表示します。このページを離れる前に印刷してください。',
 
   'join.title': 'かるたに入っています…',
+  'join.ask': '席カードのコードを入れてください。',
   'join.bad': 'この席カードは使えません。先生に新しいカードをもらってください。',
   'join.hello': 'こんにちは、{name}さん！',
 
@@ -493,7 +466,6 @@ const ja: Record<MessageKey, string> = {
   'auth.wrong': 'メールアドレスかパスワードがちがいます。確かめてもう一度入れてください。',
   'auth.exists': 'このメールアドレスは登録ずみです。ログインしてください。',
   'auth.slow': '続けて何度も試されました。1分ほど待ってからためしてください。',
-  'auth.offline': 'サーバーにつながりませんでした。少ししてからもう一度。',
 
   'guide.openCard': '「{letter}」の札を開く',
   'guide.openBoard': '取り合い表を開く',
@@ -521,9 +493,6 @@ const ja: Record<MessageKey, string> = {
   'listen.title': '{title}を聞く',
   'listen.by': '{place}の{n}人が書きました',
   'listen.play': '読み上げを聞く',
-
-  'common.back': '戻る',
-  'common.cancel': 'やめる',
   'common.close': '閉じる',
   'common.loading': '読みこみ中…',
   'common.error': 'うまくいきませんでした。もう一度どうぞ。',
@@ -532,7 +501,7 @@ const ja: Record<MessageKey, string> = {
   'error.signedOut': 'ログインが切れました。もう一度ログインしてください。',
   'error.notMember': 'このかるたでは、その操作はできません。',
   'error.taken': 'ほかの人が先に取りました。',
-  'error.limit': 'このかるたの今日の上限に達しました。明日またためしてください。',
+  'error.limit': '今日の上限に達しました。明日またためしてください。',
   'error.badInput': '入力にまだ直すところがあります。',
   'error.badReading': 'その読みは使えません。文字を確かめてください。',
 
@@ -548,8 +517,6 @@ const ja: Record<MessageKey, string> = {
   'invite.joinLede': '町のかるたに、あなたの1枚を書きませんか。取り合い表に出す名前を決めてください。メールアドレスはいりません。',
   'invite.join': '参加する',
   'invite.bad': 'この招待リンクはもう使えません。新しいリンクをもらってください。',
-
-  'nav.signedInAs': '{name}でログイン中',
   'nav.guest': 'ゲスト',
   'nav.guestName': 'ゲスト',
   'deck.members': '{n}人',
@@ -558,21 +525,16 @@ const ja: Record<MessageKey, string> = {
   'deck.write': '書く',
   'deck.edit': '直す',
   'deck.noCards': 'まだ担当の文字がありません。取り合い表から選んでください。',
-  'deck.ownerTools': 'かるたを作った人のための道具',
-  'deck.waiting': '{n}枚が確認待ち',
   'deck.sandboxEnds': 'お試しのかるたです。作ってから3日で、すべて消えます。',
   'deck.paused': 'しばらく操作がないので、更新を止めています。タップすると再開します。',
   'deck.deleteConfirm': '消すには、かるたの名前を入力してください。札・写真・席カードもすべて消えます。',
-  'deck.deleted': 'かるたを消しました。',
   'card.preview': '仕上がり',
   'card.backToBoard': '取り合い表にもどる',
   'card.notYours': 'この札は{name}さんの担当です。',
   'card.open': '「{letter}」はまだあいています。',
   'card.claimNow': '「{letter}」を取って書く',
   'card.approve': 'この札をOKにする',
-  'card.listenFirst': '保存する前に、読み上げを聞いてみましょう。',
   'seats.scan': '読みとって参加',
-  'seats.orType': 'または {url} を開く',
   'seats.reset': '{name}さんの新しいコード',
   'seats.none': 'まだ席カードがありません。',
   'seats.sheetNote': '線で切って、一人ずつに手わたしてください。なくしたカードは、新しいコードにできます。',

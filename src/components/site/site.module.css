@@ -3,7 +3,7 @@
   align-items: center;
   gap: 20px;
   min-height: 72px;
-  padding: 0 clamp(16px, 4vw, 48px);
+  padding: 0 var(--inset);
   border-bottom: 1px solid var(--line);
 }
 .logo {
@@ -86,7 +86,7 @@
 
 .footer {
   margin-top: 96px;
-  padding: 40px clamp(16px, 4vw, 48px) 56px;
+  padding: 40px var(--inset) 56px;
   border-top: 1px solid var(--line);
   font-size: 0.875rem;
   color: var(--sub);

@@ -3,9 +3,11 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
-import { useApi } from '@/lib/client/use-api';
+import { ApiError } from '@/lib/client/api';
+import { errorText, useApi } from '@/lib/client/use-api';
 import { useHash } from '@/lib/client/use-hash';
 import { useT } from '@/lib/i18n/client';
+import { plainCode } from '@/lib/seat-code';
 import styles from '@/components/app/auth.module.css';
 
 // A seat card's QR code opens /j/<seat>#<code>. The code sits after the #, so it never reaches
@@ -21,17 +23,20 @@ export default function JoinSeatPage() {
   // Before anything has happened: joining if the link carried a code, else ask for one.
   const state = result ?? (hash === null || hash ? 'joining' : 'ask');
   const [name, setName] = useState('');
+  const [problem, setProblem] = useState('');
   const tried = useRef<string | null>(null);
 
   async function join(c: string) {
     setState('joining');
     try {
-      const login = await api.join(seatId, c.trim().toLowerCase());
+      const login = await api.join(seatId, plainCode(c));
       await api.signInGuest(login);
       setName(login.nickname ?? '');
       setState('hello');
       setTimeout(() => router.replace(`/d/${login.deckId}`), 1400);
-    } catch {
+    } catch (e) {
+      const wrongCode = e instanceof ApiError && e.code === 'not-member';
+      setProblem(wrongCode ? t('join.bad') : errorText(t, e));
       setState('bad');
     }
   }
@@ -58,9 +63,10 @@ export default function JoinSeatPage() {
                 void join(code);
               }}
             >
-              {state === 'bad' && <p className={styles.problem}>{t('join.bad')}</p>}
-              <input className="input num" style={{ fontSize: '1.5rem', letterSpacing: '0.2em', textAlign: 'center' }} value={code} maxLength={9} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoComplete="off" />
-              <button className="btn btn-solid btn-big" disabled={code.replace(/\s/g, '').length !== 8}>
+              {state === 'bad' && <p className={styles.problem}>{problem}</p>}
+              <label htmlFor="seat-code">{t('join.ask')}</label>
+              <input id="seat-code" className="input num" style={{ fontSize: '1.5rem', letterSpacing: '0.2em', textAlign: 'center' }} value={code} maxLength={9} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoComplete="off" />
+              <button className="btn btn-solid btn-big" disabled={plainCode(code).length !== 8}>
                 {t('invite.join')}
               </button>
             </form>
