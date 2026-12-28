@@ -4,6 +4,9 @@
 import type { ReactElement } from 'react';
 import { Bird, C, FlyingHeron, H, Heron, Lantern, Layer, Pine, Pinwheel, Ripples, RoundTree, Scene, W, Walker, hill } from './kit';
 
+/** Trig results differ in the last bits between Node and browsers; round so hydration matches. */
+const r2 = (v: number) => Math.round(v * 100) / 100;
+
 function BridgeSchool() {
   return (
     <Scene sky={C.cream}>
@@ -161,7 +164,7 @@ function Lanterns() {
       <Layer soft>
         {[40, 112, 186, 260, 336, 412, 486].map((x, i) => {
           const t = (x + 10) / 540;
-          const y = 250 + 80 * Math.sin(Math.PI * t * 0.9) - 6 + (i % 2) * 4;
+          const y = r2(250 + 80 * Math.sin(Math.PI * t * 0.9) - 6 + (i % 2) * 4);
           return <Lantern key={x} x={x} y={y + 4} s={0.95} fill={i % 3 === 1 ? C.paper : C.red} />;
         })}
       </Layer>
@@ -599,8 +602,8 @@ function Fair() {
         <circle cx="330" cy="290" r="150" fill="none" stroke={C.ink2} strokeWidth="8" />
         {Array.from({ length: 12 }, (_, i) => {
           const a = (i / 12) * Math.PI * 2;
-          const x = 330 + Math.cos(a) * 150;
-          const y = 290 + Math.sin(a) * 150;
+          const x = r2(330 + Math.cos(a) * 150);
+          const y = r2(290 + Math.sin(a) * 150);
           return (
             <g key={i}>
               <path d={`M330 290 L${x} ${y}`} stroke={C.ink2} strokeWidth="3" />
@@ -625,7 +628,7 @@ function Fair() {
       <Layer soft>
         <path d="M-10 230 Q130 280 260 236" stroke={C.ink2} strokeWidth="2" fill="none" />
         {[20, 60, 100, 140, 180, 220].map((x, i) => (
-          <path key={x} d={`M${x} ${246 + Math.sin(i) * 6} l12 0 l-6 18 z`} fill={i % 2 ? C.red : C.gold} />
+          <path key={x} d={`M${x} ${r2(246 + Math.sin(i) * 6)} l12 0 l-6 18 z`} fill={i % 2 ? C.red : C.gold} />
         ))}
       </Layer>
       <Layer>

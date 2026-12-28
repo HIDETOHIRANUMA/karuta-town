@@ -19,6 +19,7 @@
   }
 }
 .cards {
+  position: relative;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
@@ -44,4 +45,35 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* A vermilion seal, pressed onto the card when the owner approves it. */
+.seal {
+  position: absolute;
+  z-index: 2;
+  left: 24%;
+  top: 30%;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border: 5px solid var(--accent);
+  border-radius: 14px;
+  color: var(--accent);
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 2.6rem;
+  background: color-mix(in srgb, #fff 55%, transparent);
+  transform: rotate(-9deg);
+  mix-blend-mode: multiply;
+  animation: press 0.42s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+}
+@keyframes press {
+  from {
+    transform: rotate(-9deg) scale(1.9);
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
 }

@@ -7,6 +7,7 @@ import { CardPair } from '@/components/app/CardArt';
 import { useDeck } from '@/components/app/DeckProvider';
 import { ClaimBoard, type BoardEntry } from '@/components/board/ClaimBoard';
 import { ReadingCard } from '@/components/card/Cards';
+import { playSfx } from '@/lib/client/sfx';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import { LETTER_SETS } from '@/lib/kana';
@@ -40,6 +41,7 @@ export default function BoardPage() {
     try {
       const card = await api.claim(deckId, letter);
       setCard(card);
+      playSfx('claim');
       router.push(`/d/${deckId}/c/${encodeURIComponent(letter)}`);
     } catch (e) {
       setProblem(errorText(t, e, { n: deck!.cards_per_writer }));
@@ -62,6 +64,7 @@ export default function BoardPage() {
       <section>
         <h2 className={styles.h2}>{t('board.title')}</h2>
         <p className={styles.lede}>{openCount ? t('board.lede', { n: openCount }) : t('board.ledeDone')}</p>
+        {cards.length === letters.length && cards.every((c) => c.text.trim()) && <p className={`notice ${styles.complete}`}>{t('board.complete')}</p>}
         <ClaimBoard letters={letters} entries={entries} selected={selected} busy={busy} onPick={pick} />
       </section>
 

@@ -89,7 +89,7 @@ function seedDeck(st: State, sample: SampleDeck, ownerId: string, ownerName: str
 function seed(): State {
   const st: State = {
     me: 'u_owner',
-    users: { u_owner: { name: 'たなか先生', email: 'teacher@example.com' } },
+    users: { u_owner: { name: document.documentElement.lang === 'ja' ? 'たなか先生' : 'Ms. Tanaka', email: 'teacher@example.com' } },
     decks: [], members: [], cards: [], readings: [], seats: [], invites: {}, photos: {},
   };
   const ja = seedDeck(st, KAZAHARA, 'u_owner', 'たなか先生', [

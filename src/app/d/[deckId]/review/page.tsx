@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { pictureFor } from '@/components/app/CardArt';
 import { useDeck } from '@/components/app/DeckProvider';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
+import { playSfx } from '@/lib/client/sfx';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import { LETTER_SETS } from '@/lib/kana';
@@ -18,6 +19,7 @@ export default function ReviewPage() {
   const { deckId, deck, cards, readings, photos, isOwner, nameOf, refresh } = useDeck();
   const [busy, setBusy] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const [stamped, setStamped] = useState<string | null>(null);
   if (!isOwner) return <p className="muted">{t('error.notMember')}</p>;
 
   const order = LETTER_SETS[deck!.letter_set];
@@ -26,11 +28,18 @@ export default function ReviewPage() {
     .sort((a, b) => order.indexOf(a.letter) - order.indexOf(b.letter));
   const book = readings.map((r) => ({ surface: r.surface, reading: r.reading }));
 
-  async function act(card: Card, fn: () => Promise<void>) {
+  async function act(card: Card, fn: () => Promise<void>, stamp = false) {
     setBusy(card.id);
     setProblem(null);
     try {
       await fn();
+      if (stamp) {
+        // The owner's seal lands on the card before it leaves the list.
+        setStamped(card.id);
+        playSfx('approve');
+        await new Promise((r) => setTimeout(r, 900));
+        setStamped(null);
+      }
       await refresh();
     } catch (e) {
       setProblem(errorText(t, e));
@@ -54,6 +63,11 @@ export default function ReviewPage() {
             return (
               <li key={c.id} className={`panel ${own.item}`}>
                 <div className={own.cards}>
+                  {stamped === c.id && (
+                    <span className={own.seal} aria-hidden>
+                      {deck!.lang === 'ja' ? '可' : 'OK'}
+                    </span>
+                  )}
                   <ReadingCard lang={deck!.lang} letter={c.letter} text={c.text} readings={book} author={c.pen_name || nameOf(c.author_id)} face={deck!.card_face} emptyLabel={c.letter} />
                   <PictureCard lang={deck!.lang} letter={c.letter} photoUrl={pic.photoUrl} art={pic.art} face={deck!.card_face} />
                 </div>
@@ -64,7 +78,7 @@ export default function ReviewPage() {
                   )}
                   <div className={own.buttons}>
                     {c.text.trim() && !c.approved_at && (
-                      <button className="btn btn-solid" disabled={busy === c.id} onClick={() => act(c, () => api.approveCard(c.id, true))}>
+                      <button className="btn btn-solid" disabled={busy === c.id} onClick={() => act(c, () => api.approveCard(c.id, true), true)}>
                         {t('review.approve')}
                       </button>
                     )}

@@ -11,6 +11,7 @@ import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { checkCard, isPublishable, MAX_CARD_TEXT } from '@/lib/card-check';
 import { ApiError } from '@/lib/client/api';
 import { toUploadJpeg } from '@/lib/client/photo';
+import { playSfx } from '@/lib/client/sfx';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
 import { usesSurface, type ReadingEntry } from '@/lib/ssml';
@@ -69,6 +70,7 @@ export default function CardEditorPage() {
       } catch (e) {
         throw new Error(e instanceof ApiError && e.code === 'bad-reading' ? t(lang === 'ja' ? 'fix.badReading.ja' : 'fix.badReading.en') : errorText(t, e));
       }
+      playSfx('reveal');
       await reloadReadings();
     },
     [api, deckId, lang, reloadReadings, t],
@@ -99,6 +101,7 @@ export default function CardEditorPage() {
     if (!card) return;
     try {
       await api.approveCard(card.id, on);
+      if (on) playSfx('approve');
       await refresh();
     } catch (e) {
       setProblem(errorText(t, e));
