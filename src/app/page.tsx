@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import { PaperDefs } from '@/components/art/PaperDefs';
 import { Art } from '@/components/art/scenes';
 import { ClaimBoard, type BoardEntry } from '@/components/board/ClaimBoard';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
@@ -58,7 +57,6 @@ export default async function Home() {
 
   return (
     <>
-      <PaperDefs />
       <SiteHeader>
         <Link className="btn btn-quiet btn-small" href="/login">
           {t('nav.signIn')}

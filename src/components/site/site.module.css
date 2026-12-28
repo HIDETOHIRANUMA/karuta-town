@@ -73,3 +73,10 @@
 .footer a {
   color: var(--ink-2);
 }
+
+@media print {
+  .header,
+  .footer {
+    display: none !important;
+  }
+}

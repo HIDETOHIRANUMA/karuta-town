@@ -1,0 +1,97 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import { useEffect, type ReactNode } from 'react';
+import { LETTER_SETS } from '@/lib/kana';
+import { useT } from '@/lib/i18n/client';
+import { AppHeader } from './AppHeader';
+import { useDeck } from './DeckProvider';
+import styles from './app.module.css';
+
+type Tab = { href: string; label: string; ownerOnly?: boolean; badge?: number };
+
+export function DeckFrame({ children }: { children: ReactNode }) {
+  const t = useT();
+  const path = usePathname();
+  const router = useRouter();
+  const { deckId, deck, cards, members, isOwner, loading, error } = useDeck();
+
+  useEffect(() => {
+    if (error?.code === 'signed-out') router.replace(`/login?next=${encodeURIComponent(path)}`);
+  }, [error, path, router]);
+
+  if (loading || error?.code === 'signed-out') {
+    return (
+      <>
+        <AppHeader />
+        <main className={`page ${styles.state}`} aria-busy>
+          <p className="muted">{t('common.loading')}</p>
+        </main>
+      </>
+    );
+  }
+  if (error || !deck) {
+    return (
+      <>
+        <AppHeader />
+        <main className={`page ${styles.state}`}>
+          <p>{error?.code === 'offline' ? t('error.offline') : t('common.notFound')}</p>
+          <Link className="btn" href="/decks">
+            {t('nav.myDecks')}
+          </Link>
+        </main>
+      </>
+    );
+  }
+
+  const total = LETTER_SETS[deck.letter_set].length;
+  const written = cards.filter((c) => c.text.trim()).length;
+  const waiting = cards.filter((c) => c.text.trim() && !c.approved_at).length + cards.filter((c) => c.image_state === 'ready' || c.image_state === 'flagged').length;
+  const base = `/d/${deckId}`;
+  const tabs: Tab[] = [
+    { href: base, label: t('deck.board') },
+    { href: `${base}/readings`, label: t('deck.readings') },
+    { href: `${base}/review`, label: t('deck.review'), ownerOnly: true, badge: waiting },
+    { href: `${base}/seats`, label: t('deck.seats'), ownerOnly: true },
+    { href: `${base}/print`, label: t('deck.print') },
+    { href: `${base}/play`, label: t('deck.play') },
+    { href: `${base}/settings`, label: t('deck.settings'), ownerOnly: true },
+  ];
+  const current = (href: string) => (href === base ? path === base || path.startsWith(`${base}/c/`) : path.startsWith(href));
+
+  return (
+    <>
+      <AppHeader />
+      <div className={styles.deckHead}>
+        <div className="page">
+          <p className={styles.place}>{deck.place}</p>
+          <h1 className={styles.deckTitle}>{deck.title}</h1>
+          <div className={styles.progressRow}>
+            <span className={styles.meter} aria-hidden>
+              <span style={{ width: `${(written / total) * 100}%` }} />
+            </span>
+            <span className={styles.progressText}>{t('deck.progress', { done: written, total })}</span>
+            <span className="muted">· {t('deck.members', { n: members.length })}</span>
+          </div>
+          <nav className={styles.tabs} aria-label={deck.title}>
+            {tabs
+              .filter((tab) => !tab.ownerOnly || isOwner)
+              .map((tab) => (
+                <Link key={tab.href} href={tab.href} className={styles.tab} aria-current={current(tab.href) ? 'page' : undefined}>
+                  {tab.label}
+                  {!!tab.badge && <span className={styles.badge}>{tab.badge}</span>}
+                </Link>
+              ))}
+          </nav>
+        </div>
+      </div>
+      {deck.is_sandbox && (
+        <div className={`page ${styles.sandboxNote}`}>
+          <p>{t('deck.sandboxEnds')}</p>
+        </div>
+      )}
+      <main className={`page ${styles.body}`}>{children}</main>
+    </>
+  );
+}

@@ -65,10 +65,8 @@ describe.skipIf(!url)('database rules', () => {
     for (const f of readdirSync(join(root, 'migrations')).sort()) {
       await setup.query(readFileSync(join(root, 'migrations', f), 'utf8'));
     }
-    // Amplify's service role reaches every table; give the stand-in the same.
-    await setup.query('grant all on all tables in schema public to service_role');
-    await setup.query('grant usage on schema private to service_role');
-    await setup.query('grant execute on all functions in schema private to service_role');
+    // No blanket grants for the stand-in service role: it gets only what the migration grants,
+    // so a missing grant fails here before it fails on the deployed backend.
     for (const [name, id] of Object.entries(ids)) {
       await setup.query('insert into auth."user" (id, email, name) values ($1, $2, $3)', [id, `${name}@example.com`, name]);
     }
@@ -200,6 +198,13 @@ describe.skipIf(!url)('database rules', () => {
     expect(await code(as('anon', (c) => c.query(`select public.create_deck('x', '', 'ja', 'Kazuha', 'x')`)))).toBe('42501');
   });
 
+  it('counts usage for the server only, and stops at the limit', async () => {
+    const bump = () => as('server', async (c) => (await c.query(`select public.bump_usage('t', 'voice', '2026-12-28', 2) as ok`)).rows[0].ok);
+    expect([await bump(), await bump(), await bump()]).toEqual([true, true, false]);
+    expect(await code(as('teacher', (c) => c.query(`select public.bump_usage('t', 'voice', '2026-12-28', 99)`)))).toBe('42501');
+    expect(await code(as('anon', (c) => c.query(`select public.bump_usage('t', 'voice', '2026-12-28', 99)`)))).toBe('42501');
+  });
+
   it('gives a public deck a random share slug and takes it away again', async () => {
     const slug = await as('teacher', async (c) => (await c.query(`update public.decks set is_public = true where id = $1 returning share_slug`, [deckId])).rows[0].share_slug);
     expect(slug).toMatch(/^[0-9a-f]{16}$/);
@@ -208,5 +213,43 @@ describe.skipIf(!url)('database rules', () => {
     expect(await code(as('mei', (c) => c.query(`update public.decks set is_public = true where id = $1`, [deckId])))).toBe('ok');
     const stillPrivate = await as('teacher', async (c) => (await c.query(`select is_public from public.decks where id = $1`, [deckId])).rows[0].is_public);
     expect(stillPrivate).toBe(false);
+  });
+
+  it('lets the server seed a sandbox deck whose sample cards belong to the town', async () => {
+    const sandbox = await as('server', async (c) => {
+      const d = (await c.query(
+        `insert into public.decks (owner_id, title, place, lang, letter_set, voice, is_sandbox, cards_per_writer)
+         values ('u_kai', 'Maple Hollow Karuta', 'Maple Hollow', 'en', 'az26', 'Ruth', true, 3) returning id`,
+      )).rows[0].id as string;
+      await c.query(
+        `insert into public.deck_members (deck_id, user_id, role, display_name) values ($1, 'u_kai', 'owner', 'Guest'), ($1, 'u_riku', 'writer', 'Maple Hollow folks')`,
+        [d],
+      );
+      await c.query(`insert into public.readings (deck_id, surface, reading, added_by) values ($1, 'Cairo', 'Kay ro', 'u_riku')`, [d]);
+      // Four cards by one writer, already approved: the cap and the approval rules are for users.
+      await c.query(
+        `insert into public.cards (deck_id, letter, author_id, pen_name, text, approved_at)
+         select $1, l, 'u_riku', 'Mia', 'Houston Street at dawn', now() from unnest(array['H','B','C','M']) as l`,
+        [d],
+      );
+      return d;
+    });
+    const seen = await as('kai', async (c) => (await c.query(`select letter, approved_at is not null as ok, written_at is not null as written from public.cards where deck_id = $1 order by letter`, [sandbox])).rows);
+    expect(seen).toEqual(['B', 'C', 'H', 'M'].map((letter) => ({ letter, ok: true, written: true })));
+    // The visitor owns the deck, so they are not held to three cards.
+    expect(await code(as('kai', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'K')`, [sandbox])))).toBe('ok');
+    expect(await code(as('kai', (c) => c.query(`update public.readings set reading = 'Ky ro' where deck_id = $1 and surface = 'Cairo'`, [sandbox])))).toBe('ok');
+    expect((await as('mei', (c) => c.query(`select id from public.cards where deck_id = $1`, [sandbox]))).rowCount).toBe(0);
+    // The server sets photo state and deletes the whole deck at cleanup time.
+    expect(await code(as('server', (c) => c.query(`update public.cards set image_state = 'ready' where deck_id = $1 and letter = 'H'`, [sandbox])))).toBe('ok');
+    expect(await code(as('server', (c) => c.query(`insert into public.seats (deck_id, nickname, code_hash) values ($1, 'Sam', repeat('c', 64))`, [sandbox])))).toBe('ok');
+    expect(await code(as('server', (c) => c.query(
+      `insert into public.deck_invites (deck_id, code_hash) values ($1, repeat('d', 64))
+       on conflict (deck_id) do update set code_hash = excluded.code_hash, created_at = now()`, [sandbox])))).toBe('ok');
+    const left = await as('server', async (c) => {
+      await c.query(`delete from public.decks where id = $1`, [sandbox]);
+      return (await c.query(`select (select count(*) from public.cards where deck_id = $1)::int + (select count(*) from public.seats where deck_id = $1)::int + (select count(*) from public.deck_members where deck_id = $1)::int as n`, [sandbox])).rows[0].n;
+    });
+    expect(left).toBe(0);
   });
 });

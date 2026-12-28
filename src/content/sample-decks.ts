@@ -68,3 +68,12 @@ export const MAPLE_HOLLOW: SampleDeck = {
 };
 
 export const SAMPLE_DECKS = { kazahara: KAZAHARA, 'maple-hollow': MAPLE_HOLLOW } as const;
+
+/**
+ * The paper-cut picture for a card in a sandbox deck: the sample card with the same letter and
+ * words. Anything the visitor writes themselves gets no picture until they add a photo.
+ */
+export function sampleSceneFor(lang: 'ja' | 'en', letter: string, text: string): SceneId | null {
+  const deck = lang === 'ja' ? KAZAHARA : MAPLE_HOLLOW;
+  return deck.cards.find((c) => c.letter === letter && c.text === text)?.scene ?? null;
+}

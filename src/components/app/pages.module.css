@@ -1,0 +1,130 @@
+/* Shared layout for the signed-in pages. */
+.h2 {
+  margin: 0;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: var(--step-2);
+  line-height: 1.3;
+}
+.h3 {
+  margin: 0 0 12px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+.lede {
+  margin: 6px 0 22px;
+  color: var(--sub);
+  max-width: 60ch;
+  line-height: 1.7;
+}
+.problem {
+  margin: 10px 0 0;
+  color: var(--accent-deep);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+.ok {
+  margin: 10px 0 0;
+  color: var(--ok);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+/* ---------- board ---------- */
+.boardLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  gap: 36px;
+  align-items: start;
+}
+@media (max-width: 980px) {
+  .boardLayout {
+    grid-template-columns: 1fr;
+  }
+}
+.side {
+  display: grid;
+  gap: 18px;
+  position: sticky;
+  top: 16px;
+}
+.pickPanel {
+  padding: 20px;
+  display: grid;
+  gap: 14px;
+  justify-items: center;
+  text-align: center;
+}
+.pickTitle {
+  margin: 0;
+  font-weight: 700;
+}
+.ghostCard {
+  width: 150px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  width: 100%;
+}
+.minePanel {
+  padding: 18px 20px;
+}
+.mineList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.mineItem {
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  text-decoration: none;
+  color: inherit;
+}
+.mineItem:hover {
+  border-color: var(--ink);
+}
+.mineLetter {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--accent);
+  color: #fff;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 1.25rem;
+}
+.mineText {
+  font-family: var(--f-card);
+  font-weight: 600;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.mineState {
+  font-size: var(--step--1);
+  font-weight: 700;
+  color: var(--sub);
+}
+.mineState[data-state='approved'] {
+  color: var(--ok);
+}
+.people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { PaperDefs } from '@/components/art/PaperDefs';
 import { LangProvider } from '@/lib/i18n/client';
 import { getLang } from '@/lib/i18n/server';
 import { fontVariables } from './fonts';
@@ -20,6 +21,7 @@ export default async function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <html lang={lang} className={fontVariables}>
       <body>
+        <PaperDefs />
         <LangProvider lang={lang}>{children}</LangProvider>
       </body>
     </html>

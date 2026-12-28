@@ -10,8 +10,8 @@ export function demoClipKey(deck: string, letter: string, fixed: boolean): strin
   return `${deck}:${letter}:${fixed ? 'fixed' : 'raw'}`;
 }
 
-/** Word timings without audio, used only until the real clips are made. */
-function placeholder(key: string, text: string, lang: 'ja' | 'en'): Clip {
+/** Word timings without audio, used only until the real clips are made (and by the fake backend). */
+export function timingClip(key: string, text: string, lang: 'ja' | 'en'): Clip {
   const seg = new Intl.Segmenter(lang, { granularity: 'word' });
   const spans: Clip['spans'] = [];
   let t = 80;
@@ -28,5 +28,5 @@ function placeholder(key: string, text: string, lang: 'ja' | 'en'): Clip {
 
 export function demoClip(deck: string, letter: string, fixed: boolean, text: string, lang: 'ja' | 'en'): Clip {
   const key = demoClipKey(deck, letter, fixed);
-  return CLIPS[key] ?? placeholder(key, text, lang);
+  return CLIPS[key] ?? timingClip(key, text, lang);
 }

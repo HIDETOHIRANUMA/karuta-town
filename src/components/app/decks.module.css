@@ -1,0 +1,123 @@
+.wrap {
+  padding-block: 40px 80px;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 26px;
+}
+.title {
+  margin: 0;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: var(--step-3);
+}
+.problem {
+  color: var(--accent-deep);
+  font-weight: 700;
+}
+.empty {
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.deck {
+  display: grid;
+  gap: 8px;
+  padding: 22px 22px 20px;
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.deck:hover {
+  transform: translateY(-2px);
+}
+.place {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.05em;
+}
+.deckTitle {
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 1.375rem;
+  line-height: 1.3;
+}
+.meta {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 0.875rem;
+}
+.meta > * {
+  white-space: nowrap;
+}
+.sandbox {
+  font-size: var(--step--1);
+  color: var(--sub);
+}
+.newForm {
+  width: min(560px, 100%);
+  margin-inline: auto;
+  padding: 32px;
+  display: grid;
+  gap: 20px;
+}
+.langs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.langs legend {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+  margin-bottom: 6px;
+}
+.langOption {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.9375rem;
+  cursor: pointer;
+}
+.langOption[data-on='true'] {
+  border-color: var(--accent);
+  background: var(--accent-wash);
+}
+.langOption input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.langGlyph {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border: 1.5px solid var(--ink);
+  font-family: var(--f-card);
+  font-weight: 800;
+}

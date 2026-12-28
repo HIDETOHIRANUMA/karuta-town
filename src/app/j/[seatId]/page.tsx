@@ -1,0 +1,72 @@
+'use client';
+
+import { useParams, useRouter } from 'next/navigation';
+import { useEffect, useRef, useState } from 'react';
+import { AppHeader } from '@/components/app/AppHeader';
+import { useApi } from '@/lib/client/use-api';
+import { useT } from '@/lib/i18n/client';
+import styles from '@/components/app/auth.module.css';
+
+// A seat card's QR code opens /j/<seat>#<code>. The code sits after the #, so it never reaches
+// a server log; it is checked once and then taken out of the address bar.
+export default function JoinSeatPage() {
+  const t = useT();
+  const api = useApi();
+  const router = useRouter();
+  const { seatId } = useParams<{ seatId: string }>();
+  const [code, setCode] = useState('');
+  const [state, setState] = useState<'ask' | 'joining' | 'bad' | 'hello'>('joining');
+  const [name, setName] = useState('');
+  const tried = useRef(false);
+
+  async function join(c: string) {
+    setState('joining');
+    try {
+      const login = await api.join(seatId, c.trim().toLowerCase());
+      await api.signInGuest(login);
+      setName(login.nickname ?? '');
+      setState('hello');
+      setTimeout(() => router.replace(`/d/${login.deckId}`), 1400);
+    } catch {
+      setState('bad');
+    }
+  }
+
+  useEffect(() => {
+    if (tried.current) return;
+    tried.current = true;
+    const fromHash = window.location.hash.slice(1);
+    if (fromHash) {
+      history.replaceState(null, '', window.location.pathname);
+      void join(fromHash);
+    } else setState('ask');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <>
+      <AppHeader />
+      <main className={styles.wrap}>
+        <div className={`panel ${styles.form} ${styles.center}`}>
+          {state === 'joining' && <p>{t('join.title')}</p>}
+          {state === 'hello' && <p className={styles.hello}>{t('join.hello', { name })}</p>}
+          {(state === 'ask' || state === 'bad') && (
+            <form
+              className={styles.center}
+              onSubmit={(e) => {
+                e.preventDefault();
+                void join(code);
+              }}
+            >
+              {state === 'bad' && <p className={styles.problem}>{t('join.bad')}</p>}
+              <input className="input num" style={{ fontSize: '1.5rem', letterSpacing: '0.2em', textAlign: 'center' }} value={code} maxLength={9} onChange={(e) => setCode(e.target.value)} autoCapitalize="none" autoComplete="off" />
+              <button className="btn btn-solid btn-big" disabled={code.replace(/\s/g, '').length !== 8}>
+                {t('invite.join')}
+              </button>
+            </form>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}

@@ -1,0 +1,70 @@
+.intro {
+  padding-block: 20px 40px;
+  display: grid;
+  gap: 16px;
+  justify-items: start;
+}
+.prep {
+  width: min(420px, 100%);
+  height: 8px;
+  border-radius: 99px;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+  overflow: hidden;
+}
+.prep span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.3s ease;
+}
+.end {
+  margin: 0;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: var(--step-3);
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+  padding-bottom: 20px;
+}
+.count {
+  margin: 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--sub);
+}
+.table {
+  display: grid;
+  grid-template-columns: repeat(2, min(300px, 40vw));
+  gap: clamp(20px, 5vw, 64px);
+  align-items: center;
+}
+.reader {
+  animation: dealt 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+}
+@keyframes dealt {
+  from {
+    transform: translateY(-24px) rotate(-4deg);
+    opacity: 0;
+  }
+}
+.picture {
+  opacity: 0.12;
+  filter: blur(10px) saturate(0.4);
+  transform: scale(0.96);
+  transition: opacity 0.4s ease, filter 0.4s ease, transform 0.4s ease;
+}
+.picture.shown {
+  opacity: 1;
+  filter: none;
+  transform: rotate(2deg);
+}
+.controls {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}

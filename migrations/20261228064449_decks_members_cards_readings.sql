@@ -364,6 +364,21 @@ create table public.usage_counters (
   primary key (subject, kind, period)
 );
 alter table public.usage_counters enable row level security;
+grant all on public.voice_clips, public.usage_counters to service_role;
+
+-- Count one use and say whether it is still within the day's allowance. One statement,
+-- so two requests at the same moment can't both slip under the limit. Server only.
+create function public.bump_usage(p_subject text, p_kind text, p_period text, p_max integer)
+  returns boolean
+  language sql volatile security invoker set search_path = ''
+as $$
+  insert into public.usage_counters as u (subject, kind, period, count)
+  values (p_subject, p_kind, p_period, 1)
+  on conflict (subject, kind, period) do update set count = u.count + 1
+  returning count <= p_max
+$$;
+revoke execute on function public.bump_usage(text, text, text, integer) from public;
+grant execute on function public.bump_usage(text, text, text, integer) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- create_deck: the deck and its owner's member row in one transaction, as the caller.
@@ -386,3 +401,14 @@ end
 $$;
 revoke execute on function public.create_deck(text, text, text, text, text) from public;
 grant execute on function public.create_deck(text, text, text, text, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- The server (service_role) skips RLS but, like every role here, holds only the grants it is
+-- given: it seeds sandbox decks, adds seat members, moderates photos and deletes decks.
+-- cards_guard runs as the caller and calls private.letters_of, so the server needs that too.
+-- ---------------------------------------------------------------------------
+grant usage on schema private to service_role;
+grant execute on function private.letters_of(text) to service_role;
+grant select, insert, update, delete
+  on public.decks, public.deck_members, public.cards, public.readings, public.seats, public.deck_invites
+  to service_role;
