@@ -26,6 +26,10 @@ type State = {
 const KEY = 'kt_fake_state_v1';
 let n = 0;
 const id = (p: string) => `${p}-${Date.now().toString(36)}-${(n++).toString(36)}`;
+// The same alphabet as the server's seat codes (no 0/o, 1/l/i), so screenshots look like the real thing.
+const SEAT_ALPHABET = 'abcdefghjkmnpqrstuvwxyz23456789';
+const seatCode = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => SEAT_ALPHABET[b % SEAT_ALPHABET.length]).join('');
+const inviteCode = () => Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'[b % 64]).join('');
 const uuidish = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
 const wait = (ms = 120) => new Promise((r) => setTimeout(r, ms));
@@ -322,7 +326,7 @@ export function createFakeApi(): Api {
       await wait();
       if (!isOwner(deckId)) throw new ApiError('not-member');
       return names.map((nickname) => {
-        const seat = { id: uuidish(), deck_id: deckId, nickname, user_id: null, joined_at: null, code: Math.random().toString(36).slice(2, 10) };
+        const seat = { id: uuidish(), deck_id: deckId, nickname, user_id: null, joined_at: null, code: seatCode() };
         st.seats.push(seat);
         save();
         return { id: seat.id, nickname, code: seat.code };
@@ -331,7 +335,7 @@ export function createFakeApi(): Api {
     async resetSeat(deckId, seatId) {
       const seat = st.seats.find((s) => s.id === seatId && s.deck_id === deckId);
       if (!seat || !isOwner(deckId)) throw new ApiError('not-found');
-      seat.code = Math.random().toString(36).slice(2, 10);
+      seat.code = seatCode();
       save();
       return { id: seat.id, nickname: seat.nickname, code: seat.code };
     },
@@ -349,7 +353,7 @@ export function createFakeApi(): Api {
     },
     async invite(deckId) {
       if (!isOwner(deckId)) throw new ApiError('not-member');
-      const code = Math.random().toString(36).slice(2, 10).padEnd(16, 'x');
+      const code = inviteCode();
       st.invites[deckId] = code;
       save();
       return code;

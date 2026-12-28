@@ -22,30 +22,46 @@ function shuffled<T>(xs: T[]): T[] {
   return a;
 }
 
-/** Fetch every clip and keep its audio in memory, so the game survives a dropped connection. */
+type Prepared = { clips: Map<string, Clip>; pictures: Record<string, string> };
+
+/**
+ * Fetch every clip and every approved photo and keep them in memory, so the game survives a
+ * dropped connection.
+ */
 async function prepare(
   cards: Card[],
   fetchClip: (c: Card) => Promise<Clip>,
+  photoOf: (c: Card) => string | null,
   onEach: () => void,
-): Promise<Map<string, Clip>> {
-  const out = new Map<string, Clip>();
+): Promise<Prepared> {
+  const clips = new Map<string, Clip>();
+  const pictures: Record<string, string> = {};
+  const keep = async (url: string, what: string) => {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`${what} ${res.status}`);
+    return URL.createObjectURL(await res.blob());
+  };
   let next = 0;
   async function worker() {
     while (next < cards.length) {
       const card = cards[next++];
       const clip = await fetchClip(card);
-      if (clip.url) {
-        const res = await fetch(clip.url);
-        if (!res.ok) throw new Error(`audio ${res.status}`);
-        clip.url = URL.createObjectURL(await res.blob());
-      }
-      out.set(card.id, clip);
+      if (clip.url) clip.url = await keep(clip.url, 'audio');
+      clips.set(card.id, clip);
+      // A photo that fails to load leaves its card without a picture; the game still runs.
+      const photo = photoOf(card);
+      if (photo) await keep(photo, 'photo').then((u) => (pictures[card.id] = u), () => {});
       onEach();
     }
   }
   await Promise.all([worker(), worker(), worker(), worker()]);
-  return out;
+  return { clips, pictures };
 }
+
+const dropBlobs = (p: Prepared | null) => {
+  p?.clips.forEach((c) => c.url?.startsWith('blob:') && URL.revokeObjectURL(c.url));
+  Object.values(p?.pictures ?? {}).forEach((u) => u.startsWith('blob:') && URL.revokeObjectURL(u));
+};
 
 export default function PlayPage() {
   const t = useT();
@@ -55,7 +71,8 @@ export default function PlayPage() {
     () => cards.filter((c) => c.approved_at && c.text.trim()),
     [cards],
   );
-  const [clips, setClips] = useState<Map<string, Clip> | null>(null);
+  const [ready, setReady] = useState<Prepared | null>(null);
+  const clips = ready?.clips ?? null;
   const [done, setDone] = useState(0);
   const [preparing, setPreparing] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
@@ -79,26 +96,21 @@ export default function PlayPage() {
     clip && player.nowMs !== null ? spanAt(clip.spans, player.nowMs) : null;
   const autoplay = useRef(false);
 
-  useEffect(
-    () => () => {
-      clips?.forEach(
-        (c) => c.url?.startsWith("blob:") && URL.revokeObjectURL(c.url),
-      );
-    },
-    [clips],
-  );
+  useEffect(() => () => dropBlobs(ready), [ready]);
 
   async function getReady() {
     setPreparing(true);
     setProblem(null);
     setDone(0);
     try {
-      const map = await prepare(
+      const out = await prepare(
         approved,
         (c) => api.voice(deckId, { cardId: c.id }),
+        // Only photos the teacher approved, as on the print sheets.
+        (c) => (c.image_state === 'approved' ? (photos[c.id] ?? null) : null),
         () => setDone((n) => n + 1),
       );
-      setClips(map);
+      setReady(out);
     } catch (e) {
       setProblem(errorText(t, e));
     } finally {
@@ -270,7 +282,7 @@ export default function PlayPage() {
     );
   }
 
-  const pic = pictureFor(deck!, current, photos);
+  const pic = pictureFor(deck!, current, ready?.pictures ?? {});
   return (
     <div
       className={own.overlay}

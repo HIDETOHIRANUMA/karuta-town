@@ -37,6 +37,8 @@ function phrasesOf(text: string, readings: ReadingEntry[], lang: Lang): Piece[][
  * English: each phrase is a line; the width is the limit.
  */
 function verseSize(phrases: Piece[][], lang: Lang): number {
+  // English lines open up to make room for a reading under a word (see .verseEn:has(ruby)).
+  const roomy = lang === 'en' && phrases.some((p) => p.some((x) => x.reading)) ? 1.3 : 1;
   const lengths = phrases.map((p) => [...p.map((x) => x.text).join('')].length);
   if (lang === 'ja') {
     const need = Math.max(...lengths.map((n, i) => n + Math.min(i, 2) * 1.1));
@@ -47,7 +49,7 @@ function verseSize(phrases: Piece[][], lang: Lang): number {
   // A long English line may wrap once; that reads better than tiny type.
   const longest = Math.max(...lengths);
   const byWidth = 200 / Math.max(longest, 1);
-  const byHeight = 100 / (1.7 * phrases.length);
+  const byHeight = 100 / (1.7 * phrases.length * roomy);
   return Math.max(8, Math.min(10.4, byWidth, byHeight));
 }
 

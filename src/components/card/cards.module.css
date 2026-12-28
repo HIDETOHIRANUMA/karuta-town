@@ -115,9 +115,15 @@
   ruby-position: under;
   ruby-align: center;
 }
+/* The town's way of saying a word sits under it, so a visitor reading the printed card says it
+   the same way. Lines get room for it, or it would touch the line below. */
+.verseEn:has(ruby) {
+  line-height: 1.66;
+}
 .verseEn ruby rt {
   font-family: var(--f-ui);
-  font-size: 0.42em;
+  font-size: 0.4em;
+  line-height: 1.1;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 0.04em;

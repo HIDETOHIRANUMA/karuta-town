@@ -525,4 +525,16 @@ const ja: Record<MessageKey, string> = {
   'try.en': 'Maple Hollow（英語）',
 };
 
+/** English lines for exactly one of something ({n} = 1). Japanese needs no singular. */
+export const enSingular: Partial<Record<MessageKey, string>> = {
+  'board.lede': 'Tap an open letter to claim it. 1 letter is still waiting for someone.',
+  'board.limit': 'You can hold 1 card in this deck.',
+  'fix.others': '1 other card uses {surface}. It will read it this way too.',
+  'book.usedIn': 'used in 1 card',
+  'play.ready': 'The voice is ready. The game keeps going if the network drops.',
+  'play.cards': '1 card',
+  'listen.by': 'Written by 1 person of {place}',
+  'deck.members': '1 person',
+};
+
 export const messages = { en, ja } as const;
