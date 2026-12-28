@@ -1,6 +1,6 @@
 // The town's reading book, compiled into SSML for Amazon Polly.
 //
-// Polly can store pronunciation lexicons, but only 100 per account, so one lexicon per
+// Polly can store pronunciation lexicons, but only 100 per account in each Region, so one lexicon per
 // deck would cap the app at 100 towns. Instead each deck keeps its readings in Postgres
 // and every card is compiled into SSML when it is voiced:
 //   Japanese  <phoneme alphabet="x-amazon-yomigana" ph="みなかみ">水上</phoneme>

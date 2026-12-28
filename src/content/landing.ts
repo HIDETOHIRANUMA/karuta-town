@@ -4,7 +4,7 @@ import type { UiLang } from '@/lib/i18n/lang';
 
 export const SOURCES = {
   jomo: {
-    url: 'https://www.pref.gunma.jp/03/c4200157.html',
+    url: 'https://www.pref.gunma.jp/page/3793.html',
     title: { en: 'Gunma Prefecture: Jōmō Karuta (in Japanese)', ja: '群馬県「上毛かるた」' },
   },
   harunobu: {
@@ -18,7 +18,7 @@ export const SOURCES = {
     url: 'https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/040/547/r7hamaokakita-nakayoshi.pdf',
     title: {
       en: 'Shizuoka Prefecture: a class report from Hamaoka-kita Elementary School, Omaezaki (in Japanese)',
-      ja: '静岡県 御前崎市立浜岡北小学校 なかよし学級の実践報告',
+      ja: '静岡県 御前崎市立浜岡北小学校の実践報告「御前崎かるたを作ろう」',
     },
   },
 } as const;
@@ -85,7 +85,7 @@ const en: Copy = {
   printAlt: 'A woodblock print of three young women in kimono leaning over a mat covered in small cards, reaching for them, with the card box beside them.',
   printNote: 'The race for the cards, more than 250 years ago.',
   history:
-    'In December 1947, two years after the war, Urano Masahiko of Gunma wanted something “bright, fun and hopeful” for the children growing up around him. Topics for a karuta about home were gathered from the public, and eighteen editors turned them into the reading cards.',
+    'In December 1947, two years after the war, Urano Masahiko of Gunma wanted to give children growing up in those dark times something “bright, fun and hopeful”. Topics for a karuta about home were gathered from the public, and eighteen editors turned them into the reading cards.',
   historyAfter: 'Karuta Town gives any class or town the same project, without the paper chase.',
   howTitle: 'How a deck gets made',
   how: [
@@ -94,7 +94,7 @@ const en: Copy = {
     { title: 'Print it, play it', body: 'Print A4 sheets with furigana from the town’s reading book, or open Play night: the voice shuffles the deck and reads every card.' },
   ],
   classTitle: 'Made for a classroom',
-  classLede: 'A school in Shizuoka spent twenty lessons on a karuta of its district. The teacher wrote down what was hard.',
+  classLede: 'Nine children at a primary school in Shizuoka spent twenty class hours making a karuta of their district. Their teacher wrote down what was hard.',
   classItems: [
     { title: 'Seat cards, not emails', body: 'Each child joins by scanning a code card. No student email, no password to remember.' },
     { title: 'The teacher approves', body: 'Nothing is printed or shared until the deck’s owner approves the card and its photo.' },
@@ -140,7 +140,7 @@ const ja: Copy = {
   printAlt: '着物の娘たち3人が、小さな札を並べた敷物に身を乗り出し、札に手をのばしている錦絵。そばに札の箱がある。',
   printNote: '札を取り合う遊びは、250年以上前の絵にも描かれています。',
   history:
-    '1947年12月、戦争が終わって2年後の群馬で、浦野匡彦は、まわりで育つ子どもたちに「明るく楽しく、そして希望のもてるもの」を与えたいと考えました。郷土かるたの題材は公募で集められ、18人の編纂委員が読み札にまとめました。',
+    '1947年12月、戦争が終わって2年後の群馬で、浦野匡彦は、暗くすさんだ世の中で育つ子どもたちに「明るく楽しく、そして希望のもてるもの」を与えたいと考えました。郷土かるたの題材は公募で集められ、18人の編纂委員が読み札にまとめました。',
   historyAfter: 'Karuta Town は、同じことを、紙のやりとりなしで、どの学級や町でもできるようにします。',
   howTitle: 'かるたができるまで',
   how: [
@@ -149,7 +149,7 @@ const ja: Copy = {
     { title: '印刷して、遊ぶ', body: '町の読み方帳のふりがな入りでA4に印刷。「かるた大会」では、声が札をまぜて全部読み上げます。' },
   ],
   classTitle: '教室で使えるように',
-  classLede: '静岡県のある小学校は、20時間をかけて地区のかるたを作りました。先生は、大変だったことを書き残しています。',
+  classLede: '静岡県のある小学校で、9人の子どもたちが20時間をかけて地区のかるたを作りました。先生は、大変だったことを書き残しています。',
   classItems: [
     { title: 'メールではなく席カード', body: '子どもはコードのカードを読むだけで参加できます。子どものメールも、覚えるパスワードもいりません。' },
     { title: '先生が承認', body: '札も写真も、かるたを作った人が承認するまで印刷にも公開にも出ません。' },
