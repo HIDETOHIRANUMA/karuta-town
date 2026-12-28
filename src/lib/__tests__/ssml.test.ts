@@ -3,7 +3,7 @@ import { billedCharacters, compileSpeech, escapeXml, isValidReading } from '../s
 
 const book = [
   { surface: '水上', reading: 'みなかみ' },
-  { surface: '風原', reading: 'かざはら' },
+  { surface: '風峰', reading: 'かざみね' },
 ];
 
 describe('compileSpeech (Japanese)', () => {

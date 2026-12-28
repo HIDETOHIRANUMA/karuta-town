@@ -6,7 +6,7 @@ import { PictureCard, ReadingCard } from '@/components/card/Cards';
 import { CardVoice } from '@/components/voice/CardVoice';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { demoClip } from '@/content/demo-clips';
-import { KAZAHARA, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
+import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
 import { useLang } from '@/lib/i18n/client';
 import { usesSurface, type ReadingEntry } from '@/lib/ssml';
 import styles from './landing.module.css';
@@ -18,7 +18,7 @@ export function GuidedDemo({ copy }: { copy: { steps: string[]; tabs: { ja: stri
   const { lang } = useLang();
   const [which, setWhich] = useState<'ja' | 'en'>(lang === 'ja' ? 'ja' : 'en');
   const [run, setRun] = useState(0);
-  const deck = which === 'ja' ? KAZAHARA : MAPLE_HOLLOW;
+  const deck = which === 'ja' ? KAZAMINE : MAPLE_HOLLOW;
   return (
     <div className={styles.demo}>
       <div className={styles.demoTabs} role="tablist">

@@ -1,13 +1,13 @@
 import { notFound } from 'next/navigation';
 import { Art } from '@/components/art/scenes';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
-import { KAZAHARA, MAPLE_HOLLOW } from '@/content/sample-decks';
+import { KAZAMINE, MAPLE_HOLLOW } from '@/content/sample-decks';
 
 // A design check of every card in both sample decks. Not served in production.
 export default async function Preview(props: PageProps<'/preview'>) {
   if (process.env.NODE_ENV === 'production' && !process.env.KT_PREVIEW) notFound();
   const sp = await props.searchParams;
-  const deck = sp.deck === 'en' ? MAPLE_HOLLOW : KAZAHARA;
+  const deck = sp.deck === 'en' ? MAPLE_HOLLOW : KAZAMINE;
   const lesson = sp.fixed ? [deck.lesson] : [];
   return (
     <main style={{ padding: 32, display: 'grid', gridTemplateColumns: 'repeat(6, 200px)', gap: 24 }}>

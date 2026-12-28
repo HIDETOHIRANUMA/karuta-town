@@ -8,7 +8,7 @@ import siteStyles from '@/components/site/site.module.css';
 import { SiteHeader } from '@/components/site/SiteHeader';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { LANDING, SOURCES } from '@/content/landing';
-import { KAZAHARA } from '@/content/sample-decks';
+import { KAZAMINE } from '@/content/sample-decks';
 import { getLang } from '@/lib/i18n/server';
 import { makeT } from '@/lib/i18n/t';
 import { LETTER_SETS } from '@/lib/kana';
@@ -53,7 +53,7 @@ export default async function Home() {
   const lang = await getLang();
   const t = makeT(lang);
   const c = LANDING[lang];
-  const mi = KAZAHARA.cards[0];
+  const mi = KAZAMINE.cards[0];
 
   return (
     <>
@@ -92,7 +92,7 @@ export default async function Home() {
               <PictureCard lang="en" letter="H" art={<Art id="dawn-street" />} />
             </div>
             <div>
-              <ReadingCard lang="ja" letter="み" text={mi.text} readings={[...KAZAHARA.readings, KAZAHARA.lesson]} author={mi.penName} />
+              <ReadingCard lang="ja" letter="み" text={mi.text} readings={[...KAZAMINE.readings, KAZAMINE.lesson]} author={mi.penName} />
             </div>
           </div>
         </section>
@@ -123,7 +123,7 @@ export default async function Home() {
             <div className={styles.rule}>
               <div className={styles.ruleArt}>
                 <div className={styles.readerCard}>
-                  <ReadingCard lang="ja" letter="み" text={mi.text} readings={[...KAZAHARA.readings, KAZAHARA.lesson]} />
+                  <ReadingCard lang="ja" letter="み" text={mi.text} readings={[...KAZAMINE.readings, KAZAMINE.lesson]} />
                 </div>
               </div>
               <h3>{c.karutaSteps[0].title}</h3>
@@ -132,7 +132,7 @@ export default async function Home() {
             <div className={styles.rule}>
               <div className={styles.ruleArt}>
                 <div className={styles.floor}>
-                  {KAZAHARA.cards.slice(0, 6).map((card) => (
+                  {KAZAMINE.cards.slice(0, 6).map((card) => (
                     <PictureCard key={card.letter} lang="ja" letter={card.letter} art={<Art id={card.scene} />} />
                   ))}
                 </div>
@@ -143,7 +143,7 @@ export default async function Home() {
             <div className={styles.rule}>
               <div className={styles.ruleArt}>
                 <div className={styles.slap}>
-                  {[KAZAHARA.cards[1], KAZAHARA.cards[0], KAZAHARA.cards[2]].map((card) => (
+                  {[KAZAMINE.cards[1], KAZAMINE.cards[0], KAZAMINE.cards[2]].map((card) => (
                     <PictureCard key={card.letter} lang="ja" letter={card.letter} art={<Art id={card.scene} />} />
                   ))}
                   <Hand />
@@ -198,15 +198,15 @@ export default async function Home() {
             <div>
               <div className={styles.howArt}>
                 <div className={styles.miniEditor}>
-                  <ReadingCard lang="ja" letter="か" text={KAZAHARA.cards[1].text} readings={KAZAHARA.readings} />
+                  <ReadingCard lang="ja" letter="か" text={KAZAMINE.cards[1].text} readings={KAZAMINE.readings} />
                   <div className={styles.miniSide}>
                     <div className={styles.miniLine} lang="ja" aria-hidden>
                       <i />
                       <span>
-                        <em>風原</em>の <b>丘</b>で…
+                        <em>風峰</em>の <b>丘</b>で…
                       </span>
                     </div>
-                    <RhythmMeter lang="ja" letter="か" text={KAZAHARA.cards[1].text} yomi={KAZAHARA.cards[1].yomi} />
+                    <RhythmMeter lang="ja" letter="か" text={KAZAMINE.cards[1].text} yomi={KAZAMINE.cards[1].yomi} />
                   </div>
                 </div>
               </div>
@@ -219,7 +219,7 @@ export default async function Home() {
             <div>
               <div className={styles.howArt}>
                 <div className={styles.sheet}>
-                  {KAZAHARA.cards.map((card) => (
+                  {KAZAMINE.cards.map((card) => (
                     <PictureCard key={card.letter} lang="ja" letter={card.letter} art={<Art id={card.scene} />} flat />
                   ))}
                 </div>

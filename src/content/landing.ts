@@ -67,7 +67,7 @@ const en: Copy = {
   ctaStart: 'Start a deck',
   ctaSandbox: 'Open a sandbox deck',
   demoTitle: 'Hear it get one wrong',
-  demoLede: 'A card from Kazahara, a town we made up. Its river is the Minakami, but a reader voice has never been there.',
+  demoLede: 'A card from Kazamine, a town we made up. Its river is the Minakami, but a reader voice has never been there.',
   demoSteps: [
     'Press play. Listen to the first word.',
     'Tap the word it got wrong.',
@@ -112,7 +112,7 @@ const en: Copy = {
     { name: 'Amazon S3', body: 'Each voice clip is stored under the hash of its SSML. Teach one reading, and only the cards that contain it are voiced again.' },
     { name: 'Amazon Rekognition', body: 'Checks every photo before the teacher sees it.' },
   ],
-  footerNote: 'Kazahara and Maple Hollow are made-up towns. Their pictures are paper cuts.',
+  footerNote: 'Kazamine and Maple Hollow are made-up towns. Their pictures are paper cuts.',
   sourcesTitle: 'Sources',
   code: 'Source code (MIT)',
 };
@@ -126,7 +126,7 @@ const ja: Copy = {
   ctaStart: 'かるたを作る',
   ctaSandbox: 'お試しのかるたを開く',
   demoTitle: '読みまちがいを聞いてみる',
-  demoLede: '架空の町「風原町」の札です。町を流れるのは水上川（みなかみがわ）。でも、読み上げの声はこの町に来たことがありません。',
+  demoLede: '架空の町「風峰町」の札です。町を流れるのは水上川（みなかみがわ）。でも、読み上げの声はこの町に来たことがありません。',
   demoSteps: ['再生して、最初のことばを聞きます。', '読みまちがえたことばをタップします。', '町での読み方を入れて、町に教えます。'],
   demoTabs: { ja: '日本語の札', en: '英語の札' },
   demoReset: '最初から',
@@ -167,7 +167,7 @@ const ja: Copy = {
     { name: 'Amazon S3', body: '声は SSML のハッシュを名前にして保存します。読み方を1つ教えると、そのことばを含む札だけを読み直します。' },
     { name: 'Amazon Rekognition', body: '写真を先生が見る前に確認します。' },
   ],
-  footerNote: '風原町と Maple Hollow は架空の町です。絵は切り絵ふうに描いたものです。',
+  footerNote: '風峰町と Maple Hollow は架空の町です。絵は切り絵ふうに描いたものです。',
   sourcesTitle: '出典',
   code: 'ソースコード（MIT）',
 };

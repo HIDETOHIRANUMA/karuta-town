@@ -259,7 +259,7 @@ const en = {
   'seats.none': 'No seat cards yet.',
   'seats.sheetNote': 'Cut along the lines and hand each child their own card. A lost card can be given a new code.',
   'try.title': 'Try a ready-made town',
-  'try.ja': 'Kazahara, in Japanese',
+  'try.ja': 'Kazamine, in Japanese',
   'try.en': 'Maple Hollow, in English',
 };
 
@@ -427,7 +427,7 @@ const ja: Record<MessageKey, string> = {
 
   'deck.new': 'かるたを作る',
   'deck.title': 'かるたの名前',
-  'deck.titleHint': '例：「風原町 4年2組のかるた」',
+  'deck.titleHint': '例：「風峰町 4年2組のかるた」',
   'deck.place': '町や学校の名前',
   'deck.lang': '札のことば',
   'deck.lang.ja': '日本語（44文字のかな）',
@@ -523,7 +523,7 @@ const ja: Record<MessageKey, string> = {
   'seats.none': 'まだ席カードがありません。',
   'seats.sheetNote': '線で切って、一人ずつに手わたしてください。なくしたカードは、新しいコードにできます。',
   'try.title': 'できあがった町でためす',
-  'try.ja': '風原町（日本語）',
+  'try.ja': '風峰町（日本語）',
   'try.en': 'Maple Hollow（英語）',
 };
 

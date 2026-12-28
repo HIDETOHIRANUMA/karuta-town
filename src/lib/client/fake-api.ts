@@ -5,7 +5,7 @@
 // small: one author per letter, a per-writer cap, approval by the owner only.
 
 import { timingClip } from '@/content/demo-clips';
-import { KAZAHARA, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
+import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
 import { LETTER_SETS } from '@/lib/kana';
 import { usesSurface, type Lang } from '@/lib/ssml';
 import type { Card, Deck, Member, Reading } from '@/lib/types';
@@ -98,14 +98,14 @@ function seed(): State {
     users: { u_owner: { name: document.documentElement.lang === 'ja' ? 'たなか先生' : 'Ms. Tanaka', email: 'teacher@example.com' } },
     decks: [], members: [], cards: [], readings: [], seats: [], invites: {}, photos: {},
   };
-  const ja = seedDeck(st, KAZAHARA, 'u_owner', 'たなか先生', [
+  const ja = seedDeck(st, KAZAMINE, 'u_owner', 'たなか先生', [
     { letter: 'は', who: 'めい' },
     { letter: 'の', who: 'りく' },
     { letter: 'に', who: 'こはる' },
-  ], 'demo-kazahara');
+  ], 'demo-kazamine');
   seedDeck(st, MAPLE_HOLLOW, 'u_owner', 'Ms. Tanaka', [{ letter: 'S', who: 'Leo' }], 'demo-maple-hollow');
   ['めい', 'りく', 'あおい', 'ゆうと', 'こはる', 'そうた'].forEach((nickname, i) =>
-    st.seats.push({ id: uuidish(), deck_id: ja, nickname, user_id: i < 4 ? `u_kazahara_${nickname}` : null, joined_at: i < 4 ? now() : null, code: 'k7m2p9qx' }),
+    st.seats.push({ id: uuidish(), deck_id: ja, nickname, user_id: i < 4 ? `u_kazamine_${nickname}` : null, joined_at: i < 4 ? now() : null, code: 'k7m2p9qx' }),
   );
   return st;
 }
@@ -393,7 +393,7 @@ export function createFakeApi(): Api {
       await wait(500);
       const uid = id('u_sandbox');
       st.users[uid] = { name: lang === 'ja' ? 'ゲスト' : 'Guest', email: `${uid}@sandbox.karuta-town.invalid` };
-      const deckId = seedDeck(st, lang === 'ja' ? KAZAHARA : MAPLE_HOLLOW, uid, st.users[uid].name, []);
+      const deckId = seedDeck(st, lang === 'ja' ? KAZAMINE : MAPLE_HOLLOW, uid, st.users[uid].name, []);
       save();
       return { deckId, email: st.users[uid].email, password: uid };
     },

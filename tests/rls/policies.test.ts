@@ -73,7 +73,7 @@ describe.skipIf(!url)('database rules', () => {
     await setup.end();
 
     deckId = await as('teacher', async (c) => {
-      const r = await c.query(`select public.create_deck('風原町のかるた', '風原町', 'ja', 'Kazuha', 'たなか先生') as id`);
+      const r = await c.query(`select public.create_deck('風峰町のかるた', '風峰町', 'ja', 'Kazuha', 'たなか先生') as id`);
       return r.rows[0].id as string;
     });
     // The server adds the two children after checking their seat codes.
@@ -176,7 +176,7 @@ describe.skipIf(!url)('database rules', () => {
 
   it('keeps the reading book to members, in kana for a Japanese deck', async () => {
     expect(await code(as('mei', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '水上', 'みなかみ')`, [deckId])))).toBe('ok');
-    expect(await code(as('mei', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '風原', 'kazahara')`, [deckId])))).toBe('23514');
+    expect(await code(as('mei', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '風峰', 'kazamine')`, [deckId])))).toBe('23514');
     expect(await code(as('outsider', (c) => c.query(`insert into public.readings (deck_id, surface, reading) values ($1, '鷺ノ森', 'さぎのもり')`, [deckId])))).toBe('42501');
     const gone = await as('riku', async (c) => (await c.query(`delete from public.readings where deck_id = $1`, [deckId])).rowCount);
     expect(gone).toBe(0);

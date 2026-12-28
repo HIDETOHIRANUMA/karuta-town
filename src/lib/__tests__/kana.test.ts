@@ -11,7 +11,7 @@ describe('letter sets', () => {
 
 describe('kana basics', () => {
   it('turns katakana into hiragana', () => {
-    expect(toHiragana('カザハラ')).toBe('かざはら');
+    expect(toHiragana('カザミネ')).toBe('かざみね');
     expect(toHiragana('ラーメン')).toBe('らーめん');
   });
   it('maps voiced kana to their plain kana', () => {
@@ -38,7 +38,7 @@ describe('morae', () => {
   });
   it('reads 5-7-5 and 7-5, allowing one extra mora a phrase', () => {
     expect(rhythmOf('みなかみの はしをわたれば がっこうだ')).toMatchObject({ shape: 'five-seven-five', exact: true, label: '5・7・5' });
-    expect(rhythmOf('かざはらの かざみのにわとり はるをよぶ')).toMatchObject({ shape: 'five-seven-five', exact: false });
+    expect(rhythmOf('かざみねの かざみのにわとり はるをよぶ')).toMatchObject({ shape: 'five-seven-five', exact: false });
     expect(rhythmOf('ゆうやけこやけの おかのみち')).toMatchObject({ shape: 'seven-five', exact: false, label: '8・5' });
     expect(rhythmOf('あいうえお')).toMatchObject({ shape: 'free', label: '5' });
   });

@@ -19,7 +19,7 @@ import path from 'node:path';
 import { PollyClient } from '@aws-sdk/client-polly';
 import type { Clip } from '@/components/voice/useClipPlayer';
 import { demoClipKey } from '@/content/demo-clips';
-import { KAZAHARA, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
+import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
 import { synthesizeClip } from '@/lib/server/polly-request';
 import { clipKey, clipTimings } from '@/lib/server/voice-pipeline';
 import { billedCharacters, compileSpeech, type CompiledSpeech } from '@/lib/ssml';
@@ -34,7 +34,7 @@ const CLIP_FILE = /^[0-9a-f]{64}\.mp3$/;
 type Job = { name: string; deck: SampleDeck; fixed: boolean; text: string; compiled: CompiledSpeech; key: string; chars: number };
 
 function plan(): Job[] {
-  return [KAZAHARA, MAPLE_HOLLOW].flatMap((deck) => {
+  return [KAZAMINE, MAPLE_HOLLOW].flatMap((deck) => {
     const card = deck.cards[0];
     return [false, true].map((fixed) => {
       const readings = fixed ? [...deck.readings, { surface: deck.lesson.surface, reading: deck.lesson.reading }] : deck.readings;

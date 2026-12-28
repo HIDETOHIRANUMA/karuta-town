@@ -242,8 +242,8 @@ this project, and its references set several of the decisions above. Details and
 - Fonts: Fraunces, Shippori Mincho B1, Zen Kaku Gothic New and Klee One, all under the SIL Open
   Font License 1.1.
 - The paper-cut pictures in the sample decks are drawn in code (SVG) for this project. The towns
-  of Kazahara and Maple Hollow in the sample decks, and everyone in them, are made up; they are not
-  the real places that share those names.
+  of Kazamine and Maple Hollow in the sample decks, and everyone in them, are made up; a real place
+  with the same name, if there is one, is a different place.
 - On the landing page: Suzuki Harunobu, *Young Women Playing Poem Cards*, c. 1766/67. The Art
   Institute of Chicago, Clarence Buckingham Collection. Public domain
   ([CC0](https://www.artic.edu/artworks/90463)).

@@ -1,5 +1,5 @@
 import 'server-only';
-import { KAZAHARA, MAPLE_HOLLOW } from '@/content/sample-decks';
+import { KAZAMINE, MAPLE_HOLLOW } from '@/content/sample-decks';
 import type { CardFace } from '@/lib/types';
 import { storage } from './aws';
 import { serviceClient } from './backend';
@@ -57,7 +57,7 @@ export async function loadPublicDeck(slug: string): Promise<PublicDeck | null> {
 
 /** Design-time stand-in: the two sample towns at fixed slugs. */
 function fakePublicDeck(slug: string): PublicDeck | null {
-  const sample = slug === '00000000000000aa' ? KAZAHARA : slug === '00000000000000bb' ? MAPLE_HOLLOW : null;
+  const sample = slug === '00000000000000aa' ? KAZAMINE : slug === '00000000000000bb' ? MAPLE_HOLLOW : null;
   if (!sample) return null;
   return {
     slug,

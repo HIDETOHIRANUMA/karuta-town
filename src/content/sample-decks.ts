@@ -1,5 +1,5 @@
 // Two made-up towns for the demo, the sandbox and the screenshots.
-// Kazahara (風原町) and Maple Hollow do not exist; their pictures are paper cuts,
+// Kazamine (風峰町) and Maple Hollow do not exist; their pictures are paper cuts,
 // and the names on the cards are pen names.
 
 import type { SceneId } from '@/components/art/scenes';
@@ -14,7 +14,7 @@ export type SampleCard = {
 };
 
 export type SampleDeck = {
-  key: 'kazahara' | 'maple-hollow';
+  key: 'kazamine' | 'maple-hollow';
   lang: 'ja' | 'en';
   title: string;
   place: string;
@@ -25,20 +25,20 @@ export type SampleDeck = {
   cards: SampleCard[];
 };
 
-export const KAZAHARA: SampleDeck = {
-  key: 'kazahara',
+export const KAZAMINE: SampleDeck = {
+  key: 'kazamine',
   lang: 'ja',
-  title: '風原町のかるた',
-  place: '風原町',
+  title: '風峰町のかるた',
+  place: '風峰町',
   voice: 'Kazuha',
   readings: [
-    { surface: '風原', reading: 'かざはら' },
+    { surface: '風峰', reading: 'かざみね' },
     { surface: '鷺ノ森', reading: 'さぎのもり' },
   ],
   lesson: { surface: '水上', reading: 'みなかみ', heardAs: 'すいじょう' },
   cards: [
     { letter: 'み', text: '水上の 橋をわたれば 学校だ', yomi: 'みなかみの はしをわたれば がっこうだ', penName: 'めい', scene: 'bridge-school' },
-    { letter: 'か', text: '風原の 丘でまわるよ 風車', yomi: 'かざはらの おかでまわるよ かざぐるま', penName: 'りく', scene: 'pinwheels' },
+    { letter: 'か', text: '風峰の 丘でまわるよ 風車', yomi: 'かざみねの おかでまわるよ かざぐるま', penName: 'りく', scene: 'pinwheels' },
     { letter: 'さ', text: '鷺ノ森 しろいさぎたち あさごはん', yomi: 'さぎのもり しろいさぎたち あさごはん', penName: 'あおい', scene: 'herons' },
     { letter: 'ま', text: '祭りの夜 ちょうちんゆれる 宮の坂', yomi: 'まつりのよ ちょうちんゆれる みやのさか', penName: 'ゆうと', scene: 'lanterns' },
     { letter: 'え', text: '駅前の パンのにおいで めをさます', yomi: 'えきまえの ぱんのにおいで めをさます', penName: 'こはる', scene: 'station-bakery' },
@@ -67,13 +67,13 @@ export const MAPLE_HOLLOW: SampleDeck = {
   ],
 };
 
-export const SAMPLE_DECKS = { kazahara: KAZAHARA, 'maple-hollow': MAPLE_HOLLOW } as const;
+export const SAMPLE_DECKS = { kazamine: KAZAMINE, 'maple-hollow': MAPLE_HOLLOW } as const;
 
 /**
  * The paper-cut picture for a card in a sandbox deck: the sample card with the same letter and
  * words. Anything the visitor writes themselves gets no picture until they add a photo.
  */
 export function sampleSceneFor(lang: 'ja' | 'en', letter: string, text: string): SceneId | null {
-  const deck = lang === 'ja' ? KAZAHARA : MAPLE_HOLLOW;
+  const deck = lang === 'ja' ? KAZAMINE : MAPLE_HOLLOW;
   return deck.cards.find((c) => c.letter === letter && c.text === text)?.scene ?? null;
 }

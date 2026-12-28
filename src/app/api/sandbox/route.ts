@@ -12,7 +12,7 @@ import { oneTimePassword, sandboxEmail } from '@/lib/server/seats';
 export async function POST(req: Request) {
   return handle(async () => {
     const input = await body<{ lang?: string }>(req).catch(() => ({}) as { lang?: string });
-    const sample = input.lang === 'ja' ? SAMPLE_DECKS.kazahara : SAMPLE_DECKS['maple-hollow'];
+    const sample = input.lang === 'ja' ? SAMPLE_DECKS.kazamine : SAMPLE_DECKS['maple-hollow'];
     await spend(`ip:${hashSubject(clientAddress(req))}`, 'sandbox', LIMITS.sandboxPerIp);
     await spend('all', 'sandbox', LIMITS.sandboxAll);
 
