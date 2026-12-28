@@ -102,6 +102,9 @@
 .footer a {
   color: var(--ink-2);
 }
+:lang(ja) .footer li {
+  word-break: auto-phrase;
+}
 
 @media print {
   .header,

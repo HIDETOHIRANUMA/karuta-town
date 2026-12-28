@@ -34,6 +34,15 @@
   color: var(--ink-2);
 }
 
+:lang(ja) .heroLede {
+  word-break: auto-phrase;
+}
+@media (max-width: 640px) {
+  :lang(ja) .lede {
+    word-break: auto-phrase;
+  }
+}
+
 /* ---------- hero ---------- */
 .hero {
   width: min(1200px, 100% - 40px);
@@ -188,6 +197,9 @@
   color: var(--faint);
   font-size: 0.9375rem;
   transition: color 0.2s ease;
+}
+:lang(ja) .steps li {
+  word-break: auto-phrase;
 }
 .steps li::before {
   content: counter(step);

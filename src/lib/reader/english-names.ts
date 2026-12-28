@@ -14,12 +14,12 @@ const PLACES = {
   'Prairie du Chien': 'PRAIR-ee duh SHEEN', Puyallup: 'pyoo-AL-uhp', Rainier: 'ruh-NEER', Rehoboth: 'ruh-HOH-buhth', 'San Luis': 'san LOO-iss',
   'Sault Ste. Marie': 'SOO saynt muh-REE', Schuylkill: 'SKOO-kil', Scituate: 'SICH-oo-it', Sequim: 'skwim', Siskiyou: 'SIS-kuh-yoo',
   Snohomish: 'snoh-HOH-mish', Tahlequah: 'TAL-uh-kwah', Taos: 'TOWSS', Tchoupitoulas: 'chahp-uh-TOO-luhss', 'Terre Haute': 'TAIR-uh HOHT',
-  Thermopolis: 'thur-MAH-puh-liss', Tillamook: 'TIL-uh-muuk', Tooele: 'too-WIL-uh', Tulalip: 'tuh-LAY-lip', Tybee: 'TY-bee', Umpqua: 'UHMP-kwah',
+  Thermopolis: 'thuhr-MAH-puh-liss', Tillamook: 'TIL-uh-muuk', Tooele: 'too-WIL-uh', Tulalip: 'tuh-LAY-lip', Tybee: 'TY-bee', Umpqua: 'UHMP-kwah',
   Waxahachie: 'wawk-suh-HACH-ee', Wayzata: 'wy-ZET-uh', 'Wilkes-Barre': 'wilks-BAIR-ee',
 };
 
 const PEOPLE = {
-  Abebe: 'ah-BEB-ay', Agnieszka: 'ahg-NYESH-kuh', Anouk: 'uh-NOOK', Aoife: 'EE-fuh', Castillo: 'kas-TEE-yoh', Diallo: 'dee-AH-loh',
+  Abebe: 'ah-BEB-ay', Agnieszka: 'ahg-NYESH-kuh', Anouk: 'uh-NEWK', Aoife: 'EE-fuh', Castillo: 'kas-TEE-yoh', Diallo: 'dee-AH-loh',
   Dolores: 'duh-LOR-iss', Elias: 'ee-LY-uhss', Eloise: 'EL-oh-eez', Fontenot: 'FAHN-tuh-noh', Giuseppe: 'juh-SEP-ay', Guidry: 'GID-ree',
   Guillermo: 'gee-YAIR-moh', Haile: 'HY-lee', Haruto: 'HAH-roo-toh', Hermione: 'her-MY-uh-nee', Huynh: 'win', Isla: 'EYE-luh',
   Kosciuszko: 'kah-shee-UHSS-koh', Leilani: 'lay-LAH-nee', Louis: 'LOO-iss', Lupe: 'LOO-pay', Maeve: 'mayv', Mija: 'MEE-hah', Mijo: 'MEE-hoh',

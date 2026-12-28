@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Fragment, useEffect, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, type ReactNode } from 'react';
 import { LETTER_SETS } from '@/lib/kana';
 import { useT } from '@/lib/i18n/client';
 import { AppHeader } from './AppHeader';
@@ -20,6 +20,15 @@ export function DeckFrame({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (error?.code === 'signed-out') router.replace(`/login?next=${encodeURIComponent(path)}`);
   }, [error, path, router]);
+
+  // On a phone the row of tabs is wider than the screen: bring the open one to the middle.
+  const tabRow = useRef<HTMLElement>(null);
+  const shown = !loading && !!deck;
+  useEffect(() => {
+    const row = tabRow.current;
+    const open = row?.querySelector<HTMLElement>('[aria-current]');
+    if (row && open) row.scrollLeft = open.offsetLeft - row.offsetLeft - (row.clientWidth - open.offsetWidth) / 2;
+  }, [path, shown]);
 
   if (loading || error?.code === 'signed-out') {
     return (
@@ -72,9 +81,9 @@ export function DeckFrame({ children }: { children: ReactNode }) {
               <span style={{ width: `${(written / total) * 100}%` }} />
             </span>
             <span className={styles.progressText}>{t('deck.progress', { done: written, total })}</span>
-            <span className="muted">· {t('deck.members', { n: members.length })}</span>
+            <span className="muted">{t('deck.members', { n: members.length })}</span>
           </div>
-          <nav className={styles.tabs} aria-label={deck.title}>
+          <nav ref={tabRow} className={styles.tabs} aria-label={deck.title}>
             {tabs
               .filter((tab) => !tab.ownerOnly || isOwner)
               .map((tab) => (
