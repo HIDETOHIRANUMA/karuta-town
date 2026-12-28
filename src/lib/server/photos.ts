@@ -19,9 +19,9 @@ export async function cardForPhoto(req: Request, cardId: string) {
   const card = check(
     await client
       .from('cards')
-      .select('id, deck_id, author_id, image_key, image_state')
+      .select('id, deck_id, author_id, image_key, image_state, image_labels')
       .eq('id', cardId)
-      .maybeSingle<{ id: string; deck_id: string; author_id: string; image_key: string | null; image_state: string }>(),
+      .maybeSingle<{ id: string; deck_id: string; author_id: string; image_key: string | null; image_state: string; image_labels: string[] }>(),
     'card',
   );
   const me = subjectOf(jwt);

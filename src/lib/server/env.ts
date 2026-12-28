@@ -22,11 +22,22 @@ export const env = {
 };
 
 /** Daily limits that keep a public demo's AWS bill small. */
+/**
+ * Allowances, so a public demo can't run up a bill. Voice counts only new clips (a clip
+ * that is already in S3 is free), photo checks count Rekognition calls. The monthly caps
+ * bound the worst case: 6,000 clips of at most 90 characters, asked twice (audio and word
+ * timings), is about 1.1 million Polly characters; 3,000 photo checks is 3,000 images.
+ * Raise them for a real school year.
+ */
 export const LIMITS = {
-  voicePerUser: 300,
-  voicePerDeck: 1500,
-  voiceAll: 6000,
+  voicePerUser: 150,
+  voicePerDeck: 400,
+  voiceAll: 600,
+  voiceMonth: 6000,
   photoPerUser: 40,
+  photoChecksPerUser: 60,
+  photoChecksAll: 300,
+  photoChecksMonth: 3000,
   sandboxPerIp: 6,
   sandboxAll: 300,
   joinPerIp: 60,

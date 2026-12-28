@@ -1,6 +1,8 @@
 import { moderation, storage } from '@/lib/server/aws';
 import { check, serviceClient } from '@/lib/server/backend';
+import { LIMITS } from '@/lib/server/env';
 import { body, handle, HttpError, json, uuid } from '@/lib/server/http';
+import { spend, thisMonth } from '@/lib/server/limits';
 import { cardForPhoto, isPhotoKeyOf, MAX_PHOTO_BYTES } from '@/lib/server/photos';
 
 // Step 2 of a photo: check what was uploaded, run Rekognition on it, and attach it to the card.
@@ -10,9 +12,11 @@ export async function POST(req: Request) {
   return handle(async () => {
     const input = await body<{ cardId?: string; key?: string }>(req);
     const cardId = uuid(input.cardId, 'cardId');
-    const { card } = await cardForPhoto(req, cardId);
+    const { card, me } = await cardForPhoto(req, cardId);
     const key = String(input.key ?? '');
     if (!isPhotoKeyOf(key, card.deck_id, card.id)) throw new HttpError(400, 'bad-key');
+    // Asked again about a photo that is already checked: answer from the card, without Rekognition.
+    if (card.image_key === key && card.image_state !== 'checking') return json({ state: card.image_state, labels: card.image_labels ?? [] });
 
     const head = await storage.head(key);
     if (!head) throw new HttpError(400, 'not-uploaded');
@@ -20,6 +24,10 @@ export async function POST(req: Request) {
       await storage.remove(key);
       throw new HttpError(400, 'not-a-photo');
     }
+
+    await spend(`check:${me}`, 'photo', LIMITS.photoChecksPerUser);
+    await spend('all', 'photo', LIMITS.photoChecksAll);
+    await spend('all', 'photo', LIMITS.photoChecksMonth, thisMonth());
 
     const db = serviceClient();
     check(await db.from('cards').update({ image_state: 'checking' }).eq('id', card.id).select('id').maybeSingle(), 'card');

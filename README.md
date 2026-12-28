@@ -179,7 +179,9 @@ and tested on every push against Postgres 17 ([`tests/rls/policies.test.ts`](tes
   under two prefixes of one bucket, plus the logging and backend permissions every Amplify app
   needs ([`infra/`](infra/)).
 - **A public demo can't run up a bill**: per-user, per-deck, per-address and overall daily limits on
-  voicing, photos, sandbox decks and joins.
+  voicing, photos, sandbox decks and joins, and monthly caps on the two paid calls (6,000 new voice
+  clips and 3,000 photo checks a month). A clip that is already in S3 costs nothing to play again,
+  and asking about a photo that was already checked doesn't call Rekognition twice.
 
 ## Running cost
 

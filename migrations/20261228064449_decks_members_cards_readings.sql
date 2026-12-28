@@ -366,8 +366,9 @@ create table public.usage_counters (
 alter table public.usage_counters enable row level security;
 grant all on public.voice_clips, public.usage_counters to service_role;
 
--- Count one use and say whether it is still within the day's allowance. One statement,
--- so two requests at the same moment can't both slip under the limit. Server only.
+-- Count one use and say whether it is still within the allowance for the period (a day
+-- or a month, as the caller names it). One statement, so two requests at the same moment
+-- can't both slip under the limit. Server only.
 create function public.bump_usage(p_subject text, p_kind text, p_period text, p_max integer)
   returns boolean
   language sql volatile security invoker set search_path = ''
