@@ -18,26 +18,29 @@ Rekognition and Amazon S3 · MIT licence
 ## Karuta in thirty seconds
 
 Karuta is a Japanese card game. A reader reads a short verse aloud, and players race to slap the
-picture card that matches it. Every card begins with a different letter, so a full deck walks
-through the whole alphabet: 44 cards in Japanese, 26 in English.
+picture card that matches it. In the decks towns make, every card begins with a different sound, so
+a deck walks through the whole kana syllabary or the alphabet. Karuta Town's decks have 44 cards in
+Japanese (あ to わ, without を and ん) and 26 in English.
 
-Towns in Japan write their own decks. In 1947, people in Gunma gathered the places and stories
-they wanted children to grow up knowing into the Jomo Karuta deck, which is still played there
-([Gunma Prefecture](https://www.pref.gunma.jp/03/c4200157.html)).
+Towns in Japan write their own decks. In December 1947, two years after the war, the Jomo Karuta
+deck appeared in Gunma: its verses were compiled by a committee of 18 from subjects sent in by the
+public, to give children growing up in hard times something bright, and it is still sold and played
+there ([Gunma Prefecture](https://www.pref.gunma.jp/page/3793.html)).
 Karuta Town uses none of that deck's cards or art; it borrows only the idea that a place can write
 its own game.
 
 ## The problem
 
-In the 2025 school year, a primary school in Omaezaki, Shizuoka spent its class time making the
-school district's own karuta. The children walked the district with cameras, wrote 5-7-5 verses,
-looked for the letters that still had no card on an a-i-u-e-o chart, and went out again to
-photograph them. The teacher's report says what was hard
+In the 2025 school year, nine children in grades 3 to 6 at a primary school in Omaezaki, Shizuoka
+spent 20 class hours making a karuta deck of their own school district. They visited the district's
+historic sites with cameras, wrote 5-7-5 verses from their photos, checked an a-i-u-e-o chart for
+the letters still missing, went out again to photograph them, and then played the deck with the
+younger pupils. Among the things the teacher's report lists as hard or needing care
 ([report, in Japanese](https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/040/547/r7hamaokakita-nakayoshi.pdf)):
 
-> Saving and printing the photos the children took was hard. Some children wanted to make every
-> card themselves; others wanted to share the work. The photos could not be taken in one trip, so
-> we went out several times.
+> Saving and printing the photos the children took was hard. … Some children wanted to make every
+> card themselves, and others wanted to share the work with friends … The photos could not be
+> taken in one trip, so we went out several times.
 
 Then the deck has to be *read*. A text-to-speech voice reads a town's own words the way a stranger
 would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes *Hyoo-stun* instead of
@@ -81,7 +84,8 @@ would: 水上 becomes *suijō* instead of *Minakami*, and Houston Street becomes
 ## The aha: a reading book per deck, compiled into every request
 
 The obvious way to fix a mispronounced name is a pronunciation lexicon. Amazon Polly
-[stores up to 100 lexicons per account and applies up to five per request](https://docs.aws.amazon.com/polly/latest/dg/limits.html).
+[stores up to 100 lexicons per account in each Region](https://docs.aws.amazon.com/general/latest/gr/pol.html)
+and [applies up to five per request](https://docs.aws.amazon.com/polly/latest/dg/limits.html).
 That is plenty for one app, and nowhere near one per town.
 
 So each deck keeps its own **reading book** in Postgres (one row per word, unique per deck), and
@@ -104,7 +108,7 @@ Two things fall out of that:
    again; every other card plays from S3 without calling Polly.
 2. **One set of speech marks does two jobs.** Polly's word speech marks give each word's `start`
    and `end` as [byte offsets into the text it was sent](https://docs.aws.amazon.com/polly/latest/dg/output.html),
-   here the SSML, not as characters. A kana or kanji is three bytes in UTF-8. Karuta Town maps
+   here the SSML, not as characters. A kana or an everyday kanji is three bytes in UTF-8. Karuta Town maps
    bytes to string positions and SSML positions back to the card's own text
    ([`src/lib/speechmarks.ts`](src/lib/speechmarks.ts)). The same spans light each word while it is
    read and tell the app exactly which word a child tapped, so the fix lands on the right word even
@@ -145,8 +149,13 @@ flowchart LR
   user. Row level security decides what each person can read and write.
 - **Server routes do only what needs AWS credentials or a secret**: voicing cards, signing photo
   uploads, moderation, seat codes, invites, sandbox decks and cleanup.
-- **No WebSockets and no cron inside the app**: the board polls every six seconds while the tab is
-  visible, and a GitHub Actions schedule calls the health and cleanup routes once a day.
+- **No WebSockets and no cron inside the app**: the board polls every six seconds while someone is
+  using it, and a GitHub Actions schedule calls the health and cleanup routes once a day.
+- **It stays inside the free plan's allowances.** Every request wakes the database, which then stays
+  awake for a few minutes, and on Amplify's Basic plan an allowance that runs out pauses that part
+  of the app until the next month ([pricing](https://aws.amazon.com/amplify/pricing/)). So a page
+  nobody has touched for ten minutes stops polling until the next tap, play night and the print
+  sheets never poll, and only a push to the `release` branch builds and deploys.
 - Photos never pass through the server (its request bodies are capped at 6 MB): the browser shrinks
   the photo and uploads it straight to S3 with a presigned URL.
 
@@ -209,7 +218,7 @@ RLS_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres npm run test:rl
 ```
 
 **On AWS**: [`infra/README.md`](infra/README.md) walks through the bucket, the least-privilege role,
-the app in `full` role-permissions mode, the two secrets and deploy-on-push.
+the app in `full` role-permissions mode, the two secrets and deploys from a `release` branch.
 
 **The landing-page demo** plays static clips from `public/voice/`, so it never wakes the backend.
 They are voiced once, the same way as a card in a real deck:
@@ -219,20 +228,22 @@ npm run demo:clips -- --dry   # the SSML for each clip, and what Polly will bill
 npm run demo:clips            # with AWS credentials; writes public/voice/ and src/content/demo-clips.json
 ```
 
-## Built with the AWS Agent Toolkit
+## Built with the Agent Toolkit for AWS
 
 <!-- AGENT-TOOLKIT: tell the owner before this section goes public. -->
 
-The Amplify skill from the [AWS Agent Toolkit](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.md)
-was installed for the coding agent used on this project, and its references set several of the
-decisions above. Details and the install log: [`docs/agent-toolkit.md`](docs/agent-toolkit.md).
+The Amplify skill from the [Agent Toolkit for AWS](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.html)
+(the competition rules call it the AWS Agent Toolkit) was installed for the coding agent used on
+this project, and its references set several of the decisions above. Details and the install log:
+[`docs/agent-toolkit.md`](docs/agent-toolkit.md).
 
 ## Credits
 
 - Fonts: Fraunces, Shippori Mincho B1, Zen Kaku Gothic New and Klee One, all under the SIL Open
   Font License 1.1.
 - The paper-cut pictures in the sample decks are drawn in code (SVG) for this project. The towns
-  of Kazahara and Maple Hollow, and everyone in them, are made up.
+  of Kazahara and Maple Hollow in the sample decks, and everyone in them, are made up; they are not
+  the real places that share those names.
 - On the landing page: Suzuki Harunobu, *Young Women Playing Poem Cards*, c. 1766/67. The Art
   Institute of Chicago, Clarence Buckingham Collection. Public domain
   ([CC0](https://www.artic.edu/artworks/90463)).

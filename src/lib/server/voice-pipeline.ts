@@ -9,11 +9,12 @@ export type VoiceDeps = {
   getText: (key: string) => Promise<string | null>;
   put: (key: string, body: Uint8Array | string, type: string) => Promise<void>;
   readUrl: (key: string) => Promise<string>;
-  synthesize: (ssml: string, voice: string) => Promise<{ audio: Uint8Array; marks: string }>;
+  /** Audio and word speech marks; billed is Polly's own character count for both requests, when it gives one. */
+  synthesize: (ssml: string, voice: string) => Promise<{ audio: Uint8Array; marks: string; billed?: number }>;
   /** Called before Polly is asked, to count it against the day's limits. Throws to refuse. */
   beforeSynthesis: (chars: number) => Promise<void>;
-  /** Called after a new clip is stored, to record how many characters Polly billed. */
-  afterSynthesis: (key: string, chars: number) => Promise<void>;
+  /** Called after a new clip is stored, with the characters Polly billed for it (audio and speech marks together). */
+  afterSynthesis: (key: string, billed: number) => Promise<void>;
 };
 
 /** Version of the clip format: bump it to re-voice everything once. */
@@ -53,7 +54,8 @@ export async function voiceCard(
     // Marks first: a clip counts as made once its audio exists.
     await deps.put(marksKey, out.marks, 'application/x-ndjson');
     await deps.put(audioKey, out.audio, 'audio/mpeg');
-    await deps.afterSynthesis(key, chars);
+    // Polly's own count when it gives one; otherwise the estimate, once for each request.
+    await deps.afterSynthesis(key, out.billed ?? chars * 2);
     marksText = out.marks;
   }
 

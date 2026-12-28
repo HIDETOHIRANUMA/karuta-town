@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, type ReactNode } from 'react';
+import { Fragment, useEffect, type ReactNode } from 'react';
 import { LETTER_SETS } from '@/lib/kana';
 import { useT } from '@/lib/i18n/client';
 import { AppHeader } from './AppHeader';
@@ -15,7 +15,7 @@ export function DeckFrame({ children }: { children: ReactNode }) {
   const t = useT();
   const path = usePathname();
   const router = useRouter();
-  const { deckId, deck, cards, members, isOwner, loading, error } = useDeck();
+  const { deckId, deck, cards, members, isOwner, loading, error, paused } = useDeck();
 
   useEffect(() => {
     if (error?.code === 'signed-out') router.replace(`/login?next=${encodeURIComponent(path)}`);
@@ -92,6 +92,20 @@ export function DeckFrame({ children }: { children: ReactNode }) {
         </div>
       )}
       <main className={`page ${styles.body}`}>{children}</main>
+      {paused && (
+        <p className={styles.pausedNote} role="status">
+          {/* One sentence per line when it has to wrap. */}
+          {t('deck.paused')
+            .split(/(?<=[。.])\s*/)
+            .filter(Boolean)
+            .map((sentence, i) => (
+              <Fragment key={i}>
+                {i > 0 && !/^[\u3000-\u9fff]/.test(sentence) && ' '}
+                <span className={styles.sentence}>{sentence}</span>
+              </Fragment>
+            ))}
+        </p>
+      )}
     </>
   );
 }

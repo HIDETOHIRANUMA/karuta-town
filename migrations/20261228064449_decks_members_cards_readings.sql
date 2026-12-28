@@ -351,6 +351,7 @@ grant delete on public.deck_invites to authenticated;
 create table public.voice_clips (
   key        text primary key check (key ~ '^[0-9a-f]{64}$'),
   voice      text not null,
+  -- Characters Polly billed for the clip: the audio and the speech marks requests together.
   chars      integer not null check (chars >= 0),
   created_at timestamptz not null default now()
 );

@@ -20,8 +20,8 @@ export function voiceDeps(limitSubjects: { user?: string; deck: string; ip?: str
       await spend('all', 'voice', LIMITS.voiceAll);
       await spend('all', 'voice', LIMITS.voiceMonth, thisMonth());
     },
-    afterSynthesis: async (key, chars) => {
-      await serviceClient().from('voice_clips').upsert({ key, voice: limitSubjects.voice, chars }, { onConflict: 'key', ignoreDuplicates: true });
+    afterSynthesis: async (key, billed) => {
+      await serviceClient().from('voice_clips').upsert({ key, voice: limitSubjects.voice, chars: billed }, { onConflict: 'key', ignoreDuplicates: true });
     },
   };
 }

@@ -1,6 +1,7 @@
 'use client';
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ApiError, type Me } from '@/lib/client/api';
 import { useApi } from '@/lib/client/use-api';
 import type { Card, Deck, Member, Reading } from '@/lib/types';
@@ -21,6 +22,8 @@ export type DeckState = {
   reloadReadings: () => Promise<void>;
   /** Signed photo links by card id: the owner sees all, a writer their own and approved ones. */
   photos: Record<string, string>;
+  /** True while nobody has touched the page for a while, so it has stopped asking for updates. */
+  paused: boolean;
   setCard: (card: Card) => void;
   dropCard: (cardId: string) => void;
   nameOf: (userId: string) => string;
@@ -28,6 +31,12 @@ export type DeckState = {
 
 const Ctx = createContext<DeckState | null>(null);
 const POLL_MS = 6000;
+/** A page nobody has touched for this long stops polling, until the next tap, key or look. */
+const IDLE_MS = 10 * 60_000;
+/** Signed photo links last an hour; fetch new ones before that. */
+const PHOTO_LINKS_MS = 50 * 60_000;
+/** Play night and the print sheets work from what they loaded, so they never poll. */
+const quietPage = (path: string) => /\/(play|print)(\/|$)/.test(path);
 
 export function DeckProvider({ deckId, children }: { deckId: string; children: ReactNode }) {
   const api = useApi();
@@ -39,6 +48,11 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<ApiError | null>(null);
   const [photos, setPhotos] = useState<Record<string, string>>({});
+  const [paused, setPaused] = useState(false);
+  const path = usePathname();
+  const lastInput = useRef(0);
+  const idle = useRef(false);
+  const photosAt = useRef(0);
 
   const fail = (e: unknown) => setError(e instanceof ApiError ? e : new ApiError('unknown', String(e)));
 
@@ -80,34 +94,63 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
     };
   }, [api, deckId]);
 
-  // Photo links again whenever a card gets, changes or loses its photo (links last an hour).
+  // Photo links whenever a card gets, changes or loses its photo, and again before they expire.
   const photoKey = cards
     .filter((c) => c.image_key)
     .map((c) => `${c.id}:${c.image_key}:${c.image_state}`)
     .sort()
     .join('|');
+  const loadPhotos = useCallback(() => {
+    photosAt.current = Date.now();
+    return api.photoUrls(deckId).then(setPhotos, () => {});
+  }, [api, deckId]);
   useEffect(() => {
-    if (!deck || !photoKey) return;
-    let alive = true;
-    api.photoUrls(deckId).then((p) => alive && setPhotos(p), () => {});
-    const timer = setInterval(() => api.photoUrls(deckId).then((p) => alive && setPhotos(p), () => {}), 50 * 60_000);
-    return () => {
-      alive = false;
-      clearInterval(timer);
-    };
-  }, [api, deck, deckId, photoKey]);
+    if (deck && photoKey) void loadPhotos();
+  }, [deck, photoKey, loadPhotos]);
 
-  // Poll while the tab is in front, and catch up as soon as it comes back.
+  // Poll while someone is using the page. A tab left open with nobody at it stops asking,
+  // because every request keeps the database awake (and on the free plan its compute is a
+  // monthly allowance); the next tap, key or return to the tab catches up at once.
   useEffect(() => {
     if (!deck) return;
-    const tick = () => document.visibilityState === 'visible' && void refresh();
+    const polls = !quietPage(path);
+    if (!idle.current) lastInput.current = Date.now();
+    const linksOld = () => !!photoKey && Date.now() - photosAt.current > PHOTO_LINKS_MS;
+    const wake = () => {
+      lastInput.current = Date.now();
+      if (linksOld()) void loadPhotos();
+      if (!idle.current) return;
+      idle.current = false;
+      setPaused(false);
+      if (polls) void refresh();
+    };
+    const tick = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (Date.now() - lastInput.current > IDLE_MS) {
+        if (!idle.current && polls) setPaused(true);
+        idle.current = true;
+        return;
+      }
+      if (linksOld()) void loadPhotos();
+      if (polls) void refresh();
+    };
+    // Coming back to the tab counts as using it.
+    const onVisible = () => {
+      if (document.visibilityState !== 'visible') return;
+      const wasIdle = idle.current;
+      wake();
+      if (!wasIdle) tick();
+    };
+    const inputs = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart'] as const;
+    inputs.forEach((name) => window.addEventListener(name, wake, { passive: true }));
+    document.addEventListener('visibilitychange', onVisible);
     const timer = setInterval(tick, POLL_MS);
-    document.addEventListener('visibilitychange', tick);
     return () => {
       clearInterval(timer);
-      document.removeEventListener('visibilitychange', tick);
+      inputs.forEach((name) => window.removeEventListener(name, wake));
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [deck, refresh]);
+  }, [deck, path, photoKey, refresh, loadPhotos]);
 
   const value = useMemo<DeckState>(
     () => ({
@@ -124,11 +167,12 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
       reloadDeck,
       reloadReadings,
       photos,
+      paused,
       setCard: (card) => setCards((cs) => [...cs.filter((c) => c.id !== card.id), card]),
       dropCard: (cardId) => setCards((cs) => cs.filter((c) => c.id !== cardId)),
       nameOf: (userId) => members.find((m) => m.user_id === userId)?.display_name ?? '',
     }),
-    [deckId, me, deck, members, cards, readings, loading, error, refresh, reloadDeck, reloadReadings, photos],
+    [deckId, me, deck, members, cards, readings, loading, error, refresh, reloadDeck, reloadReadings, photos, paused],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

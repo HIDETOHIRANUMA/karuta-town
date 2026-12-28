@@ -86,11 +86,11 @@ async function main() {
       console.log(`kept  ${j.name}`);
       continue;
     }
-    const { audio, marks } = await synthesizeClip(polly, j.compiled.ssml, j.deck.voice);
+    const { audio, marks, billed } = await synthesizeClip(polly, j.compiled.ssml, j.deck.voice);
     await writeFile(file, audio);
     const { spans, durationMs } = clipTimings(j.compiled, marks, j.text);
     after[j.name] = { key: j.key, url: `/voice/${j.key}.mp3`, spans, durationMs };
-    console.log(`made  ${j.name}  ${(audio.byteLength / 1024).toFixed(0)} KB, ${durationMs} ms, ${j.chars} characters`);
+    console.log(`made  ${j.name}  ${(audio.byteLength / 1024).toFixed(0)} KB, ${durationMs} ms, Polly billed ${billed ?? '?'} characters (estimate ${j.chars * 2})`);
     console.log(`      ${spans.map((s) => `${s.text}@${s.timeMs}`).join('  ')}`);
     const warning = checkLesson(j, after[j.name]);
     if (warning) console.warn(`      note: ${warning}`);

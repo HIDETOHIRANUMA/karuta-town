@@ -47,9 +47,22 @@ aws amplifygen3 integration connect s3 --id <bucket> -e preview -e production
 openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_SEAT_SECRET --secret -e preview
 openssl rand -hex 32 | tr -d '\n' | aws amplifygen3 var set KT_CLEANUP_SECRET --secret -e preview
 
-# 6. Deploy on every push to main (Amplify Gen 3 builds it; no AWS keys in CI).
-aws amplifygen3 app edit --git https://github.com/<owner>/karuta-town --git-branch main
+# 6. Deploy from git, but only on purpose: production tracks a `release` branch and preview
+#    tracks no branch, so everyday pushes to main build nothing (Amplify Gen 3 builds a deploy
+#    itself; CI holds no AWS keys).
+aws amplifygen3 app edit --git https://github.com/<owner>/karuta-town --git-branch release
+aws amplifygen3 env edit --git-branch "" --env preview
+aws amplifygen3 env get --env production   # Git branches: release, Deploy on push: Enabled
+
+# To ship what is on main:
+git push origin main:release
 ```
+
+On the Basic plan every build counts against the account's monthly hosting compute allowance, and
+a backend uses its compute allowance whenever it is awake. When an allowance runs out, that part of
+the app pauses until the next month ([Amplify pricing](https://aws.amazon.com/amplify/pricing/)).
+So ship in batches, and read `BCU-hours this month` in `aws amplifygen3 app get --app <app>` now
+and then.
 
 `create` also makes its own roles with `PowerUserAccess`. Once both environments use the roles
 above (`aws amplifygen3 env get -e <env> --output json` shows `EnvironmentRoleArn`), those unused

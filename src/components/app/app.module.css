@@ -124,10 +124,36 @@
 .body {
   padding-block: 28px 80px;
 }
+/* Shown while a page nobody is using has stopped asking for updates. */
+.pausedNote {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  margin: 0;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card);
+  box-shadow: var(--shadow-panel);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  text-align: center;
+  text-wrap: balance;
+  word-break: auto-phrase;
+  z-index: 20;
+}
+.sentence {
+  display: inline-block;
+}
 
 @media print {
   .deckHead,
-  .sandboxNote {
+  .sandboxNote,
+  .pausedNote {
     display: none;
   }
   .body {

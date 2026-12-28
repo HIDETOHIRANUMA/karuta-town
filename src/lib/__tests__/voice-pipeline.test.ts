@@ -75,6 +75,18 @@ describe('voiceCard', () => {
     await expect(voiceCard({ ...card, readings: [] }, d)).rejects.toThrow('limit');
   });
 
+  it("records Polly's own billed count, or the estimate for both requests when it gives none", async () => {
+    const recorded: number[] = [];
+    const counted = deps(new Map(), []);
+    counted.synthesize = async (ssml) => ({ audio: new Uint8Array([1]), marks: fakePolly(ssml), billed: 31 });
+    counted.afterSynthesis = async (_key, billed) => void recorded.push(billed);
+    const a = await voiceCard({ ...card, readings: [] }, counted);
+    const silent = deps(new Map(), []);
+    silent.afterSynthesis = async (_key, billed) => void recorded.push(billed);
+    await voiceCard({ ...card, readings: [] }, silent);
+    expect(recorded).toEqual([31, a.chars * 2]);
+  });
+
   it('names clips by voice and SSML', () => {
     expect(clipKey('Kazuha', '<speak>a</speak>')).not.toBe(clipKey('Takumi', '<speak>a</speak>'));
     expect(clipKey('Kazuha', '<speak>a</speak>')).toMatch(/^[0-9a-f]{64}$/);

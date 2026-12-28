@@ -1,7 +1,8 @@
-# Built with the AWS Agent Toolkit
+# Built with the Agent Toolkit for AWS
 
-The [AWS Agent Toolkit](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.md)
-publishes skills: instructions and reference pages that a coding agent loads for an AWS task.
+The [Agent Toolkit for AWS](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.html)
+(the competition rules call it the AWS Agent Toolkit) publishes skills: instructions and reference
+pages that a coding agent loads for an AWS task.
 Karuta Town was built with the toolkit's **Amplify skill** (`aws-amplify`, version `v3`) installed.
 
 ## The installed skill
@@ -43,7 +44,7 @@ $ aws agent-toolkit get-skill-metadata --skill-name aws-amplify --region us-east
 | Nothing runs on a schedule inside the app, and an unused free-plan backend pauses after seven days, so a daily call from outside does both jobs. | `troubleshooting-runtime.md`, `backend-environments.md` | [`.github/workflows/keepalive.yml`](../.github/workflows/keepalive.yml) |
 | `service_role` is a SigV4 signature from server code, never a key in the browser; only the backend URL and the publishable key are inlined. | `backend-auth-keys.md`, `backend-page-with-login.md` | [`src/lib/server/backend.ts`](../src/lib/server/backend.ts), [`next.config.ts`](../next.config.ts) |
 | Secrets are set with `var set --secret`, never with a public prefix. | `core-var.md` | [`infra/README.md`](../infra/README.md) |
-| Deploy on push with native git deploys, so CI holds no AWS credentials. | `deployment-ci-cd.md` | [`infra/README.md`](../infra/README.md), [`amplify.jsonc`](../amplify.jsonc) |
+| Deploy with native git deploys, so CI holds no AWS credentials; production tracks a `release` branch and preview tracks none, so everyday pushes build nothing. | `deployment-ci-cd.md`, `core-git.md`, `core-env.md` | [`infra/README.md`](../infra/README.md), [`amplify.jsonc`](../amplify.jsonc) |
 
 ## Reproducing the setup
 
@@ -53,5 +54,5 @@ aws agent-toolkit add-skill --skill-name aws-amplify --region us-east-1
 aws agent-toolkit list-installed-skills
 ```
 
-See the toolkit's [skills guide](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.md)
+See the toolkit's [skills guide](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.html)
 for the other ways to install a skill.
