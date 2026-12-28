@@ -2,17 +2,18 @@
 // (column grants mean `select=*` is refused), so these are the only shapes.
 
 import type { LetterSet } from './kana';
-import type { Lang } from './ssml';
+import type { Lang } from './reading-book';
 
-export type Voice = 'Kazuha' | 'Takumi' | 'Tomoko' | 'Joanna' | 'Matthew' | 'Ruth' | 'Stephen' | 'Danielle' | 'Gregory';
+export type Voice = 'aoi' | 'yuki' | 'haruto' | 'martha' | 'iris' | 'edith' | 'vincent' | 'danny';
+/** The readers a deck can choose from; the first is where a new deck starts. */
 export const VOICES: Record<Lang, Voice[]> = {
-  ja: ['Kazuha', 'Takumi', 'Tomoko'],
-  en: ['Ruth', 'Joanna', 'Danielle', 'Matthew', 'Stephen', 'Gregory'],
+  ja: ['aoi', 'yuki', 'haruto'],
+  en: ['martha', 'iris', 'edith', 'vincent', 'danny'],
 };
 
 export type Pace = 'normal' | 'slow';
 export type CardFace = 'mincho' | 'kyokasho';
-export type ImageState = 'none' | 'checking' | 'flagged' | 'ready' | 'approved' | 'rejected';
+export type PhotoState = 'none' | 'waiting' | 'approved' | 'rejected';
 
 export type Deck = {
   id: string;
@@ -49,9 +50,8 @@ export type Card = {
   yomi: string;
   written_at: string | null;
   approved_at: string | null;
-  image_key: string | null;
-  image_state: ImageState;
-  image_labels: string[];
+  photo_id: string | null;
+  photo_state: PhotoState;
   updated_at: string;
 };
 
@@ -67,7 +67,7 @@ export const DECK_COLUMNS =
   'id, owner_id, title, place, lang, letter_set, voice, pace, card_face, cards_per_writer, is_open, is_public, share_slug, is_sandbox, created_at';
 export const MEMBER_COLUMNS = 'deck_id, user_id, role, display_name';
 export const CARD_COLUMNS =
-  'id, deck_id, letter, author_id, pen_name, text, yomi, written_at, approved_at, image_key, image_state, image_labels, updated_at';
+  'id, deck_id, letter, author_id, pen_name, text, yomi, written_at, approved_at, photo_id, photo_state, updated_at';
 export const READING_COLUMNS = 'id, deck_id, surface, reading, added_by';
 
 /** The state a letter shows on the claim board. */

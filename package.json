@@ -19,18 +19,14 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run src",
     "test:rls": "vitest run tests/rls",
-    "demo:clips": "tsx scripts/make-demo-clips.ts"
+    "demo:clips": "tsx scripts/make-demo-clips.mts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",
     "@aws-amplifygen3/backend-client-js": "^1.0.0",
     "@aws-amplifygen3/db-js": "^1.0.0",
     "@aws-amplifygen3/postgrest-js": "^1.0.0",
-    "@aws-sdk/client-polly": "^3.1197.0",
-    "@aws-sdk/client-rekognition": "^3.1197.0",
-    "@aws-sdk/client-s3": "^3.1197.0",
     "@aws-sdk/credential-providers": "^3.1197.0",
-    "@aws-sdk/s3-request-presigner": "^3.1197.0",
     "lindera-wasm-ipadic-nodejs": "^2.3.4",
     "next": "16.5.3",
     "onnxruntime-node": "^1.31.1",

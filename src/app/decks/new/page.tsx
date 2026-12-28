@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { AppHeader } from '@/components/app/AppHeader';
 import { errorText, useApi, useMe } from '@/lib/client/use-api';
 import { useLang } from '@/lib/i18n/client';
-import type { Lang } from '@/lib/ssml';
+import type { Lang } from '@/lib/reading-book';
 import { VOICES } from '@/lib/types';
 import styles from '@/components/app/decks.module.css';
 

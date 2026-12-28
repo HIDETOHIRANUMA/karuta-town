@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { segmentReadings, usesSurface } from '../ssml';
+import { isValidReading, segmentReadings, surfacesUsed, usesSurface } from '../reading-book';
 
 describe('segmentReadings', () => {
   it('marks reading-book words, longest first', () => {
@@ -30,12 +30,22 @@ describe('usesSurface', () => {
   });
 });
 
-import { compileSpeech } from '../ssml';
+describe('surfacesUsed', () => {
+  it('lists the book’s words a card says, once each, spelled as the book spells them', () => {
+    const book = [
+      { surface: 'Lima', reading: 'LY-muh' },
+      { surface: 'Houston', reading: 'HOW-stuhn' },
+    ];
+    expect(surfacesUsed('LIMA to Lima, by way of Climate Road', book, 'en')).toEqual(['Lima']);
+  });
+});
 
-describe('English line breaks', () => {
-  it('pause at " / " and never say "slash"', () => {
-    const c = compileSpeech('Maple Hollow / where the creek bends', [], { lang: 'en' });
-    expect(c.ssml).toBe('<speak>Maple Hollow <break time="300ms"/> where the creek bends</speak>');
-    expect(c.ssml.includes('/ ')).toBe(false);
+describe('isValidReading', () => {
+  it('takes kana for a Japanese deck and plain spelling for an English one', () => {
+    expect(isValidReading('ja', 'みなかみ')).toBe(true);
+    expect(isValidReading('ja', '水上')).toBe(false);
+    expect(isValidReading('en', 'HOW-stuhn')).toBe(true);
+    expect(isValidReading('en', 'haʊ')).toBe(false);
+    expect(isValidReading('en', ' ')).toBe(false);
   });
 });

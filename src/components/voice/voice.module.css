@@ -67,6 +67,13 @@
   text-decoration-thickness: 2px;
   text-underline-offset: 0.22em;
 }
+/* A name no dictionary has: the voice is guessing. */
+.guess {
+  text-decoration: underline dotted;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 0.24em;
+}
 .now {
   background: var(--ink) !important;
   color: var(--paper);

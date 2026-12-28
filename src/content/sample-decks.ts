@@ -3,11 +3,13 @@
 // and the names on the cards are pen names.
 
 import type { SceneId } from '@/components/art/scenes';
-import type { ReadingEntry } from '@/lib/ssml';
+import type { ReadingEntry } from '@/lib/reading-book';
+import type { Voice } from '@/lib/types';
 
 export type SampleCard = {
   letter: string;
   text: string;
+  /** Left out on the cards that say the lesson's name: that reading is what the visitor teaches. */
   yomi?: string;
   penName: string;
   scene: SceneId;
@@ -18,7 +20,7 @@ export type SampleDeck = {
   lang: 'ja' | 'en';
   title: string;
   place: string;
-  voice: 'Kazuha' | 'Ruth';
+  voice: Voice;
   readings: ReadingEntry[];
   /** The word the guided demo teaches: missing from `readings` until the visitor fixes it. */
   lesson: ReadingEntry & { heardAs: string };
@@ -30,20 +32,20 @@ export const KAZAMINE: SampleDeck = {
   lang: 'ja',
   title: '風峰町のかるた',
   place: '風峰町',
-  voice: 'Kazuha',
+  voice: 'aoi',
   readings: [
     { surface: '風峰', reading: 'かざみね' },
     { surface: '鷺ノ森', reading: 'さぎのもり' },
   ],
   lesson: { surface: '水上', reading: 'みなかみ', heardAs: 'すいじょう' },
   cards: [
-    { letter: 'み', text: '水上の 橋をわたれば 学校だ', yomi: 'みなかみの はしをわたれば がっこうだ', penName: 'めい', scene: 'bridge-school' },
+    { letter: 'み', text: '水上の 橋をわたれば 学校だ', penName: 'めい', scene: 'bridge-school' },
     { letter: 'か', text: '風峰の 丘でまわるよ 風車', yomi: 'かざみねの おかでまわるよ かざぐるま', penName: 'りく', scene: 'pinwheels' },
-    { letter: 'さ', text: '鷺ノ森 しろいさぎたち あさごはん', yomi: 'さぎのもり しろいさぎたち あさごはん', penName: 'あおい', scene: 'herons' },
+    { letter: 'さ', text: '鷺ノ森 白いサギたち 朝ごはん', yomi: 'さぎのもり しろいさぎたち あさごはん', penName: 'あおい', scene: 'herons' },
     { letter: 'ま', text: '祭りの夜 ちょうちんゆれる 宮の坂', yomi: 'まつりのよ ちょうちんゆれる みやのさか', penName: 'ゆうと', scene: 'lanterns' },
     { letter: 'え', text: '駅前の パンのにおいで めをさます', yomi: 'えきまえの ぱんのにおいで めをさます', penName: 'こはる', scene: 'station-bakery' },
-    { letter: 'あ', text: 'あゆはねる 水上川の なつのあさ', yomi: 'あゆはねる みなかみがわの なつのあさ', penName: 'そうた', scene: 'ayu' },
-    { letter: 'ゆ', text: 'ゆきの日は 水上山が まっしろだ', yomi: 'ゆきのひは みなかみやまが まっしろだ', penName: 'ひなた', scene: 'snow-mountain' },
+    { letter: 'あ', text: 'あゆ跳ねる 水上川の 夏の朝', penName: 'そうた', scene: 'ayu' },
+    { letter: 'ゆ', text: '雪の日は 水上山が まっしろだ', penName: 'ひなた', scene: 'snow-mountain' },
     { letter: 'た', text: '田んぼみち かえるのこえが ついてくる', yomi: 'たんぼみち かえるのこえが ついてくる', penName: 'れん', scene: 'paddies' },
     { letter: 'ふ', text: 'ふるい井戸 いまもつめたい 寺の水', yomi: 'ふるいいど いまもつめたい てらのみず', penName: 'つむぎ', scene: 'temple-well' },
   ],
@@ -54,9 +56,9 @@ export const MAPLE_HOLLOW: SampleDeck = {
   lang: 'en',
   title: 'The Maple Hollow Deck',
   place: 'Maple Hollow',
-  voice: 'Ruth',
+  voice: 'martha',
   readings: [{ surface: 'Cairo', reading: 'Kay ro' }],
-  lesson: { surface: 'Houston', reading: 'How stun', heardAs: 'Hyoo stun' },
+  lesson: { surface: 'Houston', reading: 'How stun', heardAs: 'HYOO-stuhn' },
   cards: [
     { letter: 'H', text: 'Houston Street at dawn / the bakery’s lights come on / warm bread on the air', penName: 'Mia', scene: 'dawn-street' },
     { letter: 'B', text: 'Bells at twelve o’clock / from the old brick hall they ring / over Houston Street', penName: 'Leo', scene: 'bell-hall' },

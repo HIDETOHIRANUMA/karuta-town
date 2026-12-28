@@ -4,10 +4,9 @@
 // real backend exists (KT_FAKE_BACKEND=1). It keeps the same rules the database keeps, in the
 // small: one author per letter, a per-writer cap, approval by the owner only.
 
-import { timingClip } from '@/content/demo-clips';
 import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
 import { LETTER_SETS } from '@/lib/kana';
-import { usesSurface, type Lang } from '@/lib/ssml';
+import type { Lang } from '@/lib/reading-book';
 import type { Card, Deck, Member, Reading } from '@/lib/types';
 import { ApiError, type Api, type DeckWithRole, type GuestLogin, type Me, type NewSeat, type Seat } from './api';
 
@@ -23,7 +22,7 @@ type State = {
   photos: Record<string, string>;
 };
 
-const KEY = 'kt_fake_state_v1';
+const KEY = 'kt_fake_state_v2';
 let n = 0;
 const id = (p: string) => `${p}-${Date.now().toString(36)}-${(n++).toString(36)}`;
 // The same alphabet as the server's seat codes (no 0/o, 1/l/i), so screenshots look like the real thing.
@@ -75,9 +74,8 @@ function seedDeck(st: State, sample: SampleDeck, ownerId: string, ownerName: str
       written_at: now(),
       // The last two wait for the teacher, so the review page has something on it.
       approved_at: i < sample.cards.length - 2 ? now() : null,
-      image_key: null,
-      image_state: 'none',
-      image_labels: [],
+      photo_id: null,
+      photo_state: 'none',
       updated_at: now(),
     });
   });
@@ -85,7 +83,7 @@ function seedDeck(st: State, sample: SampleDeck, ownerId: string, ownerName: str
     const uid = writer(e.who);
     st.cards.push({
       id: uuidish(), deck_id: deckId, letter: e.letter, author_id: uid, pen_name: e.who, text: e.text ?? '', yomi: '',
-      written_at: e.text ? now() : null, approved_at: null, image_key: null, image_state: 'none', image_labels: [], updated_at: now(),
+      written_at: e.text ? now() : null, approved_at: null, photo_id: null, photo_state: 'none', updated_at: now(),
     });
   }
   sample.readings.forEach((r) => st.readings.push({ id: uuidish(), deck_id: deckId, surface: r.surface, reading: r.reading, added_by: ownerId }));
@@ -238,7 +236,7 @@ export function createFakeApi(): Api {
       if (!owner && held >= d.cards_per_writer) throw new ApiError('limit');
       const card: Card = {
         id: uuidish(), deck_id: deckId, letter, author_id: meId(), pen_name: null, text: '', yomi: '',
-        written_at: null, approved_at: null, image_key: null, image_state: 'none', image_labels: [], updated_at: now(),
+        written_at: null, approved_at: null, photo_id: null, photo_state: 'none', updated_at: now(),
       };
       st.cards.push(card);
       save();
@@ -273,7 +271,7 @@ export function createFakeApi(): Api {
     async decidePhoto(cardId, ok) {
       const c = cardOf(cardId);
       if (!isOwner(c.deck_id)) throw new ApiError('not-member');
-      c.image_state = ok ? 'approved' : 'rejected';
+      c.photo_state = ok ? 'approved' : 'rejected';
       save();
     },
 
@@ -298,13 +296,17 @@ export function createFakeApi(): Api {
     },
 
     async voice(deckId, input) {
-      await wait(350);
       const d = deckOf(deckId);
-      const text = input.cardId ? cardOf(input.cardId).text : input.text ?? '';
-      const book = st.readings.filter((r) => r.deck_id === deckId);
-      const applied = book.filter((r) => usesSurface(text, r.surface, d.lang as Lang)).map((r) => r.surface);
-      const key = `fake:${text}:${applied.map((s) => book.find((r) => r.surface === s)?.reading).join('|')}`;
-      return { ...timingClip(key, text, d.lang as Lang), applied };
+      const { text, yomi } = input.cardId ? cardOf(input.cardId) : { text: input.text ?? '', yomi: input.yomi };
+      const readings = st.readings.filter((r) => r.deck_id === deckId).map(({ surface, reading }) => ({ surface, reading }));
+      // The reader needs no backend, so the stand-in speaks for real.
+      const res = await fetch('/api/demo/voice', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ deck: d.lang === 'ja' ? 'kazamine' : 'maple-hollow', readings, card: { text, yomi, voice: d.voice, pace: d.pace } }),
+      });
+      if (!res.ok) throw new ApiError('unknown', String(res.status));
+      return res.json();
     },
     async photoUrls(deckId) {
       deckOf(deckId);
@@ -314,10 +316,9 @@ export function createFakeApi(): Api {
       await wait(600);
       const c = cardOf(cardId);
       st.photos[cardId] = URL.createObjectURL(jpeg);
-      c.image_state = 'ready';
-      c.image_key = `fake/${cardId}`;
+      c.photo_state = 'waiting';
+      c.photo_id = uuidish();
       save();
-      return { state: 'ready', labels: [] };
     },
 
     async seats(deckId) {

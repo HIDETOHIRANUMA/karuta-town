@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { segmentReadings, type Lang, type ReadingEntry } from '@/lib/ssml';
+import { segmentReadings, type Lang, type ReadingEntry } from '@/lib/reading-book';
 import type { CardFace } from '@/lib/types';
 import styles from './cards.module.css';
 

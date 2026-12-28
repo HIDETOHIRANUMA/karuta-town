@@ -32,15 +32,6 @@
   margin: 0;
   font-weight: 700;
 }
-.flag {
-  margin: 0;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fbefd9;
-  color: var(--warn);
-  font-weight: 700;
-  font-size: 0.875rem;
-}
 .buttons {
   display: flex;
   flex-wrap: wrap;

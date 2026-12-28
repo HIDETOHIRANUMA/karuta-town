@@ -4,12 +4,12 @@
 
 import { firstLetter, syllableGroups } from './english';
 import { firstKana, isHiragana, isKanaOnly, rhythmOf, toHiragana, type Rhythm } from './kana';
-import type { Lang } from './ssml';
+import type { Lang } from './reading-book';
 
 /** A Japanese verse is short in characters; an English one needs about half as many again. */
 export const MAX_CARD_TEXT = { ja: 60, en: 90 } as const;
 
-export type CardProblem = 'empty' | 'too-long' | 'first-sound' | 'needs-yomi';
+export type CardProblem = 'empty' | 'too-long' | 'first-sound' | 'needs-yomi' | 'voice-starts';
 
 export type CardCheck = {
   rhythm: Rhythm | null;
@@ -19,7 +19,12 @@ export type CardCheck = {
   problems: CardProblem[];
 };
 
-export function checkCard(input: { lang: Lang; letter: string; text: string; yomi?: string }): CardCheck {
+/**
+ * `heard` is the card in kana as the voice reads it. When the author has written no reading, the
+ * rhythm is counted from it, and the oldest rule of karuta, that the み card starts with み,
+ * catches a voice that reads the town's name wrong.
+ */
+export function checkCard(input: { lang: Lang; letter: string; text: string; yomi?: string; heard?: string | null }): CardCheck {
   const text = input.text.trim();
   const yomi = (input.yomi ?? '').trim();
   const problems: CardProblem[] = [];
@@ -34,7 +39,8 @@ export function checkCard(input: { lang: Lang; letter: string; text: string; yom
 
   // Japanese: the sound comes from the reading when there is one, else from a kana-only card.
   const sound = yomi || (isKanaOnly(text) ? text : '');
-  const rhythm = sound ? rhythmOf(sound) : null;
+  const heard = sound ? '' : (input.heard ?? '').trim();
+  const rhythm = sound || heard ? rhythmOf(sound || heard) : null;
   let startsWith: string | null = null;
   if (sound) {
     startsWith = firstKana(sound);
@@ -42,8 +48,13 @@ export function checkCard(input: { lang: Lang; letter: string; text: string; yom
     const first = toHiragana([...text][0] ?? '');
     if (isHiragana(first)) startsWith = firstKana(first);
   }
-  if (text && !sound && !startsWith) problems.push('needs-yomi');
-  if (startsWith && startsWith !== input.letter) problems.push('first-sound');
+  if (!sound && !startsWith && heard) {
+    startsWith = firstKana(heard);
+    if (startsWith && startsWith !== input.letter) problems.push('voice-starts');
+  } else {
+    if (text && !sound && !startsWith) problems.push('needs-yomi');
+    if (startsWith && startsWith !== input.letter) problems.push('first-sound');
+  }
   return { rhythm, syllables: null, startsWith, problems };
 }
 

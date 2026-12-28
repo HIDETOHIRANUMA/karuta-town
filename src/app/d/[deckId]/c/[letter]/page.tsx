@@ -10,11 +10,12 @@ import { CardVoice } from '@/components/voice/CardVoice';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { checkCard, isPublishable, MAX_CARD_TEXT } from '@/lib/card-check';
 import { ApiError } from '@/lib/client/api';
+import { canSpeakOnDevice, deviceClip } from '@/lib/client/device-voice';
 import { toUploadJpeg } from '@/lib/client/photo';
 import { playSfx } from '@/lib/client/sfx';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
-import { usesSurface, type ReadingEntry } from '@/lib/ssml';
+import { usesSurface, type ReadingEntry } from '@/lib/reading-book';
 import styles from './editor.module.css';
 
 function decodeLetter(raw: string | string[] | undefined): string {
@@ -44,7 +45,8 @@ export default function CardEditorPage() {
   const [savedAt, setSavedAt] = useState<number | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [now, setNow] = useState<{ start: number; end: number } | null>(null);
-  const [photoState, setPhotoState] = useState<'idle' | 'uploading' | 'checking' | 'flagged' | 'ready' | 'error'>('idle');
+  const [heard, setHeard] = useState<string | null>(null);
+  const [photoState, setPhotoState] = useState<'idle' | 'uploading' | 'sent' | 'error'>('idle');
   const [localPhoto, setLocalPhoto] = useState<string | null>(null);
   const loadedFor = useRef<string | null>(null);
 
@@ -58,11 +60,21 @@ export default function CardEditorPage() {
   }, [card, me]);
 
   const book: ReadingEntry[] = useMemo(() => readings.map((r) => ({ surface: r.surface, reading: r.reading })), [readings]);
-  const check = checkCard({ lang, letter, text, yomi });
+  const check = checkCard({ lang, letter, text, yomi, heard });
   const dirty = !!card && (text !== card.text || yomi !== card.yomi || (penName || null) !== (card.pen_name || null));
   const canSave = canEdit && dirty && isPublishable(check) && !saving;
 
-  const getClip = useCallback(async (words: string) => api.voice(deckId, { text: words }), [api, deckId]);
+  const getClip = useCallback(
+    async (words: string, entries: ReadingEntry[], kana: string) => {
+      try {
+        return await api.voice(deckId, { text: words, yomi: kana });
+      } catch (e) {
+        if (!canSpeakOnDevice()) throw new Error(errorText(t, e));
+        return deviceClip(words, entries, lang);
+      }
+    },
+    [api, deckId, lang, t],
+  );
   const teach = useCallback(
     async (surface: string, reading: string) => {
       try {
@@ -122,9 +134,8 @@ export default function CardEditorPage() {
     try {
       const jpeg = await toUploadJpeg(file);
       setLocalPhoto(URL.createObjectURL(jpeg));
-      setPhotoState('checking');
-      const out = await api.uploadPhoto(card.id, jpeg);
-      setPhotoState(out.state === 'flagged' ? 'flagged' : 'ready');
+      await api.uploadPhoto(card.id, jpeg);
+      setPhotoState('sent');
       await refresh();
     } catch (e) {
       setPhotoState('error');
@@ -184,13 +195,13 @@ export default function CardEditorPage() {
                   <small>{t('card.yomiHint')}</small>
                 </label>
               )}
-              <RhythmMeter lang={lang} letter={letter} text={text} yomi={yomi} />
+              <RhythmMeter lang={lang} letter={letter} text={text} yomi={yomi} heard={heard} />
               {check.problems.filter((p) => p !== 'empty').length > 0 && (
                 <ul className={styles.problems}>
                   {check.problems
                     .filter((p) => p !== 'empty')
                     .map((p) => (
-                      <li key={p}>{t(`card.problem.${p}`, { letter, max: MAX_CARD_TEXT[lang] })}</li>
+                      <li key={p}>{t(`card.problem.${p}`, { letter, max: MAX_CARD_TEXT[lang], heard: check.startsWith ?? '' })}</li>
                     ))}
                 </ul>
               )}
@@ -202,11 +213,13 @@ export default function CardEditorPage() {
               <CardVoice
                 lang={lang}
                 text={canEdit ? text.trim() || card.text : card.text}
+                yomi={canEdit ? yomi.trim() : card.yomi}
                 readings={book}
                 getClip={getClip}
                 onTeach={teach}
                 othersUsing={others}
                 onNow={setNow}
+                onHeard={setHeard}
               />
             </div>
           )}
@@ -224,15 +237,7 @@ export default function CardEditorPage() {
                   <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => onPhoto(e.target.files?.[0])} />
                 </label>
                 <span className={styles.photoNote}>
-                  {photoState === 'uploading'
-                    ? t('photo.uploading')
-                    : photoState === 'checking'
-                      ? t('photo.checking')
-                      : photoState === 'flagged' || card.image_state === 'flagged'
-                        ? t('photo.flagged')
-                        : photoState === 'ready'
-                          ? t('photo.ready')
-                          : t('photo.privacy')}
+                  {photoState === 'uploading' ? t('photo.uploading') : photoState === 'sent' ? t('photo.ready') : t('photo.privacy')}
                 </span>
               </div>
 

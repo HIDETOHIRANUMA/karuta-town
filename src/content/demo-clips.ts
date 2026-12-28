@@ -1,32 +1,21 @@
-// Voice clips for the landing-page demo: made once with Amazon Polly by
-// scripts/make-demo-clips.ts and served as static files, so the demo never wakes the backend.
+// The front page's lesson, ready to play: the first card of each sample town before and after
+// the visitor teaches it one name. Made by npm run demo:clips with the same reader that voices
+// every other card, and served as files, so most visits never wake the server.
 
 import type { Clip } from '@/components/voice/useClipPlayer';
+import type { ReadingEntry } from '@/lib/reading-book';
+import type { SampleDeck } from './sample-decks';
 import generated from './demo-clips.json';
 
 const CLIPS = generated as Record<string, Clip>;
 
-export function demoClipKey(deck: string, letter: string, fixed: boolean): string {
-  return `${deck}:${letter}:${fixed ? 'fixed' : 'raw'}`;
-}
+export const demoClipName = (deck: SampleDeck, taught: boolean) => `${deck.key}:${taught ? 'after' : 'before'}`;
 
-/** Word timings without audio, used only until the real clips are made (and by the fake backend). */
-export function timingClip(key: string, text: string, lang: 'ja' | 'en'): Clip {
-  const seg = new Intl.Segmenter(lang, { granularity: 'word' });
-  const spans: Clip['spans'] = [];
-  let t = 80;
-  for (const s of seg.segment(text)) {
-    if (!s.isWordLike) {
-      if (/\s/.test(s.segment)) t += lang === 'ja' ? 260 : 180;
-      continue;
-    }
-    spans.push({ start: s.index, end: s.index + s.segment.length, timeMs: t, text: s.segment });
-    t += (lang === 'ja' ? 150 : 90) * [...s.segment].length + 120;
-  }
-  return { key, url: null, spans, durationMs: t + 200 };
-}
-
-export function demoClip(deck: string, letter: string, fixed: boolean, text: string, lang: 'ja' | 'en'): Clip {
-  const key = demoClipKey(deck, letter, fixed);
-  return CLIPS[key] ?? timingClip(key, text, lang);
+/** The clip made ahead for this reading book, or null when the visitor taught something else. */
+export function demoClip(deck: SampleDeck, book: ReadingEntry[]): Clip | null {
+  const added = book.filter((r) => !deck.readings.includes(r));
+  if (!added.length) return CLIPS[demoClipName(deck, false)] ?? null;
+  const { surface, reading } = deck.lesson;
+  const lesson = added.length === 1 && book.length === deck.readings.length + 1 && added[0].surface === surface && added[0].reading === reading;
+  return lesson ? (CLIPS[demoClipName(deck, true)] ?? null) : null;
 }

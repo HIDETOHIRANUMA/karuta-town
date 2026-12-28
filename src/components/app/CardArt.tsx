@@ -3,13 +3,13 @@
 import { Art } from '@/components/art/scenes';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
 import { sampleSceneFor } from '@/content/sample-decks';
-import type { ReadingEntry } from '@/lib/ssml';
+import type { ReadingEntry } from '@/lib/reading-book';
 import type { Card, Deck } from '@/lib/types';
 
 /** What goes on a picture card: the card's photo, or in a sandbox deck the sample paper cut. */
 export function pictureFor(deck: Deck, card: Card | undefined, photos: Record<string, string>) {
   if (!card) return { photoUrl: null, art: null };
-  const photoUrl = photos[card.id] && card.image_state !== 'rejected' ? photos[card.id] : null;
+  const photoUrl = photos[card.id] && card.photo_state !== 'rejected' ? photos[card.id] : null;
   if (photoUrl) return { photoUrl, art: null };
   const scene = deck.is_sandbox ? sampleSceneFor(deck.lang, card.letter, card.text) : null;
   return { photoUrl: null, art: scene ? <Art id={scene} /> : null };

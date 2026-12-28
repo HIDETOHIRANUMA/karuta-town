@@ -30,7 +30,7 @@ export default function PrintPage() {
     <ReadingCard key={c.id} lang={deck!.lang} letter={c.letter} text={c.text} readings={book} author={c.pen_name || nameOf(c.author_id)} face={deck!.card_face} flat />
   );
   // Only photos the owner has approved go to print.
-  const printable = Object.fromEntries(Object.entries(photos).filter(([id]) => cards.find((c) => c.id === id)?.image_state === 'approved'));
+  const printable = Object.fromEntries(Object.entries(photos).filter(([id]) => cards.find((c) => c.id === id)?.photo_state === 'approved'));
   const picture = (c: Card) => {
     const pic = pictureFor(deck!, c, printable);
     return <PictureCard key={c.id} lang={deck!.lang} letter={c.letter} photoUrl={pic.photoUrl} art={pic.art} face={deck!.card_face} flat />;

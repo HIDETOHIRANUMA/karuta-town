@@ -5,10 +5,11 @@ import { pictureFor } from "@/components/app/CardArt";
 import { useDeck } from "@/components/app/DeckProvider";
 import { PictureCard, ReadingCard } from "@/components/card/Cards";
 import { useClipPlayer, type Clip } from "@/components/voice/useClipPlayer";
+import { canSpeakOnDevice, deviceClip } from "@/lib/client/device-voice";
 import { playSfx, setSfxOn, sfxOn } from "@/lib/client/sfx";
 import { errorText, useApi } from "@/lib/client/use-api";
 import { useT } from "@/lib/i18n/client";
-import { spanAt } from "@/lib/speechmarks";
+import { spanAt } from "@/lib/word-spans";
 import type { Card } from "@/lib/types";
 import styles from "@/components/app/pages.module.css";
 import own from "./play.module.css";
@@ -58,7 +59,7 @@ async function prepare(
       onEach();
     }
   }
-  await Promise.all([worker(), worker(), worker(), worker()]);
+  await Promise.all([worker(), worker(), worker()]);
   return { clips, pictures };
 }
 
@@ -109,9 +110,13 @@ export default function PlayPage() {
     try {
       const out = await prepare(
         approved,
-        (c) => api.voice(deckId, { cardId: c.id }),
+        (c) =>
+          api.voice(deckId, { cardId: c.id }).catch((e) => {
+            if (!canSpeakOnDevice()) throw e;
+            return deviceClip(c.text, book, deck!.lang);
+          }),
         // Only photos the teacher approved, as on the print sheets.
-        (c) => (c.image_state === 'approved' ? (photos[c.id] ?? null) : null),
+        (c) => (c.photo_state === 'approved' ? (photos[c.id] ?? null) : null),
         () => setDone((n) => n + 1),
       );
       setReady(out);
@@ -251,7 +256,7 @@ export default function PlayPage() {
           <figure className={own.spread} aria-hidden>
             {approved.slice(0, 8).map((c, i) => {
               // Only photos the teacher approved, as in the game itself.
-              const p = pictureFor(deck!, c, c.image_state === "approved" ? photos : {});
+              const p = pictureFor(deck!, c, c.photo_state === "approved" ? photos : {});
               return (
                 <div
                   key={c.id}

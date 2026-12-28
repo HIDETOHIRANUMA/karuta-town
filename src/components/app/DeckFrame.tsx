@@ -47,7 +47,7 @@ export function DeckFrame({ children }: { children: ReactNode }) {
 
   const total = LETTER_SETS[deck.letter_set].length;
   const written = cards.filter((c) => c.text.trim()).length;
-  const waiting = cards.filter((c) => c.text.trim() && !c.approved_at).length + cards.filter((c) => c.image_state === 'ready' || c.image_state === 'flagged').length;
+  const waiting = cards.filter((c) => c.text.trim() && !c.approved_at).length + cards.filter((c) => c.photo_state === 'waiting').length;
   const base = `/d/${deckId}`;
   const tabs: Tab[] = [
     { href: base, label: t('deck.board') },

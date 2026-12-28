@@ -3,7 +3,7 @@
 // for design work and for tests of the pages.
 
 import type { Clip } from '@/components/voice/useClipPlayer';
-import type { Lang } from '@/lib/ssml';
+import type { Lang } from '@/lib/reading-book';
 import type { Card, Deck, Member, Reading, Voice } from '@/lib/types';
 
 export type Me = { id: string; name: string; email: string | null; guest: boolean };
@@ -59,9 +59,9 @@ export interface Api {
   teach(deckId: string, surface: string, reading: string): Promise<Reading>;
   removeReading(id: string): Promise<void>;
 
-  voice(deckId: string, input: { cardId?: string; text?: string }): Promise<Clip & { applied: string[] }>;
+  voice(deckId: string, input: { cardId?: string; text?: string; yomi?: string }): Promise<Clip>;
   photoUrls(deckId: string): Promise<Record<string, string>>;
-  uploadPhoto(cardId: string, jpeg: Blob): Promise<{ state: string; labels: string[] }>;
+  uploadPhoto(cardId: string, jpeg: Blob): Promise<void>;
 
   seats(deckId: string): Promise<Seat[]>;
   makeSeats(deckId: string, names: string[]): Promise<NewSeat[]>;

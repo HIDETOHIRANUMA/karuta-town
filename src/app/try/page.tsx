@@ -6,7 +6,7 @@ import { AppHeader } from '@/components/app/AppHeader';
 import { ApiError } from '@/lib/client/api';
 import { errorText, useApi } from '@/lib/client/use-api';
 import { useT } from '@/lib/i18n/client';
-import type { Lang } from '@/lib/ssml';
+import type { Lang } from '@/lib/reading-book';
 import styles from '@/components/app/auth.module.css';
 
 export default function TryPage() {

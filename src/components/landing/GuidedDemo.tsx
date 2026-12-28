@@ -5,10 +5,12 @@ import { Art } from '@/components/art/scenes';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
 import { CardVoice } from '@/components/voice/CardVoice';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
+import type { Clip } from '@/components/voice/useClipPlayer';
 import { demoClip } from '@/content/demo-clips';
 import { KAZAMINE, MAPLE_HOLLOW, type SampleDeck } from '@/content/sample-decks';
+import { canSpeakOnDevice, deviceClip } from '@/lib/client/device-voice';
 import { useLang } from '@/lib/i18n/client';
-import { usesSurface, type ReadingEntry } from '@/lib/ssml';
+import { usesSurface, type ReadingEntry } from '@/lib/reading-book';
 import styles from './landing.module.css';
 
 type Step = 'listen' | 'pick' | 'teach' | 'done';
@@ -39,14 +41,26 @@ function DemoDeck({ deck, steps, lede, onReset, resetLabel }: { deck: SampleDeck
   const [book, setBook] = useState<ReadingEntry[]>(deck.readings);
   const [now, setNow] = useState<{ start: number; end: number } | null>(null);
   const [step, setStep] = useState<Step>('listen');
-  const fixed = book.some((r) => r.surface === deck.lesson.surface);
+  const [heard, setHeard] = useState<string | null>(null);
 
+  // The lesson, before and after, plays from two files made ahead. Any other spelling a
+  // visitor teaches is voiced for real, on the spot.
   const getClip = useCallback(
-    async (text: string) => demoClip(deck.key, card.letter, fixed, text, deck.lang),
-    [deck.key, deck.lang, card.letter, fixed],
+    async (text: string, readings: ReadingEntry[]): Promise<Clip> => {
+      const ready = demoClip(deck, readings);
+      if (ready) return ready;
+      try {
+        const res = await fetch('/api/demo/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ deck: deck.key, readings }) });
+        if (!res.ok) throw new Error(t('voice.error'));
+        return await res.json();
+      } catch (e) {
+        if (!canSpeakOnDevice()) throw e;
+        return deviceClip(text, readings, deck.lang);
+      }
+    },
+    [deck, t],
   );
   const teach = useCallback(async (surface: string, reading: string) => {
-    // The demo knows one lesson; any other reading is still kept, it just has no recording.
     setBook((b) => [...b.filter((r) => r.surface !== surface), { surface, reading }]);
   }, []);
   const others = useCallback((surface: string) => deck.cards.slice(1).filter((c) => usesSurface(c.text, surface, deck.lang)).length, [deck]);
@@ -78,12 +92,13 @@ function DemoDeck({ deck, steps, lede, onReset, resetLabel }: { deck: SampleDeck
           onTeach={teach}
           othersUsing={others}
           onNow={setNow}
+          onHeard={setHeard}
           suggestion={suggestion}
           onStep={setStep}
           hideHint
         />
         <div className={styles.demoFoot}>
-          <RhythmMeter lang={deck.lang} letter={card.letter} text={card.text} yomi={card.yomi} />
+          <RhythmMeter lang={deck.lang} letter={card.letter} text={card.text} yomi={card.yomi} heard={heard} />
           {step === 'done' ? (
             <button type="button" className="btn btn-small btn-quiet" onClick={onReset}>
               {resetLabel}

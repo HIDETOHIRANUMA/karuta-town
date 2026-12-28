@@ -6,7 +6,7 @@
 --   * a writer holds at most cards_per_writer cards     cards_guard trigger, serialised per writer
 --   * only members see a deck, its cards and readings   RLS through private.my_deck_ids()
 --   * only the deck's owner approves cards and photos   column grants + cards_guard
---   * photo state and moderation labels are set by the server only (service role)
+--   * a photo is put on a card by the server only (service role), and waits for the owner
 
 create schema if not exists private;
 grant usage on schema private to authenticated;
@@ -21,8 +21,7 @@ create table public.decks (
   place            text not null default '' check (char_length(place) <= 60),
   lang             text not null default 'ja' check (lang in ('ja', 'en')),
   letter_set       text not null default 'kana44' check (letter_set in ('kana44', 'az26')),
-  voice            text not null default 'Kazuha'
-                   check (voice in ('Kazuha', 'Takumi', 'Tomoko', 'Joanna', 'Matthew', 'Ruth', 'Stephen', 'Danielle', 'Gregory')),
+  voice            text not null,
   pace             text not null default 'slow' check (pace in ('normal', 'slow')),
   card_face        text not null default 'mincho' check (card_face in ('mincho', 'kyokasho')),
   cards_per_writer smallint not null default 2 check (cards_per_writer between 1 and 44),
@@ -31,7 +30,8 @@ create table public.decks (
   share_slug       text unique check (share_slug ~ '^[0-9a-f]{16}$'),
   is_sandbox       boolean not null default false,
   created_at       timestamptz not null default now(),
-  check ((lang = 'ja' and letter_set = 'kana44') or (lang = 'en' and letter_set = 'az26'))
+  check ((lang = 'ja' and letter_set = 'kana44' and voice in ('aoi', 'yuki', 'haruto'))
+      or (lang = 'en' and letter_set = 'az26' and voice in ('martha', 'iris', 'edith', 'vincent', 'danny')))
 );
 create index decks_owner_idx on public.decks (owner_id);
 create index decks_sandbox_idx on public.decks (created_at) where is_sandbox;
@@ -141,10 +141,8 @@ create table public.cards (
   yomi         text not null default '' check (char_length(yomi) <= 60),
   written_at   timestamptz,
   approved_at  timestamptz,
-  image_key    text check (image_key ~ '^decks/[0-9a-f-]{36}/cards/[0-9a-f-]{36}/[0-9a-f]{32}\.jpg$'),
-  image_state  text not null default 'none'
-               check (image_state in ('none', 'checking', 'flagged', 'ready', 'approved', 'rejected')),
-  image_labels text[] not null default '{}',
+  photo_id     uuid,
+  photo_state  text not null default 'none' check (photo_state in ('none', 'waiting', 'approved', 'rejected')),
   created_at   timestamptz not null default now(),
   updated_at   timestamptz not null default now(),
   unique (deck_id, letter)
@@ -165,7 +163,7 @@ begin
   if not found then
     raise exception 'deck not found' using errcode = '23503';
   end if;
-  -- uid is null for the server (service role), which moderates photos and seeds sandbox decks.
+  -- uid is null for the server (service role), which saves photos and seeds sandbox decks.
   is_owner := uid is not null and uid = d.owner_id;
 
   if d.letter_set = 'kana44' and char_length(new.text) > 60 then
@@ -187,9 +185,8 @@ begin
         raise exception 'you already hold % cards in this deck', held using errcode = '23514';
       end if;
       new.approved_at := null;
-      new.image_key := null;
-      new.image_state := 'none';
-      new.image_labels := '{}';
+      new.photo_id := null;
+      new.photo_state := 'none';
     end if;
   else
     if new.deck_id <> old.deck_id or new.letter <> old.letter or new.author_id <> old.author_id then
@@ -197,9 +194,8 @@ begin
     end if;
     if uid is not null and not is_owner then
       if new.approved_at is distinct from old.approved_at
-         or new.image_state is distinct from old.image_state
-         or new.image_labels is distinct from old.image_labels
-         or new.image_key is distinct from old.image_key then
+         or new.photo_state is distinct from old.photo_state
+         or new.photo_id is distinct from old.photo_id then
         raise exception 'only the deck owner can change this' using errcode = '42501';
       end if;
       -- An edit after approval sends the card back to the owner.
@@ -207,8 +203,8 @@ begin
         new.approved_at := null;
       end if;
     end if;
-    if uid is not null and is_owner and new.image_state is distinct from old.image_state
-       and new.image_state not in ('approved', 'rejected') then
+    if uid is not null and is_owner and new.photo_state is distinct from old.photo_state
+       and (new.photo_state not in ('approved', 'rejected') or old.photo_id is null) then
       raise exception 'the owner approves or rejects a photo; the server sets the rest' using errcode = '42501';
     end if;
   end if;
@@ -240,7 +236,7 @@ create policy cards_delete_owner on public.cards for delete to authenticated
   using (deck_id in (select private.my_owned_deck_ids()));
 grant select on public.cards to authenticated;
 grant insert (deck_id, letter, text, yomi, pen_name) on public.cards to authenticated;
-grant update (text, yomi, pen_name, approved_at, image_state) on public.cards to authenticated;
+grant update (text, yomi, pen_name, approved_at, photo_state) on public.cards to authenticated;
 grant delete on public.cards to authenticated;
 
 -- ---------------------------------------------------------------------------
@@ -345,42 +341,60 @@ grant update (code_hash) on public.deck_invites to authenticated;
 grant delete on public.deck_invites to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Server-only bookkeeping: voiced clips (to measure Polly use) and daily limits.
--- RLS on, no policies, no grants: only the server's service role reaches them.
+-- photos and voice_clips: files the server keeps as base64, because the Data API speaks JSON.
+-- usage_counters: what the server counts against its allowances.
+-- RLS on, no policies, no grants to users: only the server's service role reaches these. It
+-- hands out a signed link to a photo, and a clip by the hash of its sounds.
 -- ---------------------------------------------------------------------------
-create table public.voice_clips (
-  key        text primary key check (key ~ '^[0-9a-f]{64}$'),
-  voice      text not null,
-  -- Characters Polly billed for the clip: the audio and the speech marks requests together.
-  chars      integer not null check (chars >= 0),
+create table public.photos (
+  id         uuid primary key default gen_random_uuid(),
+  -- One photo per card; it goes when the card goes. The server has stripped it of everything
+  -- but the picture (no place, time or camera).
+  card_id    uuid not null unique references public.cards(id) on delete cascade,
+  jpeg       text not null check (char_length(jpeg) between 200 and 540000),
   created_at timestamptz not null default now()
 );
+alter table public.photos enable row level security;
+
+create table public.voice_clips (
+  -- SHA-256 of the voice, the pace and the sounds, so a clip is made once per way of saying it.
+  key         text primary key check (key ~ '^[0-9a-f]{64}$'),
+  voice       text not null,
+  audio       text not null check (char_length(audio) <= 600000),
+  -- When each sound starts, in milliseconds: the word highlight comes from here.
+  starts_ms   integer[] not null,
+  duration_ms integer not null check (duration_ms > 0),
+  -- Processor time it took to voice.
+  cpu_ms      integer not null check (cpu_ms >= 0),
+  created_at  timestamptz not null default now()
+);
+create index voice_clips_created_idx on public.voice_clips (created_at);
 alter table public.voice_clips enable row level security;
 
 create table public.usage_counters (
   subject text not null,
-  kind    text not null check (kind in ('voice', 'photo', 'sandbox', 'join')),
+  kind    text not null check (kind in ('voice', 'voice-ms', 'photo', 'sandbox', 'join')),
   period  text not null,
   count   integer not null default 0,
   primary key (subject, kind, period)
 );
 alter table public.usage_counters enable row level security;
-grant all on public.voice_clips, public.usage_counters to service_role;
+grant select, insert, update, delete on public.photos, public.voice_clips, public.usage_counters to service_role;
 
--- Count one use and say whether it is still within the allowance for the period (a day
--- or a month, as the caller names it). One statement, so two requests at the same moment
--- can't both slip under the limit. Server only.
-create function public.bump_usage(p_subject text, p_kind text, p_period text, p_max integer)
+-- Add to a count and say whether it is still within the allowance for the period (a day or a
+-- month, as the caller names it). One statement, so two requests at the same moment can't both
+-- slip under the limit. Server only.
+create function public.bump_usage(p_subject text, p_kind text, p_period text, p_max integer, p_by integer default 1)
   returns boolean
   language sql volatile security invoker set search_path = ''
 as $$
   insert into public.usage_counters as u (subject, kind, period, count)
-  values (p_subject, p_kind, p_period, 1)
-  on conflict (subject, kind, period) do update set count = u.count + 1
+  values (p_subject, p_kind, p_period, p_by)
+  on conflict (subject, kind, period) do update set count = u.count + excluded.count
   returning count <= p_max
 $$;
-revoke execute on function public.bump_usage(text, text, text, integer) from public;
-grant execute on function public.bump_usage(text, text, text, integer) to service_role;
+revoke execute on function public.bump_usage(text, text, text, integer, integer) from public;
+grant execute on function public.bump_usage(text, text, text, integer, integer) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- create_deck: the deck and its owner's member row in one transaction, as the caller.
@@ -406,7 +420,7 @@ grant execute on function public.create_deck(text, text, text, text, text) to au
 
 -- ---------------------------------------------------------------------------
 -- The server (service_role) skips RLS but, like every role here, holds only the grants it is
--- given: it seeds sandbox decks, adds seat members, moderates photos and deletes decks.
+-- given: it seeds sandbox decks, adds seat members, saves photos and deletes decks.
 -- cards_guard runs as the caller and calls private.letters_of, so the server needs that too.
 -- ---------------------------------------------------------------------------
 grant usage on schema private to service_role;

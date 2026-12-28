@@ -4,19 +4,27 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Art } from '@/components/art/scenes';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
 import { useClipPlayer, type Clip } from '@/components/voice/useClipPlayer';
-import { timingClip } from '@/content/demo-clips';
 import { sampleSceneFor } from '@/content/sample-decks';
+import { canSpeakOnDevice, deviceClip } from '@/lib/client/device-voice';
 import { useT } from '@/lib/i18n/client';
 import { LETTER_SETS } from '@/lib/kana';
-import { spanAt } from '@/lib/speechmarks';
+import { spanAt } from '@/lib/word-spans';
 import type { PublicDeck } from '@/lib/server/public-deck';
 import styles from './listen.module.css';
 
-async function fetchClip(slug: string, cardId: string, text: string, lang: 'ja' | 'en'): Promise<Clip> {
-  if (process.env.KT_FAKE_BACKEND === '1') return timingClip(`fake:${cardId}`, text, lang);
-  const res = await fetch('/api/listen/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ slug, cardId }) });
-  if (!res.ok) throw new Error(String(res.status));
-  return res.json();
+async function fetchClip(deck: PublicDeck, card: PublicDeck['cards'][number]): Promise<Clip> {
+  const standIn = process.env.KT_FAKE_BACKEND === '1';
+  const ask = standIn
+    ? { deck: deck.lang === 'ja' ? 'kazamine' : 'maple-hollow', readings: deck.readings, card: { text: card.text } }
+    : { slug: deck.slug, cardId: card.id };
+  try {
+    const res = await fetch(standIn ? '/api/demo/voice' : '/api/listen/voice', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(ask) });
+    if (!res.ok) throw new Error(String(res.status));
+    return await res.json();
+  } catch (e) {
+    if (!canSpeakOnDevice()) throw e;
+    return deviceClip(card.text, deck.readings, deck.lang);
+  }
 }
 
 export function ListenDeck({ deck }: { deck: PublicDeck }) {
@@ -36,7 +44,7 @@ export function ListenDeck({ deck }: { deck: PublicDeck }) {
       if (!card) return;
       setCurrent(id);
       started.current = false;
-      setClip(await fetchClip(deck.slug, id, card.text, deck.lang));
+      setClip(await fetchClip(deck, card));
       document.getElementById(`card-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
     [deck],

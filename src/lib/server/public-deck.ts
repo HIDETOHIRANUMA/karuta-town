@@ -1,8 +1,8 @@
 import 'server-only';
 import { KAZAMINE, MAPLE_HOLLOW } from '@/content/sample-decks';
 import type { CardFace } from '@/lib/types';
-import { storage } from './aws';
 import { serviceClient } from './backend';
+import { photoLink } from './photos';
 
 export type PublicCard = { id: string; letter: string; text: string; penName: string | null; photoUrl: string | null };
 export type PublicDeck = {
@@ -29,19 +29,17 @@ export async function loadPublicDeck(slug: string): Promise<PublicDeck | null> {
     .maybeSingle<{ id: string; title: string; place: string; lang: 'ja' | 'en'; card_face: CardFace; is_sandbox: boolean }>();
   if (!deck) return null;
   const [cards, readings] = await Promise.all([
-    db.from('cards').select('id, letter, text, pen_name, author_id, image_key, image_state').eq('deck_id', deck.id).not('approved_at', 'is', null),
+    db.from('cards').select('id, letter, text, pen_name, author_id, photo_id, photo_state').eq('deck_id', deck.id).not('approved_at', 'is', null),
     db.from('readings').select('surface, reading').eq('deck_id', deck.id),
   ]);
-  const rows = (cards.data ?? []) as { id: string; letter: string; text: string; pen_name: string | null; author_id: string; image_key: string | null; image_state: string }[];
-  const out: PublicCard[] = await Promise.all(
-    rows.map(async (c) => ({
-      id: c.id,
-      letter: c.letter,
-      text: c.text,
-      penName: c.pen_name,
-      photoUrl: c.image_key && c.image_state === 'approved' ? await storage.readUrl(c.image_key) : null,
-    })),
-  );
+  const rows = (cards.data ?? []) as { id: string; letter: string; text: string; pen_name: string | null; author_id: string; photo_id: string | null; photo_state: string }[];
+  const out: PublicCard[] = rows.map((c) => ({
+    id: c.id,
+    letter: c.letter,
+    text: c.text,
+    penName: c.pen_name,
+    photoUrl: c.photo_id && c.photo_state === 'approved' ? photoLink(c.photo_id) : null,
+  }));
   return {
     slug,
     title: deck.title,

@@ -33,7 +33,7 @@ const Ctx = createContext<DeckState | null>(null);
 const POLL_MS = 6000;
 /** A page nobody has touched for this long stops polling, until the next tap, key or look. */
 const IDLE_MS = 10 * 60_000;
-/** Signed photo links last an hour; fetch new ones before that. */
+/** Signed photo links last at least an hour; fetch new ones before that. */
 const PHOTO_LINKS_MS = 50 * 60_000;
 /** Play night and the print sheets work from what they loaded, so they never poll. */
 const quietPage = (path: string) => /\/(play|print)(\/|$)/.test(path);
@@ -96,8 +96,8 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
 
   // Photo links whenever a card gets, changes or loses its photo, and again before they expire.
   const photoKey = cards
-    .filter((c) => c.image_key)
-    .map((c) => `${c.id}:${c.image_key}:${c.image_state}`)
+    .filter((c) => c.photo_id)
+    .map((c) => `${c.id}:${c.photo_id}:${c.photo_state}`)
     .sort()
     .join('|');
   const loadPhotos = useCallback(() => {

@@ -38,11 +38,12 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
   }
 
   async function route<T>(path: string, payload: unknown, opts: { method?: string; auth?: boolean } = {}): Promise<T> {
-    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    const file = payload instanceof Blob;
+    const headers: Record<string, string> = { 'content-type': file ? payload.type : 'application/json' };
     if (opts.auth !== false) headers.authorization = `Bearer ${await token()}`;
     let res: Response;
     try {
-      res = await fetch(path, { method: opts.method ?? 'POST', headers, body: JSON.stringify(payload) });
+      res = await fetch(path, { method: opts.method ?? 'POST', headers, body: file ? payload : JSON.stringify(payload) });
     } catch (e) {
       throw new ApiError('offline', e instanceof Error ? e.message : undefined);
     }
@@ -138,7 +139,7 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
       must(await backend.from('cards').update({ approved_at: approved ? new Date().toISOString() : null }).eq('id', cardId).select('id').maybeSingle(), true);
     },
     async decidePhoto(cardId, ok) {
-      must(await backend.from('cards').update({ image_state: ok ? 'approved' : 'rejected' }).eq('id', cardId).select('id').maybeSingle(), true);
+      must(await backend.from('cards').update({ photo_state: ok ? 'approved' : 'rejected' }).eq('id', cardId).select('id').maybeSingle(), true);
     },
 
     async readings(deckId) {
@@ -161,12 +162,7 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
 
     voice: (deckId, input) => route('/api/voice', { deckId, ...input }),
     photoUrls: async (deckId) => (await route<{ urls: Record<string, string> }>('/api/photo/urls', { deckId })).urls,
-    async uploadPhoto(cardId, jpeg) {
-      const { key, url } = await route<{ key: string; url: string }>('/api/photo/upload', { cardId, size: jpeg.size });
-      const put = await fetch(url, { method: 'PUT', headers: { 'content-type': 'image/jpeg' }, body: jpeg });
-      if (!put.ok) throw new ApiError('unknown', `upload ${put.status}`);
-      return route('/api/photo/check', { cardId, key });
-    },
+    uploadPhoto: (cardId, jpeg) => route(`/api/photo?card=${cardId}`, jpeg),
 
     async seats(deckId) {
       return must(await backend.from('seats').select('id, nickname, user_id, joined_at').eq('deck_id', deckId).order('created_at')) as Seat[];

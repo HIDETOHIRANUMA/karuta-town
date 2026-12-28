@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@/lib/i18n/client';
-import { isValidReading, segmentReadings, type Lang, type ReadingEntry } from '@/lib/ssml';
+import { isValidReading, type Lang, type ReadingEntry } from '@/lib/reading-book';
+import { spokenLine } from '@/lib/word-spans';
 import { useClipPlayer, type Clip } from './useClipPlayer';
 import styles from './voice.module.css';
 
@@ -12,15 +13,19 @@ const NO_SPANS: Span[] = [];
 export type CardVoiceProps = {
   lang: Lang;
   text: string;
+  /** The reading the author wrote on a Japanese card, if any. */
+  yomi?: string;
   readings: ReadingEntry[];
   /** Voice the card with the reading book as it is now. */
-  getClip: (text: string, readings: ReadingEntry[]) => Promise<Clip>;
+  getClip: (text: string, readings: ReadingEntry[], yomi: string) => Promise<Clip>;
   /** Save a reading to the town's book. Throws with a message the writer can read. */
   onTeach?: (surface: string, reading: string) => Promise<void>;
   /** How many other cards in the deck contain this surface. */
   othersUsing?: (surface: string) => number;
   /** Called when the clip changes (e.g. to show the word being read on the card). */
   onNow?: (span: { start: number; end: number } | null) => void;
+  /** The card in kana as the voice reads it, once it has been voiced. */
+  onHeard?: (line: string | null) => void;
   autoPlayAfterTeach?: boolean;
   hideHint?: boolean;
   /** A reading to offer as a tap-to-fill chip (the guided demo), with its label. */
@@ -42,7 +47,7 @@ function PlayIcon({ playing }: { playing: boolean }) {
   );
 }
 
-export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing, onNow, autoPlayAfterTeach = true, hideHint, suggestion, onStep }: CardVoiceProps) {
+export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, othersUsing, onNow, onHeard, autoPlayAfterTeach = true, hideHint, suggestion, onStep }: CardVoiceProps) {
   const t = useT();
   const [clip, setClip] = useState<Clip | null>(null);
   const [loading, setLoading] = useState(false);
@@ -58,7 +63,7 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
 
   const bookKey = useMemo(() => readings.map((r) => `${r.surface}=${r.reading}`).join('|'), [readings]);
   // A new wording or a new reading book means a new clip: reset while rendering, not after.
-  const clipFor = `${text}\u0000${bookKey}`;
+  const clipFor = `${text}\u0000${yomi}\u0000${bookKey}`;
   const [shownFor, setShownFor] = useState(clipFor);
   if (shownFor !== clipFor) {
     setShownFor(clipFor);
@@ -73,6 +78,10 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
     onNow?.(current >= 0 ? { start: spans[current].start, end: spans[current].end } : null);
   }, [current, spans, onNow]);
 
+  useEffect(() => {
+    onHeard?.(clip && lang === 'ja' ? spokenLine(text, clip.spans) || null : null);
+  }, [clip, lang, text, onHeard]);
+
   // Play once the clip that was asked for arrives.
   useEffect(() => {
     if (clip && wantPlay.current) {
@@ -86,7 +95,7 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
     setLoading(true);
     setError(null);
     try {
-      const c = await getClip(text, readings);
+      const c = await getClip(text, readings, yomi);
       setClip(c);
       return c;
     } catch (e) {
@@ -110,19 +119,30 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
     await ensureClip();
   }
 
+  /** What the voice says for a stretch of words now, in the spelling a reading is written in. */
+  const says = (from: number, to: number) =>
+    spans
+      .slice(from, to + 1)
+      .map((s) => s.says ?? '')
+      .join(lang === 'ja' ? '' : ' ')
+      .trim();
+
+  // The form opens with how the voice says the word now, ready to be changed or typed over.
+  function choose(from: number, to: number) {
+    setPicked({ from, to });
+    setSurface(text.slice(spans[from].start, spans[to].end).trim());
+    setReading(says(from, to));
+  }
+
   function pick(i: number) {
     setTaught(null);
     setFixError(null);
-    setPicked({ from: i, to: i });
-    setSurface(text.slice(spans[i].start, spans[i].end));
-    setReading('');
+    choose(i, i);
   }
 
   function widen(delta: 1 | -1) {
     if (!picked) return;
-    const to = Math.min(spans.length - 1, Math.max(picked.from, picked.to + delta));
-    setPicked({ from: picked.from, to });
-    setSurface(text.slice(spans[picked.from].start, spans[to].end).trim());
+    choose(picked.from, Math.min(spans.length - 1, Math.max(picked.from, picked.to + delta)));
   }
 
   function hearPicked() {
@@ -169,7 +189,8 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
     onStep?.(step);
   }, [step, onStep]);
 
-  const taughtSurfaces = new Set(segmentReadings(text, readings, lang).filter((s) => s.reading).map((s) => s.text));
+  const unchanged = !!picked && reading.trim() === says(picked.from, picked.to);
+  const guesses = spans.some((s) => s.guess);
 
   return (
     <div className={lang === 'en' ? styles.en : undefined}>
@@ -179,14 +200,15 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
         </button>
         <div className={styles.words} lang={lang}>
           {clip ? (
-            renderWords(text, spans, current, picked, taughtSurfaces, onTeach ? pick : undefined)
+            renderWords(text, spans, current, picked, onTeach ? pick : undefined)
           ) : (
             <span style={{ color: 'var(--ink)' }}>{loading ? t('voice.loading') : text.replace(/\s+\/\s+/g, ' ')}</span>
           )}
         </div>
       </div>
       {error ? <p className={styles.error}>{error}</p> : null}
-      {!hideHint && clip && onTeach && !picked && !taught ? <p className={styles.hint}>{t('voice.tapToFix')}</p> : null}
+      {clip?.device ? <p className={styles.hint}>{t('voice.device')}</p> : null}
+      {!hideHint && clip && onTeach && !picked && !taught ? <p className={styles.hint}>{guesses ? t('voice.guess') : t('voice.tapToFix')}</p> : null}
 
       {picked ? (
         <div className={styles.bubble} style={{ marginTop: 14 }}>
@@ -220,12 +242,17 @@ export function CardVoice({ lang, text, readings, getClip, onTeach, othersUsing,
               onChange={(e) => setReading(e.target.value)}
               placeholder={lang === 'ja' ? t('fix.placeholder.ja') : t('fix.placeholder.en')}
               aria-label={t('book.reading')}
+              key={`${picked.from}-${picked.to}`}
               autoFocus
+              autoCapitalize="off"
+              autoComplete="off"
+              spellCheck={false}
+              onFocus={(e) => e.target.select()}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') void teach();
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing && !unchanged) void teach();
               }}
             />
-            <button type="button" className="btn btn-solid" onClick={teach} disabled={saving || !reading.trim()}>
+            <button type="button" className="btn btn-solid" onClick={teach} disabled={saving || unchanged || !reading.trim()}>
               {t('fix.teach')}
             </button>
           </div>
@@ -271,7 +298,6 @@ function renderWords(
   spans: Span[],
   current: number,
   picked: { from: number; to: number } | null,
-  taught: Set<string>,
   onPick?: (i: number) => void,
 ) {
   const out: React.ReactNode[] = [];
@@ -279,7 +305,7 @@ function renderWords(
   spans.forEach((s, i) => {
     if (s.start > at) out.push(<span key={`g${i}`} className={styles.gap}>{text.slice(at, s.start).replace(/\s+\/\s+/g, ' ')}</span>);
     const isPicked = picked && i >= picked.from && i <= picked.to;
-    const cls = [styles.word, i === current ? styles.now : '', isPicked ? styles.picked : '', taught.has(s.text) ? styles.taught : ''].join(' ');
+    const cls = [styles.word, i === current ? styles.now : '', isPicked ? styles.picked : '', s.taught ? styles.taught : s.guess ? styles.guess : ''].join(' ');
     out.push(
       onPick ? (
         <button key={i} type="button" className={cls} onClick={() => onPick(i)}>

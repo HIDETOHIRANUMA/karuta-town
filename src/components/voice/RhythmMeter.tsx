@@ -2,15 +2,15 @@
 
 import { checkCard } from '@/lib/card-check';
 import { useT } from '@/lib/i18n/client';
-import type { Lang } from '@/lib/ssml';
+import type { Lang } from '@/lib/reading-book';
 import styles from './voice.module.css';
 
 const TARGET = [5, 7, 5];
 
 /** Dots for each beat of each phrase, so a child can see the 5・7・5 without counting. */
-export function RhythmMeter({ lang, letter, text, yomi }: { lang: Lang; letter: string; text: string; yomi?: string }) {
+export function RhythmMeter({ lang, letter, text, yomi, heard }: { lang: Lang; letter: string; text: string; yomi?: string; heard?: string | null }) {
   const t = useT();
-  const check = checkCard({ lang, letter, text, yomi });
+  const check = checkCard({ lang, letter, text, yomi, heard });
   const groups = lang === 'ja' ? check.rhythm?.groups ?? [] : check.syllables ?? [];
   if (!groups.length) return null;
   const isClassic = lang === 'ja' ? check.rhythm?.shape === 'five-seven-five' || check.rhythm?.shape === 'seven-five' : groups.length === 3 && groups.every((g, i) => Math.abs(g - TARGET[i]) <= 1);

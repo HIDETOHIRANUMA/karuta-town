@@ -2,8 +2,8 @@ import { check, subjectOf, userClient } from '@/lib/server/backend';
 import { deleteDeckFully } from '@/lib/server/guests';
 import { body, handle, HttpError, json, uuid } from '@/lib/server/http';
 
-// Deleting a deck goes through the server, so the children's photos and their seat accounts
-// go with it instead of staying behind in S3 and in the user table.
+// Deleting a deck goes through the server, so the children's seat accounts go with it instead of
+// staying behind in the user table. Its photos go with their cards.
 export async function DELETE(req: Request) {
   return handle(async () => {
     const input = await body<{ deckId?: string }>(req);

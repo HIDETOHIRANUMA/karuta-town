@@ -73,7 +73,7 @@ describe.skipIf(!url)('database rules', () => {
     await setup.end();
 
     deckId = await as('teacher', async (c) => {
-      const r = await c.query(`select public.create_deck('風峰町のかるた', '風峰町', 'ja', 'Kazuha', 'たなか先生') as id`);
+      const r = await c.query(`select public.create_deck('風峰町のかるた', '風峰町', 'ja', 'aoi', 'たなか先生') as id`);
       return r.rows[0].id as string;
     });
     // The server adds the two children after checking their seat codes.
@@ -155,13 +155,43 @@ describe.skipIf(!url)('database rules', () => {
     expect(approved).toBeNull();
   });
 
-  it('keeps photo state for the server and approval for the owner', async () => {
-    expect(await code(as('mei', (c) => c.query(`update public.cards set image_state = 'approved' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
-    expect(await code(as('teacher', (c) => c.query(`update public.cards set image_state = 'ready' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
-    expect(await code(as('server', (c) => c.query(`update public.cards set image_state = 'ready', image_labels = '{}' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
-    expect(await code(as('teacher', (c) => c.query(`update public.cards set image_state = 'approved' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('ok');
-    // image_key and labels have no grant at all for signed-in users.
-    expect(await code(as('teacher', (c) => c.query(`update public.cards set image_labels = '{x}' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
+  it('lets only the server put a photo on a card, and only the owner approve it', async () => {
+    const setState = (state: string) => (c: pg.Client) => c.query(`update public.cards set photo_state = $2 where deck_id = $1 and letter = 'み'`, [deckId, state]);
+    // There is nothing to approve yet.
+    expect(await code(as('teacher', setState('approved')))).toBe('42501');
+    const cardId = await as('server', async (c) => (await c.query(`select id from public.cards where deck_id = $1 and letter = 'み'`, [deckId])).rows[0].id as string);
+    expect(await code(as('mei', (c) => c.query(`insert into public.photos (card_id, jpeg) values ($1, repeat('A', 400))`, [cardId])))).toBe('42501');
+    await as('server', async (c) => {
+      const photo = (await c.query(`insert into public.photos (card_id, jpeg) values ($1, repeat('A', 400)) returning id`, [cardId])).rows[0].id;
+      await c.query(`update public.cards set photo_id = $2, photo_state = 'waiting' where id = $1`, [cardId, photo]);
+    });
+    expect(await code(as('mei', setState('approved')))).toBe('42501');
+    expect(await code(as('teacher', setState('waiting')))).toBe('ok');
+    expect(await code(as('teacher', setState('none')))).toBe('42501');
+    expect(await code(as('teacher', setState('approved')))).toBe('ok');
+    // photo_id has no grant at all for signed-in users, and nobody but the server reads the file.
+    expect(await code(as('teacher', (c) => c.query(`update public.cards set photo_id = null where id = $1`, [cardId])))).toBe('42501');
+    expect(await code(as('teacher', (c) => c.query('select jpeg from public.photos')))).toBe('42501');
+  });
+
+  it('keeps one photo per card and drops it with the card', async () => {
+    const photos = (id: string) => as('server', async (c) => (await c.query(`select count(*)::int as n from public.photos where card_id = $1`, [id])).rows[0].n as number);
+    const id = await as('server', async (c) => {
+      const card = (await c.query(`insert into public.cards (deck_id, letter, author_id) values ($1, 'ろ', 'u_mei') returning id`, [deckId])).rows[0].id as string;
+      await c.query(`insert into public.photos (card_id, jpeg) values ($1, repeat('B', 400))`, [card]);
+      return card;
+    });
+    expect(await code(as('server', (c) => c.query(`insert into public.photos (card_id, jpeg) values ($1, repeat('C', 400))`, [id])))).toBe('23505');
+    expect(await photos(id)).toBe(1);
+    await as('server', (c) => c.query(`delete from public.cards where id = $1`, [id]));
+    expect(await photos(id)).toBe(0);
+  });
+
+  it('gives a deck only the voices that speak its language', async () => {
+    const make = (lang: string, voice: string) => code(as('teacher', (c) => c.query(`select public.create_deck('x', '', $1, $2, 'x')`, [lang, voice])));
+    expect(await make('en', 'aoi')).toBe('23514');
+    expect(await make('ja', 'martha')).toBe('23514');
+    expect(await make('en', 'nobody')).toBe('23514');
   });
 
   it('keeps a Japanese card to 60 characters', async () => {
@@ -192,15 +222,17 @@ describe.skipIf(!url)('database rules', () => {
   });
 
   it('keeps server bookkeeping away from users and anon away from everything', async () => {
-    expect(await code(as('teacher', (c) => c.query('select * from public.voice_clips')))).toBe('42501');
+    expect(await code(as('teacher', (c) => c.query('select key from public.voice_clips')))).toBe('42501');
     expect(await code(as('mei', (c) => c.query(`insert into public.usage_counters (subject, kind, period) values ('x', 'voice', 'd')`)))).toBe('42501');
     expect(await code(as('anon', (c) => c.query('select id from public.decks')))).toBe('42501');
-    expect(await code(as('anon', (c) => c.query(`select public.create_deck('x', '', 'ja', 'Kazuha', 'x')`)))).toBe('42501');
+    expect(await code(as('anon', (c) => c.query(`select public.create_deck('x', '', 'ja', 'aoi', 'x')`)))).toBe('42501');
   });
 
   it('counts usage for the server only, and stops at the limit', async () => {
     const bump = () => as('server', async (c) => (await c.query(`select public.bump_usage('t', 'voice', '2026-12-28', 2) as ok`)).rows[0].ok);
     expect([await bump(), await bump(), await bump()]).toEqual([true, true, false]);
+    const spend = (ms: number) => as('server', async (c) => (await c.query(`select public.bump_usage('all', 'voice-ms', '2026-12', 5000, $1) as ok`, [ms])).rows[0].ok);
+    expect([await spend(2600), await spend(2400), await spend(1)]).toEqual([true, true, false]);
     expect(await code(as('teacher', (c) => c.query(`select public.bump_usage('t', 'voice', '2026-12-28', 99)`)))).toBe('42501');
     expect(await code(as('anon', (c) => c.query(`select public.bump_usage('t', 'voice', '2026-12-28', 99)`)))).toBe('42501');
   });
@@ -219,7 +251,7 @@ describe.skipIf(!url)('database rules', () => {
     const sandbox = await as('server', async (c) => {
       const d = (await c.query(
         `insert into public.decks (owner_id, title, place, lang, letter_set, voice, is_sandbox, cards_per_writer)
-         values ('u_kai', 'Maple Hollow Karuta', 'Maple Hollow', 'en', 'az26', 'Ruth', true, 3) returning id`,
+         values ('u_kai', 'Maple Hollow Karuta', 'Maple Hollow', 'en', 'az26', 'martha', true, 3) returning id`,
       )).rows[0].id as string;
       await c.query(
         `insert into public.deck_members (deck_id, user_id, role, display_name) values ($1, 'u_kai', 'owner', 'Guest'), ($1, 'u_riku', 'writer', 'Maple Hollow folks')`,
@@ -240,8 +272,8 @@ describe.skipIf(!url)('database rules', () => {
     expect(await code(as('kai', (c) => c.query(`insert into public.cards (deck_id, letter) values ($1, 'K')`, [sandbox])))).toBe('ok');
     expect(await code(as('kai', (c) => c.query(`update public.readings set reading = 'Ky ro' where deck_id = $1 and surface = 'Cairo'`, [sandbox])))).toBe('ok');
     expect((await as('mei', (c) => c.query(`select id from public.cards where deck_id = $1`, [sandbox]))).rowCount).toBe(0);
-    // The server sets photo state and deletes the whole deck at cleanup time.
-    expect(await code(as('server', (c) => c.query(`update public.cards set image_state = 'ready' where deck_id = $1 and letter = 'H'`, [sandbox])))).toBe('ok');
+    // The server keeps the clips it voiced, and deletes the whole deck at cleanup time.
+    expect(await code(as('server', (c) => c.query(`insert into public.voice_clips (key, voice, audio, starts_ms, duration_ms, cpu_ms) values (repeat('e', 64), 'martha', 'SUQz', '{60,410}', 900, 1200)`)))).toBe('ok');
     expect(await code(as('server', (c) => c.query(`insert into public.seats (deck_id, nickname, code_hash) values ($1, 'Sam', repeat('c', 64))`, [sandbox])))).toBe('ok');
     expect(await code(as('server', (c) => c.query(
       `insert into public.deck_invites (deck_id, code_hash) values ($1, repeat('d', 64))

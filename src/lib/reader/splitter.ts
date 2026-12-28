@@ -17,6 +17,8 @@ export type Morpheme = {
   said: string | null;
 };
 
+const HIRAGANA = /^[ぁ-ゖー]+$/;
+
 export class Splitter {
   private readonly tokenizer: Tokenizer;
 
@@ -29,6 +31,37 @@ export class Splitter {
   }
 
   split(text: string): Morpheme[] {
+    return this.names(this.pieces(text), text);
+  }
+
+  /**
+   * A town's name written in hiragana is in no dictionary, so it comes back cut in odd places.
+   * か + ざみね: a phrase can't open with a particle, so the two are one name. みなかみの橋: the
+   * name has swallowed the の, and 橋 is then taken for an ending (きょう); cut again from the の.
+   */
+  private names(all: Morpheme[], text: string): Morpheme[] {
+    const out: Morpheme[] = [];
+    for (let i = 0; i < all.length; i++) {
+      const [m, next] = [all[i], all[i + 1]];
+      const opens = !out.length || /^\s$/.test(out.at(-1)!.text.at(-1)!);
+      if (opens && m.kind === '助詞' && next?.said === null && HIRAGANA.test(next.text)) {
+        all[i + 1] = { ...next, start: m.start, text: m.text + next.text };
+        continue;
+      }
+      if (m.detail === '固有名詞' && /^[ぁ-ゖー]+の$/.test(m.text) && next?.detail === '接尾' && next.text !== '市') {
+        const cut = m.end - 1;
+        const rest = this.split(text.slice(cut));
+        if (rest[0].text === 'の') {
+          out.push({ ...m, end: cut, text: m.text.slice(0, -1), spelled: m.spelled && m.spelled.slice(0, -1), said: m.said && m.said.slice(0, -1) });
+          return [...out, ...rest.map((r) => ({ ...r, start: r.start + cut, end: r.end + cut }))];
+        }
+      }
+      out.push(m);
+    }
+    return out;
+  }
+
+  private pieces(text: string): Morpheme[] {
     let at = 0;
     return this.tokenizer.tokenize(text).map((token) => {
       const surface = token.surface;

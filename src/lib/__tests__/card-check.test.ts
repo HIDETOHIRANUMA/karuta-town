@@ -22,6 +22,21 @@ describe('checkCard (Japanese)', () => {
     expect(c.problems).toContain('first-sound');
     expect(isPublishable(c)).toBe(false);
   });
+  it('counts the rhythm from the voice when nobody wrote the reading', () => {
+    const c = checkCard({ lang: 'ja', letter: 'み', text: '水上の 橋をわたれば 学校だ', heard: 'みなかみの はしをわたれば がっこうだ' });
+    expect(c.rhythm?.label).toBe('5・7・5');
+    expect(c.problems).toEqual([]);
+  });
+  it('notices when the voice starts a card with another letter, which is the voice’s mistake and not the author’s', () => {
+    const c = checkCard({ lang: 'ja', letter: 'み', text: '水上の 橋をわたれば 学校だ', heard: 'すいじょうの はしをわたれば がっこうだ' });
+    expect(c.problems).toEqual(['voice-starts']);
+    expect(c.startsWith).toBe('す');
+    expect(isPublishable(c)).toBe(true);
+  });
+  it('believes the author’s reading before the voice', () => {
+    const c = checkCard({ lang: 'ja', letter: 'み', text: '水上の橋', yomi: 'みなかみのはし', heard: 'すいじょうのはし' });
+    expect(c.problems).toEqual([]);
+  });
 });
 
 describe('checkCard (English)', () => {

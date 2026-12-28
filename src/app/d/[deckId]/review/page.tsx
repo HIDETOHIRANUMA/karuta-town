@@ -24,7 +24,7 @@ export default function ReviewPage() {
 
   const order = LETTER_SETS[deck!.letter_set];
   const waiting = cards
-    .filter((c) => (c.text.trim() && !c.approved_at) || c.image_state === 'ready' || c.image_state === 'flagged')
+    .filter((c) => (c.text.trim() && !c.approved_at) || c.photo_state === 'waiting')
     .sort((a, b) => order.indexOf(a.letter) - order.indexOf(b.letter));
   const book = readings.map((r) => ({ surface: r.surface, reading: r.reading }));
 
@@ -59,7 +59,7 @@ export default function ReviewPage() {
         <ul className={own.list}>
           {waiting.map((c) => {
             const pic = pictureFor(deck!, c, photos);
-            const photoWaiting = c.image_state === 'ready' || c.image_state === 'flagged';
+            const photoWaiting = c.photo_state === 'waiting';
             return (
               <li key={c.id} className={`panel ${own.item}`}>
                 <div className={own.cards}>
@@ -73,9 +73,6 @@ export default function ReviewPage() {
                 </div>
                 <div className={own.side}>
                   <p className={own.by}>{t('card.writtenBy', { name: nameOf(c.author_id) })}</p>
-                  {c.image_state === 'flagged' && (
-                    <p className={own.flag}>{t('review.flagged', { labels: c.image_labels.join(', ') || '—' })}</p>
-                  )}
                   <div className={own.buttons}>
                     {c.text.trim() && !c.approved_at && (
                       <button className="btn btn-solid" disabled={busy === c.id} onClick={() => act(c, () => api.approveCard(c.id, true), true)}>

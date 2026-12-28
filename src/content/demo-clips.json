@@ -1,1 +1,326 @@
-{}
+{
+  "kazamine:before": {
+    "key": "fc2fa1fa2c868433969bbb82b3fea5f54bfe4c589d901192593415fefd73dc52",
+    "url": "/voice/fc2fa1fa2c868433969bbb82b3fea5f54bfe4c589d901192593415fefd73dc52.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 2,
+        "timeMs": 270,
+        "text": "水上",
+        "says": "すいじょう"
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "timeMs": 870,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "timeMs": 1895,
+        "text": "橋",
+        "says": "はし"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "timeMs": 2270,
+        "text": "を",
+        "says": "を"
+      },
+      {
+        "start": 6,
+        "end": 10,
+        "timeMs": 2395,
+        "text": "わたれば",
+        "says": "わたれば"
+      },
+      {
+        "start": 11,
+        "end": 13,
+        "timeMs": 3870,
+        "text": "学校",
+        "says": "がっこう"
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "timeMs": 4445,
+        "text": "だ",
+        "says": "だ"
+      }
+    ],
+    "durationMs": 4740
+  },
+  "kazamine:after": {
+    "key": "0a637119b4d1de4979df671d779aecf9f95e6839ff6c5f1f4676457798e550b4",
+    "url": "/voice/0a637119b4d1de4979df671d779aecf9f95e6839ff6c5f1f4676457798e550b4.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 2,
+        "timeMs": 260,
+        "text": "水上",
+        "says": "みなかみ",
+        "taught": true
+      },
+      {
+        "start": 2,
+        "end": 3,
+        "timeMs": 935,
+        "text": "の",
+        "says": "の"
+      },
+      {
+        "start": 4,
+        "end": 5,
+        "timeMs": 1960,
+        "text": "橋",
+        "says": "はし"
+      },
+      {
+        "start": 5,
+        "end": 6,
+        "timeMs": 2335,
+        "text": "を",
+        "says": "を"
+      },
+      {
+        "start": 6,
+        "end": 10,
+        "timeMs": 2485,
+        "text": "わたれば",
+        "says": "わたれば"
+      },
+      {
+        "start": 11,
+        "end": 13,
+        "timeMs": 4015,
+        "text": "学校",
+        "says": "がっこう"
+      },
+      {
+        "start": 13,
+        "end": 14,
+        "timeMs": 4590,
+        "text": "だ",
+        "says": "だ"
+      }
+    ],
+    "durationMs": 4900
+  },
+  "maple-hollow:before": {
+    "key": "a25bfc23329e8f5609e3d896010cac8fd031764226992e5877376cd10b6afce7",
+    "url": "/voice/a25bfc23329e8f5609e3d896010cac8fd031764226992e5877376cd10b6afce7.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 7,
+        "timeMs": 100,
+        "text": "Houston",
+        "says": "HYOO-stuhn"
+      },
+      {
+        "start": 8,
+        "end": 14,
+        "timeMs": 675,
+        "text": "Street",
+        "says": "street"
+      },
+      {
+        "start": 15,
+        "end": 17,
+        "timeMs": 1075,
+        "text": "at",
+        "says": "at"
+      },
+      {
+        "start": 18,
+        "end": 22,
+        "timeMs": 1250,
+        "text": "dawn",
+        "says": "dawn"
+      },
+      {
+        "start": 25,
+        "end": 28,
+        "timeMs": 2375,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 29,
+        "end": 37,
+        "timeMs": 2525,
+        "text": "bakery’s",
+        "says": "BAY-ker-eez"
+      },
+      {
+        "start": 38,
+        "end": 44,
+        "timeMs": 3125,
+        "text": "lights",
+        "says": "lyts"
+      },
+      {
+        "start": 45,
+        "end": 49,
+        "timeMs": 3500,
+        "text": "come",
+        "says": "kuhm"
+      },
+      {
+        "start": 50,
+        "end": 52,
+        "timeMs": 3750,
+        "text": "on",
+        "says": "awn"
+      },
+      {
+        "start": 55,
+        "end": 59,
+        "timeMs": 4825,
+        "text": "warm",
+        "says": "worm"
+      },
+      {
+        "start": 60,
+        "end": 65,
+        "timeMs": 5150,
+        "text": "bread",
+        "says": "bred"
+      },
+      {
+        "start": 66,
+        "end": 68,
+        "timeMs": 5475,
+        "text": "on",
+        "says": "awn"
+      },
+      {
+        "start": 69,
+        "end": 72,
+        "timeMs": 5625,
+        "text": "the",
+        "says": "dhee"
+      },
+      {
+        "start": 73,
+        "end": 76,
+        "timeMs": 5800,
+        "text": "air",
+        "says": "air"
+      }
+    ],
+    "durationMs": 6290
+  },
+  "maple-hollow:after": {
+    "key": "84dd01da99171995843a547cea641e677e7f0cee1010cb65ce03f1c269baedd8",
+    "url": "/voice/84dd01da99171995843a547cea641e677e7f0cee1010cb65ce03f1c269baedd8.mp3",
+    "spans": [
+      {
+        "start": 0,
+        "end": 7,
+        "timeMs": 140,
+        "text": "Houston",
+        "says": "HOW-stuhn",
+        "taught": true
+      },
+      {
+        "start": 8,
+        "end": 14,
+        "timeMs": 715,
+        "text": "Street",
+        "says": "street"
+      },
+      {
+        "start": 15,
+        "end": 17,
+        "timeMs": 1115,
+        "text": "at",
+        "says": "at"
+      },
+      {
+        "start": 18,
+        "end": 22,
+        "timeMs": 1290,
+        "text": "dawn",
+        "says": "dawn"
+      },
+      {
+        "start": 25,
+        "end": 28,
+        "timeMs": 2415,
+        "text": "the",
+        "says": "dhuh"
+      },
+      {
+        "start": 29,
+        "end": 37,
+        "timeMs": 2565,
+        "text": "bakery’s",
+        "says": "BAY-ker-eez"
+      },
+      {
+        "start": 38,
+        "end": 44,
+        "timeMs": 3190,
+        "text": "lights",
+        "says": "lyts"
+      },
+      {
+        "start": 45,
+        "end": 49,
+        "timeMs": 3565,
+        "text": "come",
+        "says": "kuhm"
+      },
+      {
+        "start": 50,
+        "end": 52,
+        "timeMs": 3815,
+        "text": "on",
+        "says": "awn"
+      },
+      {
+        "start": 55,
+        "end": 59,
+        "timeMs": 4895,
+        "text": "warm",
+        "says": "worm"
+      },
+      {
+        "start": 60,
+        "end": 65,
+        "timeMs": 5220,
+        "text": "bread",
+        "says": "bred"
+      },
+      {
+        "start": 66,
+        "end": 68,
+        "timeMs": 5545,
+        "text": "on",
+        "says": "awn"
+      },
+      {
+        "start": 69,
+        "end": 72,
+        "timeMs": 5695,
+        "text": "the",
+        "says": "dhee"
+      },
+      {
+        "start": 73,
+        "end": 76,
+        "timeMs": 5870,
+        "text": "air",
+        "says": "air"
+      }
+    ],
+    "durationMs": 6360
+  }
+}

@@ -1,9 +1,11 @@
 import { check, serviceClient } from '@/lib/server/backend';
+import { clipStore } from '@/lib/server/clips';
 import { body, clientAddress, handle, HttpError, json, uuid } from '@/lib/server/http';
 import { hashSubject } from '@/lib/server/limits';
-import { voiceDeps } from '@/lib/server/voice-deps';
-import { voiceCard } from '@/lib/server/voice-pipeline';
+import { voiceCard } from '@/lib/server/voice';
 import type { Deck, Reading } from '@/lib/types';
+
+export const maxDuration = 60;
 
 // The public listening page: an approved card of a deck its owner made public.
 export async function POST(req: Request) {
@@ -18,18 +20,14 @@ export async function POST(req: Request) {
     const card = check(
       await db
         .from('cards')
-        .select('id, text')
+        .select('text, yomi')
         .eq('id', uuid(input.cardId, 'cardId'))
         .eq('deck_id', deck.id)
         .not('approved_at', 'is', null)
-        .maybeSingle<{ id: string; text: string }>(),
+        .maybeSingle<{ text: string; yomi: string }>(),
       'card',
     );
     const readings = check(await db.from('readings').select('surface, reading').eq('deck_id', deck.id), 'readings') as Pick<Reading, 'surface' | 'reading'>[];
-    const clip = await voiceCard(
-      { text: card.text, readings, lang: deck.lang, voice: deck.voice, pace: deck.pace },
-      voiceDeps({ deck: deck.id, ip: hashSubject(clientAddress(req)), voice: deck.voice }),
-    );
-    return json(clip);
+    return json(await voiceCard({ ...card, readings, lang: deck.lang }, { voice: deck.voice, pace: deck.pace }, clipStore({ deck: deck.id, ip: hashSubject(clientAddress(req)) })));
   });
 }
