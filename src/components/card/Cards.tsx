@@ -37,8 +37,10 @@ function phrasesOf(text: string, readings: ReadingEntry[], lang: Lang): Piece[][
  * English: each phrase is a line; the width is the limit.
  */
 function verseSize(phrases: Piece[][], lang: Lang): number {
-  // English lines open up to make room for a reading under a word (see .verseEn:has(ruby)).
-  const roomy = lang === 'en' && phrases.some((p) => p.some((x) => x.reading)) ? 1.3 : 1;
+  // An English phrase with a reading under a word gets taller lines, 1.86 against 1.28
+  // (see .verseEn .phrase:has(ruby)).
+  const withReading = lang === 'en' ? phrases.filter((p) => p.some((x) => x.reading)).length : 0;
+  const roomy = 1 + (0.45 * withReading) / Math.max(phrases.length, 1);
   const lengths = phrases.map((p) => [...p.map((x) => x.text).join('')].length);
   if (lang === 'ja') {
     const need = Math.max(...lengths.map((n, i) => n + Math.min(i, 2) * 1.1));

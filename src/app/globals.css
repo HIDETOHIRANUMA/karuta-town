@@ -69,6 +69,12 @@ body:lang(en) {
   line-height: 1.6;
 }
 
+/* The browser puts a little room between kana or kanji and a Latin letter or a digit, so the
+   Japanese messages carry no typed spaces around a number or a name. */
+body:lang(ja) {
+  text-autospace: normal;
+}
+
 h1,
 h2,
 h3,
@@ -89,6 +95,13 @@ p {
 /* Japanese has no spaces: break headings and buttons between phrases, not inside words. */
 :lang(ja) :is(h1, h2, h3, h4, .btn, figcaption, blockquote) {
   word-break: auto-phrase;
+}
+/* The app's screens hold short lines, so their sentences break that way too; a phrase too long
+   for its line may still break inside, so a narrow box never overflows. The long paragraphs of
+   the landing page keep the ordinary break, which keeps their right edge even. */
+:lang(ja) .page :is(p, li, dd) {
+  word-break: auto-phrase;
+  overflow-wrap: anywhere;
 }
 
 a {

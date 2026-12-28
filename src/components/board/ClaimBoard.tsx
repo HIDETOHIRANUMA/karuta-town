@@ -22,9 +22,38 @@ export function ClaimBoard({ letters, entries, selected, busy, onPick, legend = 
   const t = useT();
   const isKana = letters.length === 44;
   const open = letters.filter((l) => !entries[l] || entries[l]!.state === 'open');
+  // The strip of missing letters matters once only a few are left, as when the children in
+  // Omaezaki went back out for the kana their deck still lacked; before that the board says it.
+  const fewLeft = open.length > 0 && open.length <= Math.ceil(letters.length / 4);
+  const sample = letters[0];
 
   return (
     <div>
+      {legend ? (
+        <div className={isKana ? styles.legend : `${styles.legend} ${styles.legendAlpha}`} aria-hidden>
+          <span>
+            <i className={styles.lOpen}>{sample}</i>
+            {t('board.legend.open')}
+          </span>
+          <span>
+            <i className={styles.lClaimed}>{sample}</i>
+            {t('board.legend.claimed')}
+          </span>
+          <span>
+            <i>{sample}</i>
+            {t('board.legend.written')}
+          </span>
+          <span>
+            <i className={styles.lApproved}>{sample}</i>
+            {t('board.legend.approved')}
+          </span>
+          <span>
+            <i className={styles.lMine}>{sample}</i>
+            {t('board.yours')}
+          </span>
+        </div>
+      ) : null}
+
       <div className={[styles.board, isKana ? styles.kana : styles.alpha, compact ? styles.compact : ''].join(' ')} role="grid">
         {letters.map((letter) => {
           const e = entries[letter];
@@ -58,7 +87,7 @@ export function ClaimBoard({ letters, entries, selected, busy, onPick, legend = 
         })}
       </div>
 
-      {missingStrip && open.length > 0 ? (
+      {missingStrip && fewLeft ? (
         <div className={styles.missing}>
           <span>{t('board.stillOpen')}</span>
           {open.map((l) => (
@@ -66,27 +95,6 @@ export function ClaimBoard({ letters, entries, selected, busy, onPick, legend = 
               {l}
             </button>
           ))}
-        </div>
-      ) : null}
-
-      {legend ? (
-        <div className={styles.legend} aria-hidden>
-          <span>
-            <i className={styles.lOpen} />
-            {t('board.legend.open')}
-          </span>
-          <span>
-            <i />
-            {t('board.legend.written')}
-          </span>
-          <span>
-            <i className={styles.lApproved} />
-            {t('board.legend.approved')}
-          </span>
-          <span>
-            <i className={styles.lMine} />
-            {t('board.yours')}
-          </span>
         </div>
       ) : null}
     </div>

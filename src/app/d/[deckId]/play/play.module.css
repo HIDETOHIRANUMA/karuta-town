@@ -4,6 +4,37 @@
   gap: 16px;
   justify-items: start;
 }
+
+/* Before the game: the deck's picture cards laid out on the table beside the controls. */
+.introWrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+@media (max-width: 860px) {
+  .introWrap {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.spread {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 22px 16px;
+  padding: clamp(18px, 3vw, 30px);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+.spreadCard {
+  transform: rotate(var(--r, 0deg)) translateY(var(--y, 0px));
+}
+.spread figcaption {
+  grid-column: 1 / -1;
+  text-align: center;
+  font-size: var(--step--1);
+  color: var(--sub);
+}
 .prep {
   width: min(420px, 100%);
   height: 8px;

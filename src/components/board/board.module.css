@@ -129,11 +129,13 @@
   pointer-events: none;
 }
 
+/* Above the board, so the dots and the grey letters mean something before the eye reaches them.
+   Each key is a small tile with the deck's first letter, drawn the way the board draws it. */
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 18px;
-  margin-top: 16px;
+  gap: 8px 18px;
+  margin-bottom: 16px;
   font-size: var(--step--1);
   color: var(--sub);
 }
@@ -143,26 +145,42 @@
   gap: 7px;
 }
 .legend i {
-  display: inline-block;
-  width: 16px;
-  height: 20px;
+  display: inline-grid;
+  place-items: center;
+  width: 19px;
+  height: 23px;
   border-radius: 3px;
   border: 1px solid var(--line);
   background: var(--card);
   position: relative;
+  font-family: var(--f-card);
+  font-style: normal;
+  font-weight: 800;
+  font-size: 12px;
+  line-height: 1;
+  color: var(--ink);
+}
+.legendAlpha i {
+  font-family: var(--f-display);
+  font-weight: 600;
 }
 .legend .lOpen {
   background: transparent;
   border-style: dashed;
   border-color: var(--line-strong);
+  color: var(--faint);
+  font-weight: 500;
+}
+.legend .lClaimed {
+  color: var(--sub);
 }
 .legend .lApproved::after {
   content: '';
   position: absolute;
   right: 2px;
   top: 2px;
-  width: 5px;
-  height: 5px;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: var(--accent);
 }

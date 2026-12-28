@@ -84,6 +84,12 @@
   grid-template-columns: 1fr 1fr;
   gap: 10px;
 }
+/* On a phone each choice gets the whole width, so its name stays on one line. */
+@media (max-width: 480px) {
+  .langs {
+    grid-template-columns: 1fr;
+  }
+}
 .langs legend {
   font-size: 0.875rem;
   font-weight: 700;

@@ -94,7 +94,7 @@ export default function ReadingsPage() {
           <label className="field">
             <span>{t('book.reading')}</span>
             <input
-              className="input"
+              className="input input-card"
               value={reading}
               maxLength={48}
               placeholder={t(lang === 'ja' ? 'fix.placeholder.ja' : 'fix.placeholder.en')}

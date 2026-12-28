@@ -24,6 +24,10 @@ function shuffled<T>(xs: T[]): T[] {
 
 type Prepared = { clips: Map<string, Clip>; pictures: Record<string, string> };
 
+// The picture cards lie a little crooked on the table, as they do on the floor at a real game.
+const TILT = [-5, 3, -2, 4, 2, -4, 5, -3];
+const DROP = [0, 6, -4, 3, -2, 5, -5, 2];
+
 /**
  * Fetch every clip and every approved photo and keep them in memory, so the game survives a
  * dropped connection.
@@ -197,50 +201,70 @@ export default function PlayPage() {
 
   if (index < 0 || !clips) {
     return (
-      <div className={own.intro}>
-        <h2 className={styles.h2}>{t("play.title")}</h2>
-        <p className={styles.lede}>{t("play.lede")}</p>
-        {!clips ? (
-          <>
-            <button
-              className="btn btn-solid btn-big"
-              disabled={preparing || !approved.length}
-              onClick={getReady}
-            >
-              {preparing
-                ? t("play.progress", { n: done, total: approved.length })
-                : t("play.prepare")}
-            </button>
-            {preparing && (
-              <span className={own.prep} aria-hidden>
-                <span
-                  style={{
-                    width: `${(done / Math.max(1, approved.length)) * 100}%`,
-                  }}
+      <div className={own.introWrap}>
+        <div className={own.intro}>
+          <h2 className={styles.h2}>{t("play.title")}</h2>
+          <p className={styles.lede}>{t("play.lede")}</p>
+          {!clips ? (
+            <>
+              <button
+                className="btn btn-solid btn-big"
+                disabled={preparing || !approved.length}
+                onClick={getReady}
+              >
+                {preparing
+                  ? t("play.progress", { n: done, total: approved.length })
+                  : t("play.prepare")}
+              </button>
+              {preparing && (
+                <span className={own.prep} aria-hidden>
+                  <span
+                    style={{
+                      width: `${(done / Math.max(1, approved.length)) * 100}%`,
+                    }}
+                  />
+                </span>
+              )}
+            </>
+          ) : (
+            <>
+              <p className={styles.ok}>{t("play.ready", { n: clips.size })}</p>
+              <label className={`field ${own.players}`}>
+                <span>{t("play.players")}</span>
+                <input
+                  className="input"
+                  value={playersText}
+                  onChange={(e) => setPlayersText(e.target.value)}
                 />
-              </span>
-            )}
-          </>
-        ) : (
-          <>
-            <p className={styles.ok}>{t("play.ready", { n: clips.size })}</p>
-            <label className={`field ${own.players}`}>
-              <span>{t("play.players")}</span>
-              <input
-                className="input"
-                value={playersText}
-                onChange={(e) => setPlayersText(e.target.value)}
-              />
-              <small>{t("play.playersHint")}</small>
-            </label>
-            <button className="btn btn-solid btn-big" onClick={begin}>
-              {t("play.start")}
-            </button>
-            <p className={own.keys}>{t("play.keys")}</p>
-          </>
+                <small>{t("play.playersHint")}</small>
+              </label>
+              <button className="btn btn-solid btn-big" onClick={begin}>
+                {t("play.start")}
+              </button>
+              <p className={own.keys}>{t("play.keys")}</p>
+            </>
+          )}
+          {!approved.length && <p className="muted">{t("print.onlyApproved")}</p>}
+          {problem && <p className={styles.problem}>{problem}</p>}
+        </div>
+        {approved.length > 0 && (
+          <figure className={own.spread} aria-hidden>
+            {approved.slice(0, 8).map((c, i) => {
+              // Only photos the teacher approved, as in the game itself.
+              const p = pictureFor(deck!, c, c.image_state === "approved" ? photos : {});
+              return (
+                <div
+                  key={c.id}
+                  className={own.spreadCard}
+                  style={{ "--r": `${TILT[i]}deg`, "--y": `${DROP[i]}px` } as React.CSSProperties}
+                >
+                  <PictureCard lang={deck!.lang} letter={c.letter} photoUrl={p.photoUrl} art={p.art} face={deck!.card_face} />
+                </div>
+              );
+            })}
+            <figcaption>{t("play.cards", { n: approved.length })}</figcaption>
+          </figure>
         )}
-        {!approved.length && <p className="muted">{t("print.onlyApproved")}</p>}
-        {problem && <p className={styles.problem}>{problem}</p>}
       </div>
     );
   }
