@@ -117,14 +117,14 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
   const says = (from: number, to: number) =>
     spans
       .slice(from, to + 1)
-      .map((s) => s.says ?? '')
+      .map((s, i) => (from + i === to && s.stem ? s.stem.says : (s.says ?? '')))
       .join(lang === 'ja' ? '' : ' ')
       .trim();
 
   // The form opens with how the voice says the word now, ready to be changed or typed over.
   function choose(from: number, to: number) {
     setPicked({ from, to });
-    setSurface(text.slice(spans[from].start, spans[to].end).trim());
+    setSurface(text.slice(spans[from].start, spans[to].stem?.end ?? spans[to].end).trim());
     setReading(says(from, to));
   }
 

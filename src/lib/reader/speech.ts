@@ -12,6 +12,8 @@ export type SpokenWord = {
   taught: boolean;
   /** No dictionary has it: the voice is guessing. */
   guess: boolean;
+  /** English only: where the name ends in "Houston's", in the card text and in the sounds. */
+  stem?: { end: number; to: number };
   /** Japanese only: how the word is read, in hiragana ("" when nothing knows). */
   kana?: string;
 };
@@ -30,13 +32,23 @@ export class SpeechBuilder {
   private readonly words: SpokenWord[] = [];
   private readonly lineBreaks: number[] = [];
 
-  word(sounds: string, at: { start: number; end: number }, how: { space: boolean; taught?: boolean; guess?: boolean; kana?: string }): void {
+  word(sounds: string, at: { start: number; end: number }, how: { space: boolean; taught?: boolean; guess?: boolean; owner?: { letters: number; sounds: number }; kana?: string }): void {
     // A word nobody can read is still a word of the card: the page asks the town for it.
     if (!sounds && !how.guess) return;
     if (how.space && sounds && this.sounds && !this.sounds.endsWith(' ')) this.sounds += ' ';
     const from = this.sounds.length;
     this.sounds += sounds;
-    this.words.push({ start: at.start, end: at.end, from, to: this.sounds.length, taught: how.taught ?? false, guess: how.guess ?? false, ...(how.kana === undefined ? {} : { kana: how.kana }) });
+    const to = this.sounds.length;
+    this.words.push({
+      start: at.start,
+      end: at.end,
+      from,
+      to,
+      taught: how.taught ?? false,
+      guess: how.guess ?? false,
+      ...(how.owner ? { stem: { end: at.end - how.owner.letters, to: to - how.owner.sounds } } : {}),
+      ...(how.kana === undefined ? {} : { kana: how.kana }),
+    });
   }
 
   /** A pause mark sits on the word before it. Two in a row are one pause, the longer one. */

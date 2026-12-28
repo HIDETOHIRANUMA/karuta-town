@@ -1,9 +1,11 @@
 // An English card into sounds: words and numbers through the dictionaries, the town's own
 // names through its reading book, and a guess (marked as one) for everything else.
 
-import { segmentReadings, type ReadingEntry } from '../reading-book';
-import { startsWithVowel, type EnglishLexicon, type Next, type Role } from './english-lexicon';
-import { cardinal, numberWords } from './english-numbers';
+import { OWNER, segmentReadings, type ReadingEntry } from '../reading-book';
+import { startsWithVowel, type EnglishLexicon, type Next } from './english-lexicon';
+import { KNOWN_NAMES, KNOWN_WITH_ACCENTS } from './english-names';
+import { cardinal, numberWords, ordinal } from './english-numbers';
+import { senseOf, type Beside } from './english-senses';
 import type { Guesser } from './guess';
 import { respelled } from './respelling';
 import { PRIMARY, withStress } from './sounds';
@@ -17,15 +19,24 @@ type Token = {
   text: string;
   /** Written with a space before it; otherwise it leans on the token before ("red-brick"). */
   space: boolean;
-  /** What to say for it: a word, other words in its place ("St." → "Street"), or a pause. */
-  kind: 'word' | 'words' | 'letters' | 'taught' | 'pause' | 'line';
+  /** What to say for it: a word, other words in its place ("St." → "Street"), a respelling, or a pause. */
+  kind: 'word' | 'words' | 'letters' | 'taught' | 'known' | 'pause' | 'line';
   say: string;
+  /** A taught or known name with an 's behind it. */
+  owns?: boolean;
 };
 
 const SHORT: Record<string, string> = {
-  ave: 'avenue', rd: 'road', blvd: 'boulevard', ln: 'lane', hwy: 'highway', mt: 'mount', ft: 'fort', dr: 'doctor', mr: 'mister', mrs: 'missus', ms: 'miss',
-  jr: 'junior', sr: 'senior', prof: 'professor', rev: 'reverend', no: 'number', vs: 'versus', etc: 'et cetera', est: 'established', co: 'company',
+  ave: 'avenue', rd: 'road', blvd: 'boulevard', ln: 'lane', hwy: 'highway', pkwy: 'parkway', rt: 'route', rte: 'route', sq: 'square', mt: 'mount', mtn: 'mountain', ft: 'fort',
+  mr: 'mister', mrs: 'missus', jr: 'junior', sr: 'senior', prof: 'professor', rev: 'reverend', capt: 'captain', sgt: 'sergeant', gov: 'governor',
+  no: 'number', vs: 'versus', etc: 'et cetera', est: 'established', co: 'company', st: 'street', dr: 'doctor',
 };
+/** These are short for something without their full stop too: "Main St", "Dr Lee". */
+const NO_STOP = /^(St|Ave|Rd|Blvd|Ln|Hwy|Pkwy|Rte?|Mt|Ft|Dr|Mrs?|Jr|Sr)$/;
+const SAINTS = /^\s+(Albans|Andrews?|Ann|Anne|Anthony|Augustine|Bernard|Brendan|Catherine|Charles|Clair|Cloud|Croix|Francis|George|Helens?|Ignace|James|Johns?|Johnsbury|Joseph|Lawrence|Louis|Lucie|Marks?|Marys?|Matthew|Michaels?|Nicholas|Nick|Olaf|Patrick|Paul|Peter|Petersburg|Regis|Stephen|Thomas|Vincent)\b/i;
+const UNITS: Record<string, string> = { ft: 'feet', lb: 'pounds', lbs: 'pounds', oz: 'ounces', mi: 'miles', mph: 'miles per hour', km: 'kilometers', yd: 'yards', yds: 'yards', hr: 'hours', hrs: 'hours' };
+const FRACTIONS: Record<string, string> = { '½': 'half', '1/2': 'half', '¼': 'quarter', '1/4': 'quarter', '¾': 'three quarters', '3/4': 'three quarters', '⅓': 'third', '1/3': 'third', '⅔': 'two thirds', '2/3': 'two thirds' };
+const ROMAN: Record<string, number> = { II: 2, III: 3, IV: 4, VI: 6, VII: 7, VIII: 8, IX: 9, XI: 11, XII: 12, XIII: 13 };
 const SIGNS: Record<string, string> = { '&': 'and', '%': 'percent', '+': 'plus', '@': 'at', '=': 'equals', '°': 'degrees' };
 
 const DIGITS = String.raw`\d+(?:,\d{3})*`;
@@ -33,23 +44,35 @@ const PIECE = new RegExp(
   [
     String.raw`(?<line>\s+/\s+|\s*\n\s*)`,
     String.raw`(?<gap>\s+)`,
-    String.raw`(?<money>[$£€]\s?${DIGITS}(?:\.\d\d?)?)`,
+    String.raw`(?<money>[$£€]\s?${DIGITS}(?:\.\d\d?)?|\d+\s?¢)`,
+    String.raw`(?<fraction>(?:\d+\s?)?[½¼¾⅓⅔]|(?:\d+\s)?(?:[123]/[234])(?![\d/]))`,
     String.raw`(?<clock>\d{1,2}:\d\d(?!\d))`,
     String.raw`(?<hour>\d{1,2}\s?[ap]\.?m\b\.?)`,
     String.raw`(?<number>${DIGITS}(?:\.\d+)*(?:st|nd|rd|th|['’]?s)?(?![\p{L}\d]))`,
     String.raw`(?<digit>\d)`,
     String.raw`(?<initials>(?:\p{L}\.){2,})`,
-    String.raw`(?<short>(?:${['st', ...Object.keys(SHORT)].join('|')})\.)`,
-    String.raw`(?<word>['’]?\p{L}[\p{L}\p{M}]*(?:['’]\p{L}+)*(?:(?<=[sS])['’](?!\p{L}))?)`,
+    String.raw`(?<minus>(?<=^|\s)[-−](?=\d))`,
+    String.raw`(?<by>(?<=\d)\s?[x×]\s?(?=\d))`,
+    String.raw`(?<unit>(?<=[\d½¼¾⅓⅔]\s?)(?:${Object.keys(UNITS).join('|')})\b\.?)`,
+    String.raw`(?<short>(?:${Object.keys(SHORT).join('|')})\.)`,
+    String.raw`(?<word>['’]?\p{L}[\p{L}\p{M}]*(?:['’‘ʻ]\p{L}+)*(?:(?<=[sS])['’](?!\p{L}))?)`,
     String.raw`(?<hyphen>(?<=[\p{L}\d])-(?=[\p{L}\d]))`,
     String.raw`(?<pause>[,.;:!?…]+|\s*[-–—]+)`,
+    String.raw`(?<heat>°\s?[FC](?!\p{L}))`,
+    String.raw`(?<count>#(?=\d))`,
     String.raw`(?<sign>[&%+@=°])`,
     String.raw`(?<other>.)`,
   ].join('|'),
   'uyi',
 );
 
+/** "A&W", "R & B" */
+const LETTER_PAIR = /(\p{Lu}{1,2})(\s?&\s?)(\p{Lu}{1,2})(?!\p{L})/uy;
+/** "Part II" is two; a queen or a grandson is the second. */
+const COUNTED = /\b(war|part|chapter|act|book|phase|bowl|volume|type|stage|level|class|grade|apollo|rocky)\s+$/i;
+
 function money(written: string): string {
+  if (written.endsWith('¢')) return `${cardinal(parseInt(written, 10))} cent${parseInt(written, 10) === 1 ? '' : 's'}`;
   const [name, small] = { $: ['dollar', 'cent'], '£': ['pound', 'pence'], '€': ['euro', 'cent'] }[written[0]]!;
   const [whole, part = ''] = written.slice(1).trim().replaceAll(',', '').split('.');
   const amount = (n: number, unit: string) => `${cardinal(n)} ${unit}${n === 1 || unit === 'pence' ? '' : 's'}`;
@@ -58,53 +81,106 @@ function money(written: string): string {
   return Number(whole) ? `${amount(Number(whole), name)} and ${amount(cents, small)}` : amount(cents, small);
 }
 
+/** "2½" is two and a half, "½ a pie" half a pie, "½ mile" one half mile. */
+function fraction(written: string, next: string): string {
+  const [, whole, part] = /^(?:(\d+)\s?)??([½¼¾⅓⅔]|\d\/\d)$/.exec(written)!;
+  const said = FRACTIONS[part];
+  const many = said.endsWith('s');
+  if (whole) return `${cardinal(Number(whole))} and ${many ? '' : 'a '}${said}`;
+  return many || (said === 'half' && /^\s+an?\b/i.test(next)) ? said : `one ${said}`;
+}
+
+/** "St. Paul" is a saint and "Paul St." a street; "Dr. Lee" is a doctor and "Maple Dr." a drive. */
+function inFull(short: string, afterName: boolean, next: string): string {
+  const name = /^\s+\p{Lu}/u.test(next);
+  if (short === 'st' && name && (!afterName || SAINTS.test(next))) return 'saint';
+  if (short === 'dr' && afterName && !name) return 'drive';
+  return SHORT[short];
+}
+
 function clock(written: string): string {
   const [hour, minute] = written.split(':').map(Number);
   return `${cardinal(hour)} ${minute === 0 ? "o'clock" : minute < 10 ? `oh ${cardinal(minute)}` : cardinal(minute)}`;
 }
 
-/** The words, numbers and pauses of a stretch of text that starts at `offset` on the card. */
-function* pieces(text: string, offset: number): Generator<Token> {
+/** A name with a reading of its own, from the town's book or the list of known names. */
+type Named = { end: number; reading: string; kind: 'taught' | 'known' };
+
+/** The words, numbers and pauses of a card. */
+function* pieces(card: string, names: Map<number, Named> = new Map()): Generator<Token> {
+  // A verse written all in capitals is not a row of abbreviations.
+  const shouted = card.length > 3 && !/\p{Ll}/u.test(card);
+  const text = shouted ? card.toLowerCase() : card;
   let space = true;
-  PIECE.lastIndex = 0;
-  for (let m = PIECE.exec(text); m; m = PIECE.exec(text)) {
+  let afterName = false;
+  for (let at = 0; at < text.length; ) {
+    const name = names.get(at);
+    if (name) {
+      const owns = OWNER.test(text.slice(name.end));
+      yield { start: at, end: name.end + (owns ? 2 : 0), text: card.slice(at, name.end), space, kind: name.kind, say: name.reading, owns };
+      at = name.end + (owns ? 2 : 0);
+      space = false;
+      afterName = true;
+      continue;
+    }
+    LETTER_PAIR.lastIndex = at;
+    const pair = shouted || /\p{L}/u.test(card[at - 1] ?? '') ? null : LETTER_PAIR.exec(card);
+    if (pair) {
+      for (const [i, part] of pair.slice(1).entries()) {
+        yield { start: at, end: at + part.length, text: part, space: i > 0 || space, kind: i === 1 ? 'words' : 'letters', say: i === 1 ? 'and' : part };
+        at += part.length;
+      }
+      space = false;
+      continue;
+    }
+    PIECE.lastIndex = at;
+    const m = PIECE.exec(text)!;
     const kind = Object.entries(m.groups!).find(([, v]) => v !== undefined)![0];
     const written = m[0];
-    const at = { start: offset + m.index, end: offset + m.index + written.length, text: written, space };
+    const next = card.slice(at + written.length);
+    const here = { start: at, end: at + written.length, text: written, space };
+    at = here.end;
     // Only a hyphen, or nothing at all, joins two words into one.
     space = !['hyphen', 'word', 'number', 'digit', 'initials', 'short'].includes(kind);
-    if (kind === 'line') yield { ...at, kind: 'line', say: ',' };
-    else if (kind === 'pause') yield { ...at, kind: 'pause', say: /[-–—]/.test(written) ? '—' : /\.{2,}|…/.test(written) ? '…' : written[0].replace(':', ',') };
-    else if (kind === 'word') yield { ...at, kind: 'word', say: written };
-    else if (kind === 'sign') yield { ...at, kind: 'words', say: SIGNS[written], space: true };
-    else if (kind === 'number' || kind === 'digit') yield { ...at, kind: 'words', say: numberWords(written) };
-    else if (kind === 'money') yield { ...at, kind: 'words', say: money(written) };
-    else if (kind === 'clock') yield { ...at, kind: 'words', say: clock(written) };
-    else if (kind === 'hour') yield { ...at, kind: 'words', say: `${cardinal(parseInt(written, 10))} ${/a/i.test(written) ? 'A.M.' : 'P.M.'}` };
-    else if (kind === 'initials') yield { ...at, kind: 'letters', say: written.replaceAll('.', '') };
-    else if (kind === 'short') {
-      const key = written.slice(0, -1).toLowerCase();
-      // "St. Paul" is a saint, "Paul St." is a street.
-      const saint = /^\s+\p{Lu}/u.test(text.slice(m.index + written.length));
-      yield { ...at, kind: 'words', say: key === 'st' ? (saint ? 'Saint' : 'Street') : SHORT[key] };
-    }
+    const words = (say: string): Token => ({ ...here, kind: 'words', say });
+    const short = kind === 'short' ? written.slice(0, -1) : kind === 'word' && NO_STOP.test(shouted ? written[0].toUpperCase() + written.slice(1) : written) ? written : null;
+
+    if (kind === 'line') yield { ...here, kind: 'line', say: ',' };
+    else if (kind === 'pause') yield { ...here, kind: 'pause', say: /[-–—]/.test(written) ? '—' : /\.{2,}|…/.test(written) ? '…' : written[0].replace(':', ',') };
+    else if (short) yield words(inFull(short.toLowerCase(), afterName, next));
+    else if (kind === 'word' && /^['’]n$/i.test(written)) yield words('an');
+    // "US mail", "Vitamin A" (but "Once Upon A Time")
+    else if (kind === 'word' && (written === 'US' || (written === 'A' && afterName && /^\s*($|[,.;:!?/])/.test(next)))) yield { ...here, kind: 'letters', say: written };
+    else if (kind === 'word' && /^WW(II?|[12])$/.test(written)) yield words(`World War ${/II|2/.test(written) ? 'Two' : 'One'}`);
+    else if (kind === 'word' && written === 'I' && /\bworld war\s+$/i.test(text.slice(0, here.start))) yield words('one');
+    else if (kind === 'word' && afterName && written.length > 1 && written in ROMAN) yield words(COUNTED.test(text.slice(0, here.start)) ? cardinal(ROMAN[written]) : `the ${ordinal(ROMAN[written])}`);
+    else if (kind === 'word') yield { ...here, kind: 'word', say: written };
+    else if (kind === 'sign') yield { ...words(SIGNS[written]), space: true };
+    else if (kind === 'count') yield { ...words('number'), space: true };
+    else if (kind === 'minus') yield { ...words('minus'), space: true };
+    else if (kind === 'by') yield { ...words('by'), space: true };
+    else if (kind === 'heat') yield { ...words(/c/i.test(written) ? 'degrees Celsius' : 'degrees'), space: true };
+    else if (kind === 'number' || kind === 'digit') yield words(numberWords(written));
+    else if (kind === 'fraction') yield words(fraction(written, next));
+    else if (kind === 'unit') yield { ...words(oneOf(UNITS[written.replace('.', '').toLowerCase()], text.slice(0, here.start))), space: true };
+    else if (kind === 'money') yield words(money(written));
+    else if (kind === 'clock') yield words(clock(written));
+    else if (kind === 'hour') yield words(`${cardinal(parseInt(written, 10))} ${/a/i.test(written) ? 'A.M.' : 'P.M.'}`);
+    else if (kind === 'initials') yield { ...here, kind: 'letters', say: written.replaceAll('.', '') };
+    if (kind !== 'gap') afterName = (kind === 'word' && /^\p{Lu}/u.test(card.slice(here.start))) || kind === 'number';
   }
 }
 
-const VERB_AFTER = new Set("i you we they who to will would can could should shall may might must do did don't didn't won't can't let's please never".split(' '));
-const NOUN_AFTER = new Set('a an the this these those my your his her its our their no some any every each of in on at by for with from'.split(' '));
-const OBJECT = new Set('a an the this that these those my your his her our their it me us them all'.split(' '));
-const PLACE = new Set('in on at by near with under over beside behind here there where among next'.split(' '));
+/** "5 lbs." and "1 lb.": pounds, pound. */
+const oneOf = (units: string, before: string) => (/(^|[^\d.,])1\s?$/.test(before) ? units.replace(/^feet/, 'foot').replace(/^(\w+)s\b/, '$1') : units);
 
-/** A rough sense of whether a word is a verb or a noun here, from the words beside it. */
-function roleOf(word: string, before: Token | undefined, after: Token | undefined): Role {
-  const previous = before?.kind === 'word' ? before.say.toLowerCase() : '';
-  const following = after?.kind === 'word' ? after.say.toLowerCase() : '';
-  if (VERB_AFTER.has(previous)) return 'VERB';
-  if (NOUN_AFTER.has(previous)) return 'NOUN';
-  // "Close the gate", "the wind winds the flag"; and "the heron lives by the mill".
-  if (OBJECT.has(following)) return 'VERB';
-  return /^lives?$/i.test(word) && (!following || PLACE.has(following)) ? 'VERB' : null;
+/** The words around a token. A subject may stand at the end of the line above, but not past a comma. */
+function besides(tokens: Token[], i: number, card: string): Beside {
+  const word = (t: Token | undefined) => (!t || t.kind === 'pause' || t.kind === 'line' ? '' : t.text.toLowerCase().replaceAll('’', "'"));
+  const above = tokens[i - 1]?.kind === 'line' ? i - 2 : i - 1;
+  const before = word(tokens[above]);
+  const after = word(tokens[i + 1]);
+  return { before, before2: before && word(tokens[above - 1]), after, after2: after && word(tokens[i + 2]), opens: above !== i - 1 || !before, card };
 }
 
 const WEIGHTY = new Set('AIOQWYʤʧ');
@@ -139,7 +215,7 @@ function joinListed(tokens: Token[], lexicon: EnglishLexicon): Token[] {
   return out;
 }
 
-function sayTokens(written: Token[], tools: EnglishTools, after: Next = 'pause'): Said[] {
+function sayTokens(written: Token[], card: string, tools: EnglishTools, after: Next = 'pause'): Said[] {
   const tokens = joinListed(written, tools.lexicon);
   const said: Said[] = [];
   let next = after;
@@ -151,14 +227,19 @@ function sayTokens(written: Token[], tools: EnglishTools, after: Next = 'pause')
     if (token.kind === 'pause' || token.kind === 'line') {
       next = 'pause';
     } else {
-      if (token.kind === 'taught') sounds = respelled(token.say, token.text, tools.lexicon);
-      else if (token.kind === 'letters') sounds = tools.lexicon.letters(token.say);
+      if (token.kind === 'taught' || token.kind === 'known') {
+        sounds = respelled(token.say, token.text, tools.lexicon);
+        if (token.owns) sounds = tools.lexicon.owner(sounds);
+      } else if (token.kind === 'letters') sounds = tools.lexicon.letters(token.say);
       else if (token.kind === 'words') sounds = phrase(token.say, next, tools);
       else {
-        const following = tokens[i + 1];
-        const role = roleOf(token.say, tokens[i - 1], following);
-        const plain = token.say.normalize('NFKD').replace(/\p{M}/gu, '');
-        const listed = tools.lexicon.say(token.say, role, next, following?.say.toLowerCase() === 'to') ?? tools.lexicon.say(plain, role, next);
+        const beside = besides(tokens, i, card);
+        const sense = senseOf(token.say, beside);
+        const word = 'like' in sense ? sense.like : token.say;
+        const role = 'like' in sense ? null : sense.role;
+        // "café", "Hawai‘i"
+        const plain = word.normalize('NFKD').replace(/\p{M}|['’‘ʻ](?=[aeiou])/gu, '');
+        const listed = tools.lexicon.say(word, role, next, beside.after === 'to') ?? tools.lexicon.say(plain, role, next);
         guess = listed === null;
         sounds = listed ?? tools.guesser.guess(plain);
       }
@@ -175,30 +256,48 @@ function sayTokens(written: Token[], tools: EnglishTools, after: Next = 'pause')
   return said;
 }
 
-/** Words that stand in for something on the card: "nineteen forty-seven", "Saint". */
+/** Words that stand in for something on the card: "nineteen forty-seven", "saint". */
 function phrase(words: string, next: Next, tools: EnglishTools): string {
-  return sayTokens([...pieces(words, 0)], tools, next).reduce((all, s) => all + (s.token.space && s.sounds && all ? ' ' : '') + s.sounds, '');
+  return sayTokens([...pieces(words)], words, tools, next).reduce((all, s) => all + (s.token.space && s.sounds && all ? ' ' : '') + s.sounds, '');
+}
+
+/** Accents off, letter for letter, so that places in the text stay where they are. */
+const unaccented = (text: string) => text.replace(/[^\x00-\x7f]/g, (c) => (/['’‘ʻ]/.test(c) ? "'" : /^[a-z]\p{M}+$/iu.test(c.normalize('NFKD')) ? c.normalize('NFKD')[0] : c));
+
+/** The town's book first, then the names everybody agrees on. */
+function namesIn(text: string, book: ReadingEntry[]): Map<number, Named> {
+  const names = new Map<number, Named>();
+  const lists: { entries: ReadingEntry[]; kind: Named['kind']; seen: string }[] = [
+    { entries: book, kind: 'taught', seen: text },
+    { entries: KNOWN_WITH_ACCENTS, kind: 'known', seen: text },
+    { entries: KNOWN_NAMES, kind: 'known', seen: unaccented(text) },
+  ];
+  const look = (from: number, to: number, [list, ...rest]: typeof lists) => {
+    if (!list) return;
+    let at = from;
+    for (const run of segmentReadings(list.seen.slice(from, to), list.entries, 'en')) {
+      const end = at + run.text.length;
+      if (run.reading === undefined) look(at, end, rest);
+      else names.set(at, { end, reading: run.reading, kind: list.kind });
+      at = end;
+    }
+  };
+  look(0, text.length, lists);
+  return names;
+}
+
+/** The 's of "Houston's" in letters and in sounds, so that the town is asked about "Houston". */
+function ownerOf(token: Token, sounds: string): { letters: number; sounds: number } | undefined {
+  const owns = token.owns || (token.kind === 'word' && /['’]s$/i.test(token.text) && !/^(it|that|what|who|he|she|there|here|where|how|when|let|one)['’]s$/i.test(token.text));
+  return owns ? { letters: 2, sounds: /[szʃʒʧʤ]ᵻz$/.test(sounds) ? 2 : 1 } : undefined;
 }
 
 export function englishSpeech(text: string, book: ReadingEntry[], tools: EnglishTools): Speech {
-  // A verse written all in capitals is not a row of abbreviations.
-  const shouted = !/\p{Ll}/u.test(text);
-  const tokens: Token[] = [];
-  let at = 0;
-  for (const run of segmentReadings(text, book, 'en')) {
-    if (run.reading === undefined) tokens.push(...pieces(shouted ? run.text.toLowerCase() : run.text, at));
-    else {
-      const space = at === 0 || /[^\p{L}\p{N}-]/u.test(text[at - 1]);
-      tokens.push({ start: at, end: at + run.text.length, text: run.text, space, kind: 'taught', say: run.reading });
-    }
-    at += run.text.length;
-  }
-
   const speech = new SpeechBuilder();
-  for (const { token, sounds, guess } of sayTokens(tokens, tools)) {
+  for (const { token, sounds, guess } of sayTokens([...pieces(text, namesIn(text, book))], text, tools)) {
     if (token.kind === 'pause') speech.pause(token.say);
     else if (token.kind === 'line') speech.pause(',', true);
-    else speech.word(sounds, token, { space: token.space, guess, taught: token.kind === 'taught' });
+    else speech.word(sounds, token, { space: token.space, guess, taught: token.kind === 'taught', owner: ownerOf(token, sounds) });
   }
   return speech.finish();
 }

@@ -84,6 +84,11 @@ export class EnglishLexicon {
     }
   }
 
+  /** The sounds of a name with an 's behind it. */
+  owner(name: string): string {
+    return this.plural(name);
+  }
+
   private plural(stem: string): string {
     const last = stem.at(-1)!;
     if ('ptkfθ'.includes(last)) return `${stem}s`;

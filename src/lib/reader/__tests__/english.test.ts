@@ -31,11 +31,39 @@ describe.skipIf(!existsSync(path.join(process.cwd(), 'voice-model', 'ready')))('
     expect(says('Skaneateles in June', 'Skaneateles')).toMatch(/\?$/);
     expect(says('Skaneateles in June', 'June')).not.toMatch(/\?$/);
   });
-  it('tells a verb from a noun, a saint from a street, and capitals from abbreviations', () => {
-    expect(says('the wind winds the flag', 'wind')).toBe('wind');
-    expect(says('the wind winds the flag', 'winds')).toBe('wyndz');
-    expect(speech('St. Paul on Main St.').sounds).toBe(speech('Saint Paul on Main Street.').sounds);
-    expect(speech('RAIN ON THE HILL').sounds).toBe(speech('rain on the hill').sounds);
+  it('keeps a taught name when it owns something, and asks about the name alone', () => {
+    const card = 'Houston’s lights, Houston-area rain, Houstonia';
+    const s = speech(card, [{ surface: 'Houston', reading: 'HOW-stuhn' }]);
+    expect(s.words.filter((w) => w.taught).map((w) => `${card.slice(w.start, w.end)} ${soundsLike(s, w, 'en')}`)).toEqual(['Houston’s HOW-stuhnz', 'Houston HOW-stuhn']);
+    const owner = s.words[0];
+    expect(card.slice(owner.start, owner.stem!.end)).toBe('Houston');
+    expect(soundsLike(s, { ...owner, to: owner.stem!.to }, 'en')).toBe('HOW-stuhn');
+    expect(speech("it's the baker's").words.map((w) => !!w.stem)).toEqual([false, false, true]);
+  });
+  it.each([
+    ['the wind winds the flag', 'wind', 'wind'], ['the wind winds the flag', 'winds', 'wyndz'], ['the creek winds through town', 'winds', 'wyndz'], ['north wind that smells of snow', 'wind', 'wind'],
+    ['we live above the shop', 'live', 'liv'], ['we dance to live music', 'live', 'lyv'], ['she lives alone', 'lives', 'livz'], ['the lives we led', 'lives', 'lyvz'],
+    ['shops close at five', 'close', 'klohz'], ['a close race', 'close', 'klohs'], ['Close the gate', 'Close', 'klohz'], ['close to home', 'close', 'klohs'],
+    ['Grandpa read the tide table', 'read', 'red'], ['kids read to dogs', 'read', 'reed'], ['a tear in the sail', 'tear', 'tair'], ['a tear in her eye', 'tear', 'teer'],
+    ['the bass drum is loud', 'bass', 'bays'], ['bass jump on the lake', 'bass', 'bas'], ['the tugboat’s bow', 'bow', 'bou'], ['a red bow', 'bow', 'boh'],
+    ['a lead pipe', 'lead', 'led'], ['we lead the parade', 'lead', 'leed'], ['the road wound up the hill', 'wound', 'wownd'], ['two does by the creek', 'does', 'dohz'],
+    ['fresh produce', 'produce', 'PROH-doos'], ['farmers produce corn', 'produce', 'pruh-DOOS'], ['everyone objects', 'objects', 'uhb-JEKTS'], ['old objects', 'objects', 'AHB-juhkts'],
+    ['from past to present', 'present', 'PREZ-uhnt'], ['we present the prize', 'present', 'pree-ZENT'], ['from house to house', 'house', 'howss'], ['the brick house my father built', 'house', 'howss'],
+  ])('%s: %s is %s', (card, word, said) => {
+    expect(says(card, word)).toBe(said);
+  });
+  it.each([
+    ['St. Paul on Main St.', 'Saint Paul on Main Street.'], ['Main St parade', 'Main Street parade'], ['Mount St. Helens', 'Mount Saint Helens'],
+    ['Dr. Lee on Maple Dr.', 'Doctor Lee on Maple Drive.'], ['Rte. 66 at 5th Ave', 'Route sixty-six at fifth Avenue'], ['#7 is 5 ft. tall', 'number seven is five feet tall'],
+    ['2½ miles, ½ a pie, 1/2 mile', 'two and a half miles, half a pie, one half mile'], ['50¢, 72°F, a 2x4', 'fifty cents, seventy-two degrees, a two by four'],
+    ['World War II', 'World War Two'], ['Queen Elizabeth II', 'Queen Elizabeth the second'], ['RAIN ON THE HILL', 'rain on the hill'],
+  ])('%s is read as %s', (written, inFull) => {
+    expect(speech(written).sounds).toBe(speech(inFull).sounds);
+  });
+  it('knows the names everybody agrees on, with or without their accents', () => {
+    expect(says('Des Moines in June', 'Des Moines')).toBe('duh moyn');
+    expect(says('a piñata in the elm', 'piñata')).toBe(says('a pinata in the elm', 'pinata'));
+    expect(says('Hilo in the rain', 'Hilo', [{ surface: 'Hilo', reading: 'HY-loh' }])).toBe('HY-loh*');
   });
   it('rests where the verse breaks and never says "slash"', () => {
     const s = speech('Maple leaves come down / on the stalls');

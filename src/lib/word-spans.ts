@@ -11,6 +11,8 @@ export type WordSpan = {
   text: string;
   /** How the voice says it now, spelled the way the reading book spells: みなかみ, HYOO-stuhn. */
   says?: string;
+  /** The name alone when an 's follows it: "Houston's" is a question about Houston. */
+  stem?: { end: number; says: string };
   /** Read from the reading book. */
   taught?: boolean;
   /** No dictionary has it, so the voice is guessing. */

@@ -78,7 +78,8 @@ const KEYED = /uh|ah|oh|eh|ih|aw|ay|ee|oy|uu|zh|dh|eye/;
 function soundsOfPart(part: string, lexicon: EnglishLexicon): string {
   const keyed = byKey(part);
   if (part.length < 3 || KEYED.test(part)) return keyed;
-  const word = lexicon.plain(part) ?? (part.length > 3 ? lexicon.say(part) : null);
+  // ("shing" is not "she" with an ending.)
+  const word = lexicon.plain(part) ?? (part.length > 3 && (lexicon.lists(part) || !part.endsWith('ing')) ? lexicon.say(part) : null);
   // "oo" is "too" unless the word says otherwise: "wood", "flood", "door".
   return word === null || (part.includes('oo') && word.includes('u')) ? keyed : word;
 }
@@ -153,7 +154,15 @@ export function respelled(reading: string, surface: string, lexicon: EnglishLexi
   const groups = reading.trim().split(/\s+/);
   // "St. Louis" as "Saint LOO-iss": word for word, each with its own stress.
   if (words.length > 1 && words.length === groups.length) {
-    return groups.map((g, i) => (/-/.test(g) ? oneWord(g, words[i], lexicon) : (lexicon.say(g) ?? oneWord(g, words[i], lexicon)))).join(' ');
+    const beat = groups.some((g) => /[A-Z]{2}/.test(g));
+    return groups
+      .map((g, i) => {
+        // "duh MOYN": a small word leans on the stressed one.
+        if (beat && /^[a-z]*uh[a-z]*$/.test(g)) return byKey(g).replace('ʌ', 'ə');
+        // (A group in capitals is a stressed syllable, not an abbreviation: "TAIR-uh HOHT".)
+        return (/-|^[A-Z]{2,}$/.test(g) || KEYED.test(g) ? null : lexicon.say(g)) ?? oneWord(g, words[i], lexicon);
+      })
+      .join(' ');
   }
   return oneWord(reading, surface, lexicon);
 }

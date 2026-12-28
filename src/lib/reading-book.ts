@@ -40,15 +40,16 @@ function normalizeEntries(entries: ReadingEntry[]): ReadingEntry[] {
   return out.sort((a, b) => b.surface.length - a.surface.length);
 }
 
-const WORD_CHAR = /[\p{L}\p{N}'’]/u;
+/** "Houston's" is Houston: a name keeps its reading when it owns something. */
+export const OWNER = /^['’]s(?![\p{L}\p{N}])/iu;
+const WORD_GOES_ON = /^['’]?[\p{L}\p{N}]/u;
+const INSIDE_A_WORD = /[\p{L}\p{N}]['’]?$/u;
 
 function matchesAt(text: string, i: number, surface: string, lang: Lang): boolean {
   if (lang === 'ja') return text.startsWith(surface, i);
-  const piece = text.slice(i, i + surface.length);
-  if (piece.toLowerCase() !== surface.toLowerCase()) return false;
-  const before = i > 0 ? text[i - 1] : '';
-  const after = text[i + surface.length] ?? '';
-  return !(before && WORD_CHAR.test(before)) && !(after && WORD_CHAR.test(after));
+  if (text.slice(i, i + surface.length).toLowerCase() !== surface.toLowerCase()) return false;
+  const after = text.slice(i + surface.length);
+  return !INSIDE_A_WORD.test(text.slice(Math.max(0, i - 2), i)) && (!WORD_GOES_ON.test(after) || OWNER.test(after));
 }
 
 /** The card text cut into plain runs and reading-book words: longest first, whole words in English. */

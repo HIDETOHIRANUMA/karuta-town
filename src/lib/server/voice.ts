@@ -41,6 +41,7 @@ export function wordSpans(text: string, speech: Speech, startsMs: number[], lang
     timeMs: startsMs[word.from] ?? 0,
     text: text.slice(word.start, word.end),
     says: soundsLike(speech, word, lang),
+    ...(word.stem ? { stem: { end: word.stem.end, says: soundsLike(speech, { ...word, to: word.stem.to }, lang) } } : {}),
     ...(word.taught ? { taught: true } : {}),
     ...(word.guess ? { guess: true } : {}),
   }));
