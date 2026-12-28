@@ -116,25 +116,29 @@ Two things fall out of that:
 flowchart LR
   subgraph Device["Phone or classroom PC"]
     UI["Next.js pages"]
-    IMG["Photo shrunk on a canvas<br/>(location data dropped)"]
+    IMG["Photo redrawn on a canvas<br/>(location data dropped)"]
   end
   subgraph Amplify["AWS Amplify Gen 3"]
-    SSR["Server routes<br/>(Amplify Hosting)"]
     API["Data API + Better Auth"]
     PG[("Postgres 17<br/>row level security")]
+    SSR["Server routes<br/>(Amplify Hosting)"]
   end
-  Polly["Amazon Polly<br/>neural voices, SSML, speech marks"]
-  Rek["Amazon Rekognition<br/>DetectModerationLabels"]
-  S3[("Amazon S3<br/>audio/ and decks/")]
-  GH["GitHub Actions<br/>checks + daily keep-alive"]
+  subgraph AWS["Called with the app's own role"]
+    direction TB
+    Polly["Amazon Polly<br/>neural voice, SSML, speech marks"]
+    S3[("Amazon S3<br/>voice clips and photos")]
+    Rek["Amazon Rekognition<br/>moderation labels"]
+  end
+  GH["GitHub Actions<br/>checks, daily keep-alive"]
 
-  UI -- "claims, cards, readings" --> API --> PG
-  UI -- "voice a card" --> SSR
-  SSR -- "reading book → SSML" --> Polly
-  SSR -- "clip named by SHA-256" --> S3
-  IMG -- "presigned PUT" --> S3
-  SSR -- "look at the photo first" --> Rek
-  GH -- "/api/health, /api/cleanup" --> SSR
+  UI -->|claims, cards, readings| API --> PG
+  UI -->|voice a card| SSR
+  SSR -->|reading book as SSML| Polly
+  SSR -->|clip named by SHA-256| S3
+  SSR -->|check a photo| Rek
+  S3 -.->|photo| Rek
+  IMG -->|presigned PUT| S3
+  GH -->|health, cleanup| SSR
 ```
 
 - **The browser talks to the database directly**, through the Amplify Data API, as the signed-in
