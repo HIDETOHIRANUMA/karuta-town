@@ -23,7 +23,11 @@ async function as<T>(who: Who, fn: (c: pg.Client) => Promise<T>): Promise<T> {
   await c.connect();
   try {
     await c.query('begin');
-    if (who === 'server') await c.query('set local role service_role');
+    if (who === 'server') {
+      await c.query('set local role service_role');
+      // On the deployed backend a signed call has a subject as well: the role it was signed with.
+      await c.query(`select set_config('request.jwt.claim.sub', 'arn:aws:sts::123456789012:assumed-role/karuta-town/app', true)`);
+    }
     else if (who === 'anon') await c.query('set local role anon');
     else {
       await c.query('set local role authenticated');
