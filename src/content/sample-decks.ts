@@ -1,0 +1,70 @@
+// Two made-up towns for the demo, the sandbox and the screenshots.
+// Kazahara (風原町) and Maple Hollow do not exist; their pictures are paper cuts,
+// and the names on the cards are pen names.
+
+import type { SceneId } from '@/components/art/scenes';
+import type { ReadingEntry } from '@/lib/ssml';
+
+export type SampleCard = {
+  letter: string;
+  text: string;
+  yomi?: string;
+  penName: string;
+  scene: SceneId;
+};
+
+export type SampleDeck = {
+  key: 'kazahara' | 'maple-hollow';
+  lang: 'ja' | 'en';
+  title: string;
+  place: string;
+  voice: 'Kazuha' | 'Ruth';
+  readings: ReadingEntry[];
+  /** The word the guided demo teaches: missing from `readings` until the visitor fixes it. */
+  lesson: ReadingEntry & { heardAs: string };
+  cards: SampleCard[];
+};
+
+export const KAZAHARA: SampleDeck = {
+  key: 'kazahara',
+  lang: 'ja',
+  title: '風原町のかるた',
+  place: '風原町',
+  voice: 'Kazuha',
+  readings: [
+    { surface: '風原', reading: 'かざはら' },
+    { surface: '鷺ノ森', reading: 'さぎのもり' },
+  ],
+  lesson: { surface: '水上', reading: 'みなかみ', heardAs: 'すいじょう' },
+  cards: [
+    { letter: 'み', text: '水上の 橋をわたれば 学校だ', yomi: 'みなかみの はしをわたれば がっこうだ', penName: 'めい', scene: 'bridge-school' },
+    { letter: 'か', text: '風原の 丘でまわるよ 風車', yomi: 'かざはらの おかでまわるよ かざぐるま', penName: 'りく', scene: 'pinwheels' },
+    { letter: 'さ', text: '鷺ノ森 しろいさぎたち あさごはん', yomi: 'さぎのもり しろいさぎたち あさごはん', penName: 'あおい', scene: 'herons' },
+    { letter: 'ま', text: '祭りの夜 ちょうちんゆれる 宮の坂', yomi: 'まつりのよ ちょうちんゆれる みやのさか', penName: 'ゆうと', scene: 'lanterns' },
+    { letter: 'え', text: '駅前の パンのにおいで めをさます', yomi: 'えきまえの ぱんのにおいで めをさます', penName: 'こはる', scene: 'station-bakery' },
+    { letter: 'あ', text: 'あゆはねる 水上川の なつのあさ', yomi: 'あゆはねる みなかみがわの なつのあさ', penName: 'そうた', scene: 'ayu' },
+    { letter: 'ゆ', text: 'ゆきの日は 水上山が まっしろだ', yomi: 'ゆきのひは みなかみやまが まっしろだ', penName: 'ひなた', scene: 'snow-mountain' },
+    { letter: 'た', text: '田んぼみち かえるのこえが ついてくる', yomi: 'たんぼみち かえるのこえが ついてくる', penName: 'れん', scene: 'paddies' },
+    { letter: 'ふ', text: 'ふるい井戸 いまもつめたい 寺の水', yomi: 'ふるいいど いまもつめたい てらのみず', penName: 'つむぎ', scene: 'temple-well' },
+  ],
+};
+
+export const MAPLE_HOLLOW: SampleDeck = {
+  key: 'maple-hollow',
+  lang: 'en',
+  title: 'The Maple Hollow Deck',
+  place: 'Maple Hollow',
+  voice: 'Ruth',
+  readings: [{ surface: 'Cairo', reading: 'Kay ro' }],
+  lesson: { surface: 'Houston', reading: 'How stun', heardAs: 'Hyoo stun' },
+  cards: [
+    { letter: 'H', text: 'Houston Street at dawn / the bakery’s lights come on / warm bread on the air', penName: 'Mia', scene: 'dawn-street' },
+    { letter: 'B', text: 'Bells at twelve o’clock / from the old brick hall they ring / over Houston Street', penName: 'Leo', scene: 'bell-hall' },
+    { letter: 'C', text: 'Cairo Road runs through / the red covered bridge in spring / ducks below the boards', penName: 'Ava', scene: 'covered-bridge' },
+    { letter: 'M', text: 'Maple leaves come down / on the stalls of Market Day / like a slow red rain', penName: 'Noah', scene: 'maple-market' },
+    { letter: 'W', text: 'Willows lean so low / they drink from the creek all day / we wade in their shade', penName: 'Ivy', scene: 'willows' },
+    { letter: 'F', text: 'Fair week on the green / pie, prize pigs and a big wheel / turning in the dusk', penName: 'Sam', scene: 'fair' },
+  ],
+};
+
+export const SAMPLE_DECKS = { kazahara: KAZAHARA, 'maple-hollow': MAPLE_HOLLOW } as const;

@@ -136,7 +136,8 @@ create table public.cards (
   author_id    text not null default auth.uid() references auth."user"(id) on delete cascade,
   -- A name to print instead of the author's, e.g. when a teacher types in a child's paper card.
   pen_name     text check (pen_name is null or char_length(btrim(pen_name)) between 1 and 20),
-  text         text not null default '' check (char_length(text) <= 60),
+  -- 60 characters for a Japanese verse, 90 for English (checked per deck in cards_guard).
+  text         text not null default '' check (char_length(text) <= 90),
   yomi         text not null default '' check (char_length(yomi) <= 60),
   written_at   timestamptz,
   approved_at  timestamptz,
@@ -166,6 +167,10 @@ begin
   end if;
   -- uid is null for the server (service role), which moderates photos and seeds sandbox decks.
   is_owner := uid is not null and uid = d.owner_id;
+
+  if d.letter_set = 'kana44' and char_length(new.text) > 60 then
+    raise exception 'a Japanese card holds at most 60 characters' using errcode = '23514';
+  end if;
 
   if tg_op = 'INSERT' then
     if position(new.letter in private.letters_of(d.letter_set)) = 0 then

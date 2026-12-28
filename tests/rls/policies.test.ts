@@ -166,6 +166,11 @@ describe.skipIf(!url)('database rules', () => {
     expect(await code(as('teacher', (c) => c.query(`update public.cards set image_labels = '{x}' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');
   });
 
+  it('keeps a Japanese card to 60 characters', async () => {
+    const long = 'み'.repeat(61);
+    expect(await code(as('mei', (c) => c.query(`update public.cards set text = $2 where deck_id = $1 and letter = 'み'`, [deckId, long])))).toBe('23514');
+  });
+
   it('never moves a card to another letter', async () => {
     expect(await code(as('teacher', (c) => c.query(`update public.cards set text = text where deck_id = $1 and letter = 'み' returning id`, [deckId])))).toBe('ok');
     expect(await code(as('server', (c) => c.query(`update public.cards set letter = 'む' where deck_id = $1 and letter = 'み'`, [deckId])))).toBe('42501');

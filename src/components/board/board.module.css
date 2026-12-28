@@ -1,0 +1,212 @@
+.board {
+  display: grid;
+  gap: clamp(5px, 0.9vw, 10px);
+}
+
+/* Kana: the classroom chart, あ column on the right, vowels top to bottom. */
+.kana {
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  grid-template-rows: repeat(5, auto);
+}
+.kana .tile {
+  grid-column: calc(10 - var(--g));
+  grid-row: calc(var(--v) + 1);
+}
+.alpha {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+}
+
+@media (max-width: 560px) {
+  /* On a phone the chart turns into rows: あいうえお, かきくけこ, … */
+  .kana {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-template-rows: none;
+  }
+  .kana .tile {
+    grid-column: calc(var(--v) + 1);
+    grid-row: calc(var(--g) + 1);
+  }
+  .alpha {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}
+
+.tile {
+  position: relative;
+  aspect-ratio: 52 / 64;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: var(--shadow-tile);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15em;
+  cursor: pointer;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+  container-type: inline-size;
+}
+.tile:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 1px 0 rgba(60, 40, 20, 0.08), 0 10px 18px -10px rgba(60, 40, 20, 0.45);
+}
+
+.k {
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: clamp(18px, 54cqw, 36px);
+  line-height: 1;
+  color: var(--ink);
+}
+.alpha .k {
+  font-family: var(--f-display);
+  font-weight: 600;
+}
+
+.n {
+  font-family: var(--f-ui);
+  font-size: clamp(10px, 19cqw, 13px);
+  line-height: 1.1;
+  color: var(--sub);
+  max-width: 92%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.open {
+  background: transparent;
+  box-shadow: none;
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+.open .k {
+  color: var(--faint);
+  font-weight: 500;
+}
+.open:hover {
+  border-color: var(--accent);
+  border-style: solid;
+  background: color-mix(in srgb, var(--accent) 6%, transparent);
+}
+.open:hover .k {
+  color: var(--accent);
+}
+
+.claimed .k {
+  color: var(--sub);
+}
+
+.approved::after {
+  content: '';
+  position: absolute;
+  right: 8%;
+  top: 7%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.mine {
+  border: 2px solid var(--accent);
+}
+.mine .n {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.selected {
+  outline: 4px solid color-mix(in srgb, var(--accent) 24%, transparent);
+  outline-offset: 0;
+}
+
+.busy {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-top: 16px;
+  font-size: var(--step--1);
+  color: var(--sub);
+}
+.legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.legend i {
+  display: inline-block;
+  width: 16px;
+  height: 20px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  position: relative;
+}
+.legend .lOpen {
+  background: transparent;
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+.legend .lApproved::after {
+  content: '';
+  position: absolute;
+  right: 2px;
+  top: 2px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.legend .lMine {
+  border: 2px solid var(--accent);
+}
+
+.missing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+.missing button {
+  font-family: var(--f-card);
+  font-weight: 700;
+  font-size: 1.0625rem;
+  min-width: 40px;
+  min-height: 36px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  border: 1px dashed var(--line-strong);
+  background: transparent;
+  cursor: pointer;
+}
+.missing button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* A small board for illustrations: letters only. */
+.compact {
+  gap: 5px;
+}
+.compact .tile {
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+.compact .k {
+  font-size: clamp(11px, 52cqw, 20px);
+}
+.compact .n {
+  display: none;
+}

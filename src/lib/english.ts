@@ -33,15 +33,19 @@ export function wordSyllables(raw: string): number {
 
 export function syllableCount(text: string): number {
   return text
-    .split(/[^A-Za-z']+/)
+    .split(/[^A-Za-z'\u2019]+/)
     .filter(Boolean)
     .reduce((sum, w) => sum + wordSyllables(w), 0);
 }
 
-/** Syllables per phrase, split at commas, dashes and line breaks. */
+/**
+ * Syllables per line. A card marks its lines with " / "; without one, the lines are
+ * guessed at commas, dashes and line breaks.
+ */
 export function syllableGroups(text: string): number[] {
+  const breaks = text.includes('/') ? /[\n/]+/ : /[,;:\u2013\u2014\n]+/;
   return text
-    .split(/[,;:\u2013\u2014\n/]+/)
+    .split(breaks)
     .map((part) => syllableCount(part))
     .filter((n) => n > 0);
 }

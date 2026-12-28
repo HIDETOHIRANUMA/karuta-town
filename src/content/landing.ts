@@ -1,0 +1,162 @@
+// Words for the landing page. Facts about karuta carry their source in SOURCES below.
+
+import type { UiLang } from '@/lib/i18n/lang';
+
+export const SOURCES = {
+  jomo: {
+    url: 'https://www.pref.gunma.jp/03/c4200157.html',
+    title: { en: 'Gunma Prefecture: Jōmō Karuta (in Japanese)', ja: '群馬県「上毛かるた」' },
+  },
+  hamaoka: {
+    url: 'https://www.pref.shizuoka.jp/_res/projects/default_project/_page_/001/040/547/r7hamaokakita-nakayoshi.pdf',
+    title: {
+      en: 'Shizuoka Prefecture: a class report from Hamaoka-kita Elementary School, Omaezaki (in Japanese)',
+      ja: '静岡県 御前崎市立浜岡北小学校 なかよし学級の実践報告',
+    },
+  },
+} as const;
+
+type Copy = {
+  eyebrow: string;
+  h1: string;
+  lede: string;
+  ctaDemo: string;
+  ctaStart: string;
+  ctaSandbox: string;
+  demoTitle: string;
+  demoLede: string;
+  demoSteps: string[];
+  demoTabs: { ja: string; en: string };
+  demoReset: string;
+  karutaTitle: string;
+  karutaSteps: { title: string; body: string }[];
+  historyTitle: string;
+  history: string;
+  historyAfter: string;
+  howTitle: string;
+  how: { title: string; body: string }[];
+  classTitle: string;
+  classLede: string;
+  classItems: { title: string; body: string }[];
+  classQuoteLead: string;
+  classQuote: string;
+  classQuoteBy: string;
+  techTitle: string;
+  techLede: string;
+  tech: { name: string; body: string }[];
+  footerNote: string;
+  sourcesTitle: string;
+  code: string;
+};
+
+const en: Copy = {
+  eyebrow: 'A card game a town writes together',
+  h1: 'Every town has words only it knows how to say.',
+  lede:
+    'Karuta Town helps a class, a club or a whole town write its own karuta, the Japanese card game, with one letter per person. A voice reads the cards aloud. When it says a local name wrong, the town teaches it once, and every card follows.',
+  ctaDemo: 'Hear it get one wrong',
+  ctaStart: 'Start a deck',
+  ctaSandbox: 'Open a sandbox deck',
+  demoTitle: 'Hear it get one wrong',
+  demoLede: 'A card from Kazahara, a town we made up. Its river is the Minakami, but a reader voice has never been there.',
+  demoSteps: [
+    'Press play. Listen to the first word.',
+    'Tap the word it got wrong.',
+    'Type how the town says it, and teach the town.',
+  ],
+  demoTabs: { ja: 'Japanese card', en: 'English card' },
+  demoReset: 'Start over',
+  karutaTitle: 'Karuta, in thirty seconds',
+  karutaSteps: [
+    { title: 'A reader reads a card aloud', body: 'Each reading card is a short verse. Its first sound is the key.' },
+    { title: 'Everyone listens for the first sound', body: 'Picture cards lie face up on the floor, each marked with one letter.' },
+    { title: 'The fastest hand takes the card', body: 'Whoever touches the matching picture card first keeps it. Most cards wins.' },
+  ],
+  historyTitle: 'Towns have written their own karuta for a long time',
+  history:
+    'In December 1947, two years after the war, Urano Masahiko of Gunma wanted something “bright, fun and hopeful” for the children growing up around him. Topics for a karuta about home were gathered from the public, and eighteen editors turned them into the reading cards.',
+  historyAfter: 'Karuta Town gives any class or town the same project, without the paper chase.',
+  howTitle: 'How a deck gets made',
+  how: [
+    { title: 'Claim a letter', body: 'The board is laid out like the kana chart on a classroom wall. Each letter can have one author: the database makes sure of it.' },
+    { title: 'Write it, hear it, fix it', body: 'A rhythm meter counts the 5-7-5 beat. Press play to hear the reader, and tap any word it says wrong.' },
+    { title: 'Print it, play it', body: 'Print A4 sheets with furigana from the town’s reading book, or open Play night: the voice shuffles the deck and reads every card.' },
+  ],
+  classTitle: 'Made for a classroom',
+  classLede: 'A school in Shizuoka spent twenty lessons on a karuta of its district. The teacher wrote down what was hard.',
+  classItems: [
+    { title: 'Seat cards, not emails', body: 'Each child joins by scanning a code card. No student email, no password to remember.' },
+    { title: 'The teacher approves', body: 'Nothing is printed or shared until the deck’s owner approves the card and its photo.' },
+    { title: 'Photos stay safe', body: 'Location data is removed on the device. A safety check looks at each photo before the teacher does.' },
+    { title: 'One letter, one author', body: 'Two children can’t take the same letter, and the open letters are always in view.' },
+  ],
+  classQuoteLead: 'From the teacher’s report:',
+  classQuote: '“Saving and printing the photos the children took was hard work.”',
+  classQuoteBy: 'Hamaoka-kita Elementary School, Omaezaki, Shizuoka',
+  techTitle: 'Under the hood',
+  techLede: 'Built on the new AWS Amplify, with three AWS services doing one job each.',
+  tech: [
+    { name: 'AWS Amplify', body: 'Postgres with row-level security. “One letter, one author” and “only the teacher approves” are rules in the database, not in the page.' },
+    { name: 'Amazon Polly', body: 'Each deck’s reading book lives in Postgres and is compiled into SSML on every read, so there is no limit on towns. Speech marks drive the word highlight and the tap-to-fix.' },
+    { name: 'Amazon S3', body: 'Each voice clip is stored under the hash of its SSML. Teach one reading, and only the cards that contain it are voiced again.' },
+    { name: 'Amazon Rekognition', body: 'Checks every photo before the teacher sees it.' },
+  ],
+  footerNote: 'Kazahara and Maple Hollow are made-up towns. Their pictures are paper cuts.',
+  sourcesTitle: 'Sources',
+  code: 'Source code (MIT)',
+};
+
+const ja: Copy = {
+  eyebrow: '町のみんなで書く、町のかるた',
+  h1: '町の名前は、町の人がいちばん上手に読める。',
+  lede:
+    'Karuta Town（まちのかるた）は、学級や町のみんなで、1人1文字ずつ町のかるたを作るアプリです。札は声が読み上げます。地名を読みまちがえたら、町の人が一度教えるだけで、すべての札がその読み方になります。',
+  ctaDemo: '読みまちがいを聞いてみる',
+  ctaStart: 'かるたを作る',
+  ctaSandbox: 'お試しのかるたを開く',
+  demoTitle: '読みまちがいを聞いてみる',
+  demoLede: '架空の町「風原町」の札です。町を流れるのは水上川（みなかみがわ）。でも、読み上げの声はこの町に来たことがありません。',
+  demoSteps: ['再生して、最初のことばを聞きます。', '読みまちがえたことばをタップします。', '町での読み方を入れて、町に教えます。'],
+  demoTabs: { ja: '日本語の札', en: '英語の札' },
+  demoReset: '最初から',
+  karutaTitle: '30秒でわかる、かるた',
+  karutaSteps: [
+    { title: '読み手が読み札を読む', body: '読み札は短い句。いちばん大事なのは、最初の音です。' },
+    { title: 'みんなが最初の音を聞く', body: '床には絵札が並んでいます。絵札には1文字ずつ印があります。' },
+    { title: 'いちばん早い手が取る', body: '同じ文字の絵札に最初にさわった人のもの。多く取った人の勝ちです。' },
+  ],
+  historyTitle: '町のかるたは、ずっと町の人が作ってきた',
+  history:
+    '1947年12月、戦争が終わって2年後の群馬で、浦野匡彦は、まわりで育つ子どもたちに「明るく楽しく、そして希望のもてるもの」を与えたいと考えました。郷土かるたの題材は公募で集められ、18人の編纂委員が読み札にまとめました。',
+  historyAfter: 'Karuta Town は、同じことを、紙のやりとりなしで、どの学級や町でもできるようにします。',
+  howTitle: 'かるたができるまで',
+  how: [
+    { title: '文字を選ぶ', body: '取り合い表は、教室のあいうえお表と同じ並び。1文字に作者は1人。データベースがそれを守ります。' },
+    { title: '書いて、聞いて、直す', body: 'リズムの目盛りが5・7・5を数えます。再生して、読みまちがえたことばをタップするだけ。' },
+    { title: '印刷して、遊ぶ', body: '町の読み方帳のふりがな入りでA4に印刷。「かるた大会」では、声が札をまぜて全部読み上げます。' },
+  ],
+  classTitle: '教室で使えるように',
+  classLede: '静岡県のある小学校は、20時間をかけて地区のかるたを作りました。先生は、大変だったことを書き残しています。',
+  classItems: [
+    { title: 'メールではなく席カード', body: '子どもはコードのカードを読むだけで参加できます。子どものメールも、覚えるパスワードもいりません。' },
+    { title: '先生が承認', body: '札も写真も、かるたを作った人が承認するまで印刷にも公開にも出ません。' },
+    { title: '写真を安全に', body: '撮影場所の情報は端末の中で消します。写真は先生が見る前に安全チェックを通ります。' },
+    { title: '1文字に、ひとり', body: '同じ文字を2人が取ることはできません。あいている文字はいつも見えています。' },
+  ],
+  classQuoteLead: '先生の報告書より：',
+  classQuote: '「児童が撮影した写真を保存したり、印刷したりすることが大変だった」',
+  classQuoteBy: '静岡県 御前崎市立浜岡北小学校',
+  techTitle: 'しくみ',
+  techLede: '新しい AWS Amplify の上に、3つの AWS のサービスがそれぞれ1つの仕事をしています。',
+  tech: [
+    { name: 'AWS Amplify', body: '行単位のアクセス制御つきの Postgres。「1文字に作者は1人」「承認は先生だけ」は、画面ではなくデータベースの決まりです。' },
+    { name: 'Amazon Polly', body: '町の読み方帳は Postgres にあり、読み上げのたびに SSML に組み立てます。だから町の数に上限はありません。スピーチマークで、読んでいることばの表示とタップでの修正をしています。' },
+    { name: 'Amazon S3', body: '声は SSML のハッシュを名前にして保存します。読み方を1つ教えると、そのことばを含む札だけを読み直します。' },
+    { name: 'Amazon Rekognition', body: '写真を先生が見る前に確認します。' },
+  ],
+  footerNote: '風原町と Maple Hollow は架空の町です。絵は切り絵ふうに描いたものです。',
+  sourcesTitle: '出典',
+  code: 'ソースコード（MIT）',
+};
+
+export const LANDING: Record<UiLang, Copy> = { en, ja };

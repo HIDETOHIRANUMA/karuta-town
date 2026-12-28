@@ -1,0 +1,220 @@
+/* Karuta cards are 52 × 73 mm. Everything inside scales with the card's width (cqw). */
+
+.card {
+  container-type: inline-size;
+  position: relative;
+  aspect-ratio: 52 / 73;
+  width: 100%;
+  border-radius: 3.6% / 2.6%;
+  background: var(--card);
+  border: 1px solid #d8cdb9;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  color: var(--ink);
+}
+
+.flat {
+  box-shadow: none;
+}
+
+/* A card can't size its own padding in its own cqw, so the content sits in .inner. */
+.inner {
+  position: absolute;
+  inset: 0;
+}
+
+/* ---------- reading card ---------- */
+.reading .inner {
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 11cqw 10cqw 12cqw;
+}
+
+/* The vertical verse starts at the right and its later lines start lower, so the
+   top-left corner is free for the letter mark. An English verse starts top-left. */
+.mark {
+  position: absolute;
+  top: 6cqw;
+  left: 6cqw;
+  width: 15cqw;
+  height: 15cqw;
+  border-radius: 50%;
+  border: 0.9cqw solid var(--accent);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 8.6cqw;
+  line-height: 1;
+}
+
+.verseJa {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-family: var(--f-card);
+  font-weight: 700;
+  font-size: 12.6cqw;
+  line-height: 1.62;
+  letter-spacing: 0.06em;
+  height: 100%;
+  margin: 0;
+}
+
+
+.kyokasho .verseJa,
+.kyokasho .verseEn,
+.kyokasho .bigLetter {
+  font-family: var(--f-card-kyokasho);
+  font-weight: 600;
+}
+
+.phrase {
+  display: block;
+}
+
+/* Later phrases start a little lower, as on a hand-written card. */
+.verseJa .phrase + .phrase {
+  padding-inline-start: 1.1em;
+}
+.verseJa .phrase + .phrase + .phrase {
+  padding-inline-start: 2.2em;
+}
+
+.verseJa ruby rt {
+  font-size: 0.4em;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0;
+}
+
+.en .mark {
+  left: auto;
+  right: 6cqw;
+}
+
+.verseEn {
+  align-self: center;
+  margin: 0;
+  font-family: var(--f-display);
+  font-weight: 600;
+  font-size: 10.4cqw;
+  line-height: 1.28;
+  letter-spacing: -0.01em;
+  text-align: left;
+  text-wrap: balance;
+  font-variation-settings: 'opsz' 48;
+}
+
+.verseEn .phrase + .phrase {
+  padding-block-start: 0.35em;
+}
+
+.verseEn ruby {
+  ruby-position: under;
+  ruby-align: center;
+}
+.verseEn ruby rt {
+  font-family: var(--f-ui);
+  font-size: 0.42em;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.now {
+  background: var(--ink);
+  color: var(--paper);
+  border-radius: 0.12em;
+  box-shadow: 0 0 0 0.08em var(--ink);
+}
+.now rt {
+  color: var(--accent) !important;
+}
+
+.author {
+  position: absolute;
+  left: 7cqw;
+  bottom: 5.5cqw;
+  font-family: var(--f-ui);
+  font-size: 5.2cqw;
+  color: var(--sub);
+  line-height: 1.2;
+  max-width: 60cqw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.empty {
+  align-self: center;
+  font-family: var(--f-ui);
+  font-size: 6.4cqw;
+  color: var(--faint);
+  text-align: center;
+}
+
+/* ---------- picture card ---------- */
+.picture {
+  background: #f3ebdd;
+}
+
+.art,
+.photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo {
+  object-fit: cover;
+}
+
+.bigLetter {
+  position: absolute;
+  left: 5.5cqw;
+  top: 5.5cqw;
+  z-index: 2;
+  width: 27cqw;
+  height: 27cqw;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 17cqw;
+  line-height: 1;
+  box-shadow: 0 0 0 1.6cqw var(--card);
+}
+
+.bigLetterEn {
+  font-family: var(--f-display);
+  font-weight: 600;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--f-card);
+  font-weight: 800;
+  font-size: 62cqw;
+  color: color-mix(in srgb, var(--ink) 6%, transparent);
+  user-select: none;
+}
+
+.frame {
+  position: absolute;
+  inset: 2.6cqw;
+  border-radius: 2cqw;
+  border: 0.5cqw solid rgba(255, 254, 250, 0.85);
+  pointer-events: none;
+  z-index: 1;
+}

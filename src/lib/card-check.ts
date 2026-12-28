@@ -6,7 +6,8 @@ import { firstLetter, syllableGroups } from './english';
 import { firstKana, isHiragana, isKanaOnly, rhythmOf, toHiragana, type Rhythm } from './kana';
 import type { Lang } from './ssml';
 
-export const MAX_CARD_TEXT = 60;
+/** A Japanese verse is short in characters; an English one needs about half as many again. */
+export const MAX_CARD_TEXT = { ja: 60, en: 90 } as const;
 
 export type CardProblem = 'empty' | 'too-long' | 'first-sound' | 'needs-yomi';
 
@@ -23,7 +24,7 @@ export function checkCard(input: { lang: Lang; letter: string; text: string; yom
   const yomi = (input.yomi ?? '').trim();
   const problems: CardProblem[] = [];
   if (!text) problems.push('empty');
-  if (text.length > MAX_CARD_TEXT || yomi.length > MAX_CARD_TEXT) problems.push('too-long');
+  if (text.length > MAX_CARD_TEXT[input.lang] || yomi.length > MAX_CARD_TEXT.ja) problems.push('too-long');
 
   if (input.lang === 'en') {
     const startsWith = firstLetter(text);

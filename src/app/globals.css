@@ -1,0 +1,288 @@
+/* Karuta Town: washi paper, sumi ink and one vermilion.
+   Three type roles: --f-display (headings, numbers), --f-ui (everything you read and tap),
+   --f-card (the cards themselves). One accent colour, used for marks and the main action. */
+
+:root {
+  --bg: #f4eee2;
+  --paper: #fbf8f1;
+  --card: #fffefa;
+  --ink: #24201b;
+  --ink-2: #3b352d;
+  --sub: #6e665b;
+  --faint: #9a9081;
+  --line: #d9cfbe;
+  --line-strong: #b9ae9c;
+  --accent: #c63f2a;
+  --accent-deep: #a8321f;
+  --accent-wash: #f6e1d9;
+  --accent-ink: #fff;
+  --ok: #4f7a4a;
+  --warn: #9a6a12;
+
+  --f-display: var(--font-fraunces), var(--font-mincho), 'Hiragino Mincho ProN', serif;
+  --f-ui: var(--font-zen-kaku), 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif;
+  --f-card: var(--font-mincho), 'Hiragino Mincho ProN', 'Yu Mincho', serif;
+  --f-card-kyokasho: var(--font-klee), var(--font-mincho), serif;
+
+  --radius: 6px;
+  --radius-lg: 14px;
+  --shadow-tile: 0 1px 0 rgba(60, 40, 20, 0.08), 0 6px 14px -8px rgba(60, 40, 20, 0.35);
+  --shadow-card: 0 2px 0 rgba(0, 0, 0, 0.04), 0 14px 26px -16px rgba(40, 25, 10, 0.55);
+  --shadow-panel: 0 18px 40px -28px rgba(30, 20, 10, 0.5);
+
+  --step--1: 0.8125rem; /* 13px, the smallest text anywhere */
+  --step-0: 1rem;
+  --step-1: 1.125rem;
+  --step-2: 1.5rem;
+  --step-3: 2.25rem;
+  --step-4: clamp(2.5rem, 4.2vw + 1rem, 4.25rem);
+
+  --washi: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45  0 0 0 0 .35  0 0 0 0 .2  0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--bg);
+  background-image: var(--washi);
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-size: var(--step-0);
+  line-height: 1.7;
+  font-feature-settings: 'palt';
+  -webkit-font-smoothing: antialiased;
+}
+
+:lang(en) body,
+body:lang(en) {
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--f-display);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.012em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+/* Japanese has no spaces: break headings and buttons between phrases, not inside words. */
+:lang(ja) :is(h1, h2, h3, h4, .btn, figcaption, blockquote) {
+  word-break: auto-phrase;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.num {
+  font-family: var(--f-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  min-height: 44px;
+  padding: 0.55em 1.25em;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--f-ui);
+  font-weight: 700;
+  font-size: 0.9375rem;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.btn:hover {
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn[disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.btn-solid {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn-solid:hover {
+  background: var(--accent-deep);
+  border-color: var(--accent-deep);
+}
+.btn-ink {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--paper);
+}
+.btn-ink:hover {
+  background: var(--ink-2);
+}
+.btn-quiet {
+  border-color: transparent;
+  padding-inline: 0.75em;
+}
+.btn-small {
+  min-height: 36px;
+  font-size: 0.875rem;
+  padding: 0.4em 0.95em;
+}
+.btn-big {
+  min-height: 56px;
+  font-size: 1.0625rem;
+  padding: 0.7em 1.6em;
+}
+
+/* ---------- form fields ---------- */
+.field {
+  display: grid;
+  gap: 6px;
+}
+.field > span {
+  font-size: 0.875rem;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.field small {
+  font-size: var(--step--1);
+  color: var(--sub);
+}
+.input,
+.textarea,
+.select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.55em 0.8em;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  font-size: 1rem;
+  transition: border-color 0.15s ease;
+}
+.input:focus,
+.textarea:focus,
+.select:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+.textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.input-card {
+  font-family: var(--f-card);
+  font-weight: 700;
+  font-size: 1.25rem;
+}
+
+/* ---------- surfaces ---------- */
+.panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-panel);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35em;
+  padding: 0.2em 0.75em;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  font-size: 0.875rem;
+}
+.chip b {
+  font-family: var(--f-card);
+  font-size: 1rem;
+  color: var(--ink);
+}
+.chip small {
+  color: var(--accent);
+  font-size: var(--step--1);
+}
+
+.notice {
+  border: 1.5px solid var(--accent);
+  border-radius: 12px;
+  padding: 0.9em 1.1em;
+  background: color-mix(in srgb, var(--accent) 5%, var(--paper));
+}
+
+.muted {
+  color: var(--sub);
+}
+
+.page {
+  width: min(1240px, 100% - 40px);
+  margin-inline: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

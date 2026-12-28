@@ -116,6 +116,15 @@ export function compileSpeech(text: string, entries: ReadingEntry[], opts: Speak
       i = end;
       continue;
     }
+    // An English verse marks its line breaks with " / ": a pause, never the word "slash".
+    if (opts.lang === 'en') {
+      const lineBreak = /^\s+\/\s+/u.exec(text.slice(i));
+      if (lineBreak) {
+        markup(' <break time="300ms"/> ');
+        i += lineBreak[0].length;
+        continue;
+      }
+    }
     if (pause > 0 && /[\s\u3000]/u.test(text[i])) {
       let j = i;
       while (j < text.length && /[\s\u3000]/u.test(text[j])) j++;
@@ -145,4 +154,42 @@ export function billedCharacters(compiled: CompiledSpeech): number {
     if (v >= 0) last = v;
   }
   return n;
+}
+
+export type ReadingSegment = { text: string; reading?: string };
+
+/**
+ * The card text cut into plain runs and reading-book words, with the same longest-first,
+ * whole-word matching the voice uses. Printed cards show these words with furigana,
+ * so the paper card and the voice always agree.
+ */
+export function segmentReadings(text: string, entries: ReadingEntry[], lang: Lang): ReadingSegment[] {
+  const book = normalizeEntries(entries);
+  const out: ReadingSegment[] = [];
+  let plain = '';
+  let i = 0;
+  while (i < text.length) {
+    const hit = book.find((e) => matchesAt(text, i, e.surface, lang));
+    if (hit) {
+      if (plain) out.push({ text: plain });
+      plain = '';
+      out.push({ text: text.slice(i, i + hit.surface.length), reading: hit.reading });
+      i += hit.surface.length;
+      continue;
+    }
+    plain += text[i];
+    i++;
+  }
+  if (plain) out.push({ text: plain });
+  return out;
+}
+
+/** Whether a card would read this surface with the reading book (same matching as the voice). */
+export function usesSurface(text: string, surface: string, lang: Lang): boolean {
+  const s = surface.trim();
+  if (!s) return false;
+  for (let i = 0; i <= text.length - s.length; i++) {
+    if (matchesAt(text, i, s, lang)) return true;
+  }
+  return false;
 }
