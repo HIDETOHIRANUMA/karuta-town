@@ -107,7 +107,7 @@ export function everyday(part: string, lexicon: EnglishLexicon): string | null {
   const beats = claps(part, false).length;
   if (part.length < 3 || NOT_MEANT.has(part) || (beats < 2 && KEYED.test(part))) return null;
   // Of one syllable only what the dictionary writes small: "lund" is no more than its letters, whoever Mr. Lund was.
-  const one = lexicon.plain(part) ?? (part.length > 3 && /[^s]s$/.test(part) && !NOT_MEANT.has(part.slice(0, -1)) ? lexicon.plain(part.slice(0, -1)) : null);
+  const one = lexicon.plain(part) ?? (part.length > 3 && /[^s]s$/.test(part) && !/^[^aeiouy]+es$/.test(part) && !NOT_MEANT.has(part.slice(0, -1)) ? lexicon.plain(part.slice(0, -1)) : null);
   const word = beats > 1 ? lexicon.listedSounds(part) : one && lexicon.plain(part) === null ? lexicon.owner(one) : one;
   if (word === null) return null;
   // "oo" is "too" unless the word says otherwise: "wood", "flood", "door".

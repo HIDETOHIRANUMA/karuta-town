@@ -5,7 +5,7 @@ import { beatOf, weigh, type Syllable } from './beat';
 import { claps, inTheKey } from './claps';
 import type { EnglishLexicon } from './english-lexicon';
 import { KEYED, byKey, everyday, inPassing, vowelsOf } from './key';
-import { syllables } from './respelling';
+import { plainly, syllables } from './respelling';
 import { PRIMARY, SECONDARY, isVowel } from './sounds';
 
 /** A syllable of what was typed. */
@@ -34,7 +34,7 @@ function beatsIn(word: string, lexicon: EnglishLexicon): number {
 
 /** The parts of a typed spelling, cut at its spaces and hyphens, and where capitals begin and end: "wahDEEnuh". */
 function partsOf(reading: string, surface: string, lexicon: EnglishLexicon): string[] {
-  const parts = reading.split(/[^A-Za-z']+|(?<=[a-z])(?=[A-Z]{2})|(?<=[A-Z]{2})(?=[a-z])/).map((p) => p.replaceAll("'", '')).filter(Boolean);
+  const parts = reading.split(/[^A-Za-z']+|(?<=[a-z])(?=[A-Z]{2})|(?<=[A-Z]{2})(?=[a-z]*[aeiouy]|[a-z]+[lmn]\b)/).map((p) => p.replaceAll("'", '')).filter(Boolean);
   if (parts.length > 1) return parts;
   // "lineville", "kimbleton": the e belongs to the first half.
   const [, town, ending] = /^(.*[aeiouy][^aeiouy]+e)(ville?|f(?:ie|ee)ld|wood|port|town|dale|view|side|brook|ford|land|burg|(?<=le)t(?:o|u|uh)n)$/i.exec(parts[0] ?? '') ?? [];
@@ -46,11 +46,17 @@ function partsOf(reading: string, surface: string, lexicon: EnglishLexicon): str
   return front && clapped(parts[0]) > beats && clapped(front) + clapped(back) === beats ? [front, back] : parts;
 }
 
+/** Each of these is two words: a row of seats, a row in the street. */
+const TWO_WORDS = /^(?:bow|row|sow)$/;
+
 /**
  * Where a spelling can be read in two ways, the town means the one the dictionary has there:
- * "oo" as in book for Worcester, "th" as in then for Wethersfield, "do" for Dumont, "ol" as in old for Holstein.
+ * "oo" as in book for Worcester, "th" as in then for Wethersfield, "do" for Dumont, "ol" as in old for Holstein,
+ * "row" as in a boat for Roanoke.
  */
 function settled(sounds: string, text: string, usual: string, name: string, lexicon: EnglishLexicon): string {
+  if (TWO_WORDS.test(text)) return sounds.replace(/[OW]/, usual === 'O' ? 'O' : 'W');
+  if (text === 'a' && (usual === 'æ' || usual === 'A')) return usual;
   if (name.includes('ð') !== name.includes('θ')) sounds = sounds.replace(/[θð]/, name.includes('ð') ? 'ð' : 'θ');
   if (usual === 'u' && (/oo/.test(text) || /^(?:do|to)$/.test(text))) return sounds.replace(/[ʊO]/, 'u');
   if (usual === 'O' && /^[^aeiou]*ol$/.test(text)) return sounds.replace('ɑ', 'O');
@@ -65,7 +71,7 @@ function typed(reading: string, surface: string, lexicon: EnglishLexicon): Typed
   const out: Typed[] = [];
   parts.forEach((written, part) => {
     // ("kee-O-tuh", but not "A dair".)
-    const capital = written === written.toUpperCase() && (written.length > 1 || part > 0);
+    const capital = /[A-Z]{2}/.test(written) || (part > 0 && /^[A-Z]$/.test(written));
     const last = part === parts.length - 1;
     let text = written.toLowerCase();
     if (part > 0 && !capital) {
@@ -117,11 +123,14 @@ function lightStresses(sounds: string): number[] {
   return out;
 }
 
+/** Which vowel has the full stress, counted from 0. */
+const beatAt = (sounds: string) => vowelsOf(sounds.slice(0, Math.max(0, sounds.indexOf(PRIMARY))));
+
 /** How the dictionary stresses this name, as long as the town left the beat alone. */
 function usualBeat(all: Typed[], surface: string, lexicon: EnglishLexicon): { main: number; light: Set<number> } | null {
   const name = lexicon.say(surface);
   if (!name?.includes(PRIMARY) || vowelsOf(name) !== all.length) return null;
-  const main = vowelsOf(name.slice(0, name.indexOf(PRIMARY)));
+  const main = beatAt(name);
   const loud = all[main];
   const slight = (i: number) => 'ʌəɐ'.includes(firstVowel(all[i].sounds));
   // Whoever types "uh" where the dictionary is loud means another beat: "cal us" for Calais.
@@ -162,11 +171,12 @@ function oneWord(reading: string, surface: string, lexicon: EnglishLexicon, tail
     light = usual?.light ?? new Set(all.flatMap((s, i) => (i !== main && ((s.weight === 3 && /[AIOWYiuɔɑæ]/.test(s.sounds)) || (main - i === 2 && s.weight === 2)) ? [i] : [])));
   }
 
+  const name = lexicon.say(surface) ?? '';
   const said = all.map((s, i) => {
     let { sounds } = s;
     if (s.piece) {
       const { cut, at } = s.piece;
-      sounds = settled(byKey(inTheKey(cut, main - i + at)[at], i === all.length - 1), s.text, s.usual ?? '', lexicon.say(surface) ?? '', lexicon);
+      sounds = settled(byKey(inTheKey(cut, main - i + at)[at], i === all.length - 1), s.text, s.usual ?? '', name, lexicon);
       // "tolido": one vowel letter in a one-piece name is any of its sounds, so the dictionary's.
       const could = { a: 'æɑA', e: 'iɛ', i: 'iɪI', o: 'Oɑ', u: 'uʌ' }[/^[^aeiouy]*([aeiou])$/.exec(s.text)?.[1] ?? ''];
       if (i === main && s.usual && could?.includes(s.usual)) sounds = sounds.replace(firstVowel(sounds), s.usual);
@@ -184,6 +194,9 @@ function oneWord(reading: string, surface: string, lexicon: EnglishLexicon, tail
     // "kun-NET": the n is written twice and said once.
     if (said[i - 1].endsWith(s[0])) said[i - 1] = said[i - 1].slice(0, -1);
   });
+  // The voice says ROH-lee already. Whoever types "ROW-lee" now means the other row.
+  const row = all.findIndex((s) => TWO_WORDS.test(s.text));
+  if (row >= 0 && main === beatAt(name) && plainly(said.join('')) === plainly(name)) said[row] = said[row].replace('O', 'W');
   // An American t between vowels is tapped: "WAH-ter".
   return said.join('').replace(/[^]t(?=[^])/gu, (pair, at: number, whole: string) => ((isVowel(pair[0]) || pair[0] === 'ɹ') && isVowel(whole[at + 2]) ? `${pair[0]}ɾ` : pair));
 }
@@ -237,7 +250,7 @@ export function respelled(reading: string, surface: string, lexicon: EnglishLexi
       // "duh MOYN", "canyon duh shay": a small word leans on the next.
       if ((beat ? /^[a-z]*uh[a-z]*$/ : /^[a-z]?uh$/).test(g)) return byKey(g).replace('ʌ', 'ə');
       // (A group in capitals is a stressed syllable, not an abbreviation: "TAIR-uh HOHT".)
-      return (/[- ]|^[A-Z]{2,}$/.test(g) || KEYED.test(g) ? null : lexicon.say(g)) ?? oneWord(g, words[i], lexicon);
+      return (/[- ]|^[A-Z]{2,}$/.test(g) || KEYED.test(g) || TWO_WORDS.test(g) ? null : lexicon.say(g)) ?? oneWord(g, words[i], lexicon);
     })
     .join(' ');
 }

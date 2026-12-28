@@ -39,6 +39,7 @@ describe.skipIf(!existsSync(path.join(model, 'ready')))('what a town types for a
     ['Worcester', 'WUSS-ter', 'WUUS-ter'], ['Worcester', 'wooster', 'WUUS-ter'], ['Athens', 'AY-thens', 'AY-thenz'], ['Dubuque', 'duh-BYOOK', 'duh-BYOOK'], ['Toledo', 'tolido', 'tuh-LEE-doh'], ['Massillon', 'MASS-ih-lon', 'MAS-ih-luhn'],
     ['Michigan', 'MISH-i-gun', 'MISH-ih-guhn'], ['Colfax', 'colefax', 'KOHL-faks'], ['Delhi', 'DEL-high', 'DEL-hye'], ['Milan', 'MY-lun', 'MY-luhn'], ['Dallas', 'DAL-us', 'DAL-uhs'],
     ['Dubuque', 'da-BUKE', 'duh-BYOOK'], ['Holstein', 'HOL-steen', 'HOHL-steen'], ['Lineville', 'lineville', 'LYNE-vil'], ['Kimballton', 'kimbleton', 'KIM-buhl-tuhn'], ['Owasa', 'owahsa', 'oh-WAH-suh'],
+    ['Rowley', 'ROW-lee', 'ROU-lee'], ['Roanoke', 'row uh NOKE', 'roh-uh-NOHK'], ['Akron', 'A-krun', 'AK-ruhn'], ['Prescott', 'PRES-kut', 'PRES-kuht'], ['Grafton', 'GRAf-tuhn', 'GRAF-tuhn'],
     // two words on the card
     ['San Rafael', 'san ruh fell', 'san ruh-FEL'], ['El Cajon', 'el ka hone', 'el kuh-HOHN'], ['Des Moines', 'demoyn', 'duh-MOYN'], ['Des Moines', 'duh moyn', 'duh moyn'], ['Arkansas City', 'ar kansas city', 'ar-KAN-zuhs SIT-ee'], ['Lake Orion', 'lake OR ee un', 'layk OR-ee-uhn'],
   ])('%s, as "%s", is %s', (surface, reading, said) => {

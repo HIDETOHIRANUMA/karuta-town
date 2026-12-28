@@ -7,7 +7,7 @@ const PLACES = {
   Acoma: 'AK-uh-muh', Asheville: 'ASH-vil', Assateague: 'ASS-uh-teeg', Atchafalaya: 'uh-chaf-uh-LY-uh', 'Baton Rouge': 'BAT-uhn ROOZH',
   Bexar: 'bair', Boerne: 'BUR-nee', Boise: 'BOY-see', Buena: 'BWAY-nuh', Champlain: 'sham-PLAYN', Chincoteague: 'SHING-kuh-teeg', "Coeur d'Alene": 'kor duh-LAYN',
   Cobh: 'kohv', Cotuit: 'kuh-TOO-it', Cucamonga: 'koo-kuh-MAHNG-guh', Derby: 'DUR-bee', 'Des Moines': 'duh MOYN', 'Des Plaines': 'dess PLAYNZ', Dungeness: 'DUHN-juh-ness', Ely: 'EE-lee', 'Fond du Lac': 'FAHN duh LAK',
-  Gettysburg: 'GET-iz-burg', Gruene: 'green', Havasu: 'HAV-uh-soo', Hilo: 'HEE-loh', Houma: 'HOH-muh', Iditarod: 'eye-DIT-uh-rahd', Jemez: 'HAY-mez', Jorvik: 'YOR-vik', Kayenta: 'kay-YEN-tuh',
+  Gettysburg: 'GET-iz-burg', Gruene: 'green', Havasu: 'HAV-uh-soo', Hilo: 'HEE-loh', Houma: 'HOH-muh', Iditarod: 'eye-DIT-uh-rahd', Jemez: 'HAY-mez', Jorvik: 'YOR-vik', Kayenta: 'kay-YEN-tuh', Kyiv: 'keev',
   'Los Angeles': 'lawss AN-juh-luhss', Mackinac: 'MAK-uh-naw', 'Mauna Kea': 'MOU-nuh KAY-uh', 'Mauna Loa': 'MOU-nuh LOH-uh', Natchitoches: 'NAK-uh-tish', 'New Orleans': 'noo OR-luhnz',
   Oconomowoc: 'uh-KAH-nuh-muh-wahk', Ocracoke: 'OH-kruh-kohk', Ojai: 'OH-hye', Okefenokee: 'oh-kuh-fuh-NOH-kee', Oneonta: 'oh-nee-AHN-tuh',
   Ouachita: 'WASH-uh-taw', Ouray: 'yoo-RAY', 'Paso Robles': 'PASS-oh ROH-buhlz', 'Point Reyes': 'poynt RAYZ', Pontchartrain: 'PAHN-chuh-trayn',
