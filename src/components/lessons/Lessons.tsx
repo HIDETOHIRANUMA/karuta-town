@@ -1,9 +1,9 @@
-import Link from 'next/link';
 import { PlanArt } from '@/components/art/plan-scenes';
 import { PictureCard } from '@/components/card/Cards';
-import { TryLink } from '@/components/landing/TryLink';
+import { AppLink } from '@/components/site/AppLink';
 import siteStyles from '@/components/site/site.module.css';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { WakeEarly } from '@/components/site/WakeEarly';
 import { LANDING, SOURCES } from '@/content/landing';
 import { lessonClip } from '@/content/lesson-clips';
 import { LESSONS } from '@/content/lessons';
@@ -23,13 +23,14 @@ export function Lessons({ lang }: { lang: UiLang }) {
 
   return (
     <>
+      <WakeEarly />
       <SiteHeader>
-        <Link className="btn btn-quiet btn-small" href="/login">
+        <AppLink className="btn btn-quiet btn-small" href="/login">
           {t('nav.signIn')}
-        </Link>
-        <Link className={`btn btn-small ${siteStyles.hideSmall}`} href="/decks/new">
+        </AppLink>
+        <AppLink className={`btn btn-small ${siteStyles.hideSmall}`} href="/decks/new">
           {t('nav.startDeck')}
-        </Link>
+        </AppLink>
       </SiteHeader>
 
       <main className={styles.page}>
@@ -39,7 +40,9 @@ export function Lessons({ lang }: { lang: UiLang }) {
           <p className={styles.lede}>{c.lede}</p>
           <p className={styles.onPaper}>karuta-town.amplify.app{lessonsPage(lang)}</p>
           <div className={styles.actions}>
-            <TryLink solid>{LANDING[lang].ctaSandbox}</TryLink>
+            <AppLink className="btn btn-solid btn-big" href="/try">
+              {LANDING[lang].ctaSandbox}
+            </AppLink>
             <PrintButton>{c.print}</PrintButton>
           </div>
           <ol className={styles.row}>
@@ -116,7 +119,9 @@ export function Lessons({ lang }: { lang: UiLang }) {
 
         <section className={styles.closing}>
           <h2>{c.closing}</h2>
-          <TryLink solid>{LANDING[lang].ctaSandbox}</TryLink>
+          <AppLink className="btn btn-solid btn-big" href="/try">
+            {LANDING[lang].ctaSandbox}
+          </AppLink>
         </section>
       </main>
 

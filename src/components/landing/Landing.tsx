@@ -3,8 +3,10 @@ import { PlanArt } from '@/components/art/plan-scenes';
 import { Art } from '@/components/art/scenes';
 import { ClaimBoard, type BoardEntry } from '@/components/board/ClaimBoard';
 import { PictureCard, ReadingCard } from '@/components/card/Cards';
+import { AppLink } from '@/components/site/AppLink';
 import siteStyles from '@/components/site/site.module.css';
 import { SiteHeader } from '@/components/site/SiteHeader';
+import { WakeEarly } from '@/components/site/WakeEarly';
 import { RhythmMeter } from '@/components/voice/RhythmMeter';
 import { LANDING, PROJECT, SOURCES } from '@/content/landing';
 import { LESSONS } from '@/content/lessons';
@@ -14,8 +16,6 @@ import { makeT } from '@/lib/i18n/t';
 import { LETTER_SETS } from '@/lib/kana';
 import { GuidedDemo } from './GuidedDemo';
 import styles from './landing.module.css';
-import { TryLink } from './TryLink';
-import { WakeEarly } from './WakeEarly';
 
 const BOARD_SAMPLE: Record<string, BoardEntry> = Object.fromEntries(
   [
@@ -63,12 +63,12 @@ export function Landing({ lang }: { lang: UiLang }) {
     <>
       <WakeEarly />
       <SiteHeader>
-        <Link className="btn btn-quiet btn-small" href="/login">
+        <AppLink className="btn btn-quiet btn-small" href="/login">
           {t('nav.signIn')}
-        </Link>
-        <Link className={`btn btn-small ${siteStyles.hideSmall}`} href="/decks/new">
+        </AppLink>
+        <AppLink className={`btn btn-small ${siteStyles.hideSmall}`} href="/decks/new">
           {t('nav.startDeck')}
-        </Link>
+        </AppLink>
       </SiteHeader>
 
       <main>
@@ -81,7 +81,9 @@ export function Landing({ lang }: { lang: UiLang }) {
               <a className="btn btn-solid btn-big" href="#demo">
                 {c.ctaDemo}
               </a>
-              <TryLink>{c.ctaSandbox}</TryLink>
+              <AppLink className="btn btn-big" href="/try">
+                {c.ctaSandbox}
+              </AppLink>
             </div>
           </div>
           <div className={styles.fan} aria-hidden>
@@ -293,10 +295,12 @@ export function Landing({ lang }: { lang: UiLang }) {
           <div className={styles.closing}>
             <h2>{lang === 'ja' ? 'あなたの町の44文字を、町のみんなで。' : 'Your town has 26 letters to fill. Start with one.'}</h2>
             <div className={styles.ctas} style={{ marginTop: 0 }}>
-              <Link className="btn btn-solid btn-big" href="/decks/new">
+              <AppLink className="btn btn-solid btn-big" href="/decks/new">
                 {c.ctaStart}
-              </Link>
-              <TryLink>{c.ctaSandbox}</TryLink>
+              </AppLink>
+              <AppLink className="btn btn-big" href="/try">
+                {c.ctaSandbox}
+              </AppLink>
             </div>
           </div>
         </section>

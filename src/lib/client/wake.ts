@@ -15,10 +15,9 @@ export const database = doorbell(async () => {
 });
 
 /**
- * Start waking the database, if it may be asleep. Called as soon as someone reaches for the app
- * (the front page scrolled or tapped, a pointer on the way to a sample deck, a sign-in page
- * opened), so that it is up by the time they press the button. A front page that is only loaded,
- * by a robot or for a glance, lets it sleep.
+ * Start waking both, if they may be asleep. Called as soon as there is somebody (a mouse moves or a
+ * finger touches the front page, a sign-in page is opened), so that they are up by the time a button
+ * is pressed. A front page that is only loaded, by a robot for instance, lets them sleep.
  */
 export function wake(): void {
   if (process.env.KT_FAKE_BACKEND !== '1') void database.awake();

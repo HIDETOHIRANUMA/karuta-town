@@ -51,7 +51,7 @@ The unused `PowerUserAccess` roles that `create` made can be deleted once
 | Allowance a month (Basic plan) | What uses it here |
 |---|---|
 | 5 hours of active CPU, builds included | Voicing a card for the first time, one to six seconds. The app stops itself at 2.5 hours and lets the visitor's device read instead. A build is under a minute. |
-| 400 GB-hours of compute memory | A server instance stays up for about five minutes after its last request. The front pages and every clip already played come from the edge. A front page starts a server once somebody scrolls or taps it, so that the sample deck behind the button is ready. |
+| 400 GB-hours of compute memory | A server instance stays up for about five minutes after its last request. The front pages and every clip already played come from the edge. Loading a front page starts no server. The first move of a mouse or a finger on it does, so that the sample deck is ready when somebody taps the button. |
 | 100 backend capacity unit hours and 1 GB of database, for each backend | Awake, the smallest backend uses half a unit, so this is 200 hours of open decks. It sleeps after five minutes without a request, and a deck nobody touches for ten minutes stops asking. Photos stop at 1,000. |
 
 Read from the [pricing page](https://aws.amazon.com/amplify/pricing/) on 28 December 2026. Preview
