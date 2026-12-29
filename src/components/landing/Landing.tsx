@@ -15,6 +15,7 @@ import { LETTER_SETS } from '@/lib/kana';
 import { GuidedDemo } from './GuidedDemo';
 import styles from './landing.module.css';
 import { TryLink } from './TryLink';
+import { WakeEarly } from './WakeEarly';
 
 const BOARD_SAMPLE: Record<string, BoardEntry> = Object.fromEntries(
   [
@@ -60,6 +61,7 @@ export function Landing({ lang }: { lang: UiLang }) {
 
   return (
     <>
+      <WakeEarly />
       <SiteHeader>
         <Link className="btn btn-quiet btn-small" href="/login">
           {t('nav.signIn')}
