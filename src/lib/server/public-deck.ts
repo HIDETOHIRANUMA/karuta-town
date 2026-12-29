@@ -2,7 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { KAZAMINE, MAPLE_HOLLOW } from '@/content/sample-decks';
 import type { CardFace } from '@/lib/types';
-import { check, found, serviceClient } from './backend';
+import { found, serviceClient } from './backend';
 import { photoLink } from './photos';
 
 export type PublicCard = { id: string; letter: string; text: string; penName: string | null; photoUrl: string | null };
@@ -25,19 +25,23 @@ export const loadPublicDeck = cache(async (slug: string): Promise<PublicDeck | n
   const deck = found(
     await db
       .from('decks')
-      .select('id, title, place, lang, card_face, is_sandbox')
+      .select('title, place, lang, card_face, is_sandbox, cards(id, letter, text, pen_name, author_id, photo_id, photo_state), readings(surface, reading)')
       .eq('share_slug', slug)
       .eq('is_public', true)
-      .maybeSingle<{ id: string; title: string; place: string; lang: 'ja' | 'en'; card_face: CardFace; is_sandbox: boolean }>(),
+      .not('cards.approved_at', 'is', null)
+      .maybeSingle<{
+        title: string;
+        place: string;
+        lang: 'ja' | 'en';
+        card_face: CardFace;
+        is_sandbox: boolean;
+        cards: { id: string; letter: string; text: string; pen_name: string | null; author_id: string; photo_id: string | null; photo_state: string }[];
+        readings: PublicDeck['readings'];
+      }>(),
     'deck',
   );
   if (!deck) return null;
-  const [cards, readings] = await Promise.all([
-    db.from('cards').select('id, letter, text, pen_name, author_id, photo_id, photo_state').eq('deck_id', deck.id).not('approved_at', 'is', null),
-    db.from('readings').select('surface, reading').eq('deck_id', deck.id),
-  ]);
-  const rows = check(cards, 'cards') as { id: string; letter: string; text: string; pen_name: string | null; author_id: string; photo_id: string | null; photo_state: string }[];
-  const out: PublicCard[] = rows.map((c) => ({
+  const out: PublicCard[] = deck.cards.map((c) => ({
     id: c.id,
     letter: c.letter,
     text: c.text,
@@ -52,8 +56,8 @@ export const loadPublicDeck = cache(async (slug: string): Promise<PublicDeck | n
     face: deck.card_face,
     sandbox: deck.is_sandbox,
     // By the names on the cards: one account may have written them down for several people.
-    authors: new Set(rows.map((c) => `${c.author_id} ${c.pen_name ?? ''}`)).size,
-    readings: check(readings, 'readings') as PublicDeck['readings'],
+    authors: new Set(deck.cards.map((c) => `${c.author_id} ${c.pen_name ?? ''}`)).size,
+    readings: deck.readings,
     cards: out,
   };
 });

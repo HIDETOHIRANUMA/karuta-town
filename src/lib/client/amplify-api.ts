@@ -2,7 +2,7 @@
 
 import { createClient } from '@aws-amplifygen3/backend-client-js';
 import { CARD_COLUMNS, DECK_COLUMNS, MEMBER_COLUMNS, READING_COLUMNS, type Card, type Deck, type Member, type Reading } from '@/lib/types';
-import { ApiError, type Api, type ApiErrorCode, type DeckWithRole, type GuestLogin, type Me, type NewSeat, type Seat } from './api';
+import { ApiError, type Api, type ApiErrorCode, type Board, type DeckWithRole, type GuestLogin, type Me, type NewSeat, type Seat } from './api';
 import { database } from './wake';
 
 type PgError = { code?: string; message?: string; details?: string | null } | null;
@@ -101,12 +101,8 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
     async myDecks(): Promise<DeckWithRole[]> {
       const me = await api.me();
       if (!me) throw new ApiError('signed-out');
-      const [decks, roles] = await Promise.all([
-        backend.from('decks').select(DECK_COLUMNS).order('created_at', { ascending: false }),
-        backend.from('deck_members').select('deck_id, role').eq('user_id', me.id),
-      ]);
-      const roleOf = new Map((must(roles) as { deck_id: string; role: 'owner' | 'writer' }[]).map((r) => [r.deck_id, r.role]));
-      return (must(decks) as Deck[]).map((d) => ({ ...d, role: d.owner_id === me.id ? 'owner' : roleOf.get(d.id) ?? 'writer' }));
+      const rows = must(await backend.from('decks').select(DECK_COLUMNS).order('created_at', { ascending: false })) as Deck[];
+      return rows.map((d) => ({ ...d, role: d.owner_id === me.id ? 'owner' : 'writer' }));
     },
     async createDeck(input) {
       const res = await backend.rpc('create_deck', {
@@ -129,6 +125,20 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
       await route('/api/deck', { deckId: id }, { method: 'DELETE' });
     },
 
+    async board(deckId) {
+      // One question instead of four. A backend that has slept long answers one at once, but
+      // needs three seconds for several that arrive at the same moment.
+      const { cards, members, readings, ...deck } = must(
+        await backend
+          .from('decks')
+          .select(`${DECK_COLUMNS}, cards(${CARD_COLUMNS}), members:deck_members(${MEMBER_COLUMNS}), readings(${READING_COLUMNS})`)
+          .eq('id', deckId)
+          .order('surface', { referencedTable: 'readings' })
+          .maybeSingle(),
+        true,
+      ) as Deck & Omit<Board, 'deck'>;
+      return { deck, cards, members, readings };
+    },
     async members(deckId) {
       return must(await backend.from('deck_members').select(MEMBER_COLUMNS).eq('deck_id', deckId)) as Member[];
     },

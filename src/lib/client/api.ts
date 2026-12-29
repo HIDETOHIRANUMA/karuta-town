@@ -31,6 +31,8 @@ export class ApiError extends Error {
 }
 
 export type DeckWithRole = Deck & { role: 'owner' | 'writer' };
+/** All a deck's pages work from. */
+export type Board = { deck: Deck; cards: Card[]; members: Member[]; readings: Reading[] };
 export type Seat = { id: string; nickname: string; user_id: string | null; joined_at: string | null };
 export type NewSeat = { id: string; nickname: string; code: string };
 export type GuestLogin = { deckId: string; email: string; password: string; nickname?: string };
@@ -47,6 +49,8 @@ export interface Api {
   updateDeck(id: string, patch: Partial<Pick<Deck, 'title' | 'place' | 'voice' | 'pace' | 'card_face' | 'cards_per_writer' | 'is_open' | 'is_public'>>): Promise<Deck>;
   deleteDeck(id: string): Promise<void>;
 
+  /** The deck with its cards, members and book of readings, asked for in one go. */
+  board(deckId: string): Promise<Board>;
   members(deckId: string): Promise<Member[]>;
   cards(deckId: string): Promise<Card[]>;
   claim(deckId: string, letter: string): Promise<Card>;

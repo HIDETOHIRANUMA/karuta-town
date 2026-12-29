@@ -54,24 +54,27 @@ export async function POST(req: Request) {
       'deck',
     );
     lap('deck');
+    // One after the other these three take 0.1 s. Side by side they took three seconds whenever
+    // the backend had slept long.
     const now = new Date().toISOString();
-    const [members, readings, cards] = await Promise.all([
-      db
+    check(
+      await db
         .from('deck_members')
         .insert([
           { deck_id: deck.id, user_id: owner, role: 'owner', display_name: name },
           { deck_id: deck.id, user_id: townId, role: 'writer', display_name: townName },
         ])
         .select('user_id'),
-      db.from('readings').insert(sample.readings.map((r) => ({ deck_id: deck.id, surface: r.surface, reading: r.reading, added_by: townId }))).select('id'),
-      db
+      'member',
+    );
+    check(await db.from('readings').insert(sample.readings.map((r) => ({ deck_id: deck.id, surface: r.surface, reading: r.reading, added_by: townId }))).select('id'), 'readings');
+    check(
+      await db
         .from('cards')
         .insert(sample.cards.map((c) => ({ deck_id: deck.id, letter: c.letter, author_id: townId, pen_name: c.penName, text: c.text, yomi: c.yomi ?? '', approved_at: now })))
         .select('id'),
-    ]);
-    check(members, 'member');
-    check(readings, 'readings');
-    check(cards, 'cards');
+      'cards',
+    );
     lap('cards');
     return json({ deckId: deck.id, email, password }, { headers: header() });
   });

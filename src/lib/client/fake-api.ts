@@ -215,6 +215,9 @@ export function createFakeApi(): Api {
       save();
     },
 
+    async board(deckId) {
+      return { deck: await api.deck(deckId), cards: await api.cards(deckId), members: await api.members(deckId), readings: await api.readings(deckId) };
+    },
     async members(deckId) {
       deckOf(deckId);
       return st.members.filter((m) => m.deck_id === deckId).map((m) => ({ ...m }));

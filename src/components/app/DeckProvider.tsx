@@ -78,12 +78,12 @@ export function DeckProvider({ deckId, children }: { deckId: string; children: R
         if (!alive) return;
         setMe(who);
         if (!who) throw new ApiError('signed-out');
-        const [d, c, m, r] = await Promise.all([api.deck(deckId), api.cards(deckId), api.members(deckId), api.readings(deckId)]);
+        const all = await api.board(deckId);
         if (!alive) return;
-        setDeck(d);
-        setCards(c);
-        setMembers(m);
-        setReadings(r);
+        setDeck(all.deck);
+        setCards(all.cards);
+        setMembers(all.members);
+        setReadings(all.readings);
       } catch (e) {
         if (alive) setError(e instanceof ApiError ? e : new ApiError('unknown', String(e)));
       } finally {
