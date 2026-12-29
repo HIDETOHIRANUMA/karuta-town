@@ -1,6 +1,6 @@
 // The front page's lesson, ready to play: the first card of each sample town before and after
 // the visitor teaches it one name. Made by npm run demo:clips with the same reader that voices
-// every other card, and served as files, so most visits never wake the server.
+// every other card, and served as files, so they play without the server.
 
 import type { Clip } from '@/components/voice/useClipPlayer';
 import type { ReadingEntry } from '@/lib/reading-book';
