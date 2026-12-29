@@ -258,13 +258,13 @@ logs go to CloudWatch, where 5 GB a month is
 
 What the app spends is allowance. The busiest day, more than 35 builds and every test included, took 13% of a
 month's processor time and under 3% of any other allowance, and wrote 0.7 MB of logs. Measured on the
-live site on 28 December 2026:
+live site on 28 and 29 December 2026:
 
 | | Takes | Allowance a month |
 |---|---|---|
 | Voicing a new English card (6.4 s of speech) | 1.4 s of processor time | 5 vCPU-hours, builds included |
 | Voicing a new Japanese card (4.9 s of speech) | 5.2 s of processor time | the same 5 hours |
-| Starting the server for the first visitor after a quiet spell | 3 to 6 s of processor time | the same 5 hours |
+| Starting the server after a quiet spell, and the five minutes it stays up | 1.5 to 2.2 s of processor time | the same 5 hours |
 | Playing a card again | one look-up; the edge has the sound | 1 million requests |
 | A ten-minute visit (the database goes back to sleep five minutes later) | 0.125 BCU-hours | 100 BCU-hours, or 200 hours awake |
 | A 44-card deck with a voice and a photo on every card | about 20 MB | 1 GB of database |

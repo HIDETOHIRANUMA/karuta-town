@@ -60,10 +60,11 @@ and production share one backend's allowance. `aws amplifygen3 app get --app <ap
 
 ## Three things to know
 
-- **The voice makes the server bundle about 185 MB, and Amplify takes it.** That is two models, ONNX
-  Runtime and the dictionaries of both languages, and nothing more, because
-  [`next.config.ts`](../next.config.ts) lists what the voice routes need: tracing alone misses the
-  runtime's shared library and picks up binaries for other systems.
+- **The server files come to about 213 MB, and Amplify's build stops above 250 MB.** Most of it is
+  the voice: two models, ONNX Runtime and the dictionaries of both languages.
+  [`next.config.ts`](../next.config.ts) lists what to pack, because tracing alone misses the
+  runtime's shared library, picks up binaries for other systems and adds 37 MB of image library that
+  no page here uses. CI runs the same build, so files that grow past the line fail there first.
 - **Calls the server signs have a subject.** On the deployed backend `auth.uid()` is the role's ARN
   for them, not null. A rule that means "not a signed-in user" has to ask
   `current_user = 'service_role'`. Ours didn't at first, and the sandbox stopped at three cards. The
