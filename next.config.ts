@@ -35,7 +35,13 @@ const nextConfig: NextConfig = {
   // The tracer can't see files opened by name, nor the library the addon links to. Amplify
   // builds and runs on arm64 Linux; the runtimes for other machines stay behind.
   outputFileTracingIncludes: forVoicing(['./voice-model/**', `${RUNTIME}/linux/${process.arch}/**`, './node_modules/lindera-wasm-ipadic-nodejs/**']),
-  outputFileTracingExcludes: forVoicing([`${RUNTIME}/{darwin,win32}/**`, `${RUNTIME}/linux/${process.arch === 'arm64' ? 'x64' : 'arm64'}/**`]),
+  outputFileTracingExcludes: {
+    ...forVoicing([`${RUNTIME}/{darwin,win32}/**`, `${RUNTIME}/linux/${process.arch === 'arm64' ? 'x64' : 'arm64'}/**`]),
+    // Amplify takes 250 MB of server files at most, and the voice is most of ours. No page uses
+    // next/image, so the image library that Next.js puts beside its server (36 MB) stays behind too.
+    'next-server': ['./node_modules/@img/**', './node_modules/sharp/**'],
+  },
+  images: { unoptimized: true },
   poweredByHeader: false,
   // One static 404 for every address that isn't there (the app has more than one root layout).
   experimental: { globalNotFound: true },

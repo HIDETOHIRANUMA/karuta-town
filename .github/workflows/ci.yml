@@ -47,7 +47,8 @@ jobs:
         run: npm run test:rls
         env:
           RLS_DATABASE_URL: postgres://postgres:pw@localhost:5432/postgres
+      # The build Amplify runs, which also stops when the server files pass Amplify's 250 MB.
       - name: Production build (in-browser stand-in backend)
-        run: npm run build
+        run: npx @aws-amplifygen3/adapter-nextjs
         env:
           KT_FAKE_BACKEND: "1"

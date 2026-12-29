@@ -299,6 +299,7 @@ npm run typecheck
 npm test                # the reader in both languages, card rules, clips, photos, sounds
 docker run -d --name kt-pg -e POSTGRES_PASSWORD=pw -p 55432:5432 postgres:17-alpine
 RLS_DATABASE_URL=postgres://postgres:pw@127.0.0.1:55432/postgres npm run test:rls
+KT_FAKE_BACKEND=1 npx @aws-amplifygen3/adapter-nextjs   # the build Amplify runs; stops above 250 MB of server files
 ```
 
 **With the real backend on your own machine** (Docker, and the AWS CLI; no AWS account needed):
