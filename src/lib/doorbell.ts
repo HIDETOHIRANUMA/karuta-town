@@ -9,17 +9,24 @@
  */
 const SURELY_AWAKE_MS = 4 * 60_000;
 
+/** Where the time of the last answer can be kept, for a memory that outlives the page. */
+export interface Note {
+  read(): number;
+  write(at: number): void;
+}
+
 /** `ring` asks the database something small, and rejects if there was no answer. */
-export function doorbell(ring: () => PromiseLike<unknown>) {
+export function doorbell(ring: () => PromiseLike<unknown>, note?: Note) {
   let answeredAt = -Infinity;
   let ringing: Promise<void> | null = null;
   const answered = () => {
     answeredAt = Date.now();
+    note?.write(answeredAt);
   };
 
   /** Resolves once the database is up. If it can't be reached, too: the next request will say so. */
   async function awake(): Promise<void> {
-    if (Date.now() - answeredAt < SURELY_AWAKE_MS) return;
+    if (Date.now() - Math.max(answeredAt, note?.read() ?? -Infinity) < SURELY_AWAKE_MS) return;
     ringing ??= Promise.resolve(ring())
       .then(answered, () => {})
       .finally(() => {

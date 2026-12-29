@@ -1,6 +1,26 @@
 'use client';
 
-import { doorbell } from '@/lib/doorbell';
+import { doorbell, type Note } from '@/lib/doorbell';
+
+const KEY = 'karuta-town:answered';
+
+/** Kept for this tab: the links into the app load a new page, which would have to ring again. */
+const tab: Note = {
+  read() {
+    try {
+      return Number(sessionStorage.getItem(KEY)) || -Infinity;
+    } catch {
+      return -Infinity;
+    }
+  },
+  write(at) {
+    try {
+      sessionStorage.setItem(KEY, String(at));
+    } catch {
+      // The page remembers it for as long as it is open.
+    }
+  },
+};
 
 /**
  * The browser's road to the database. After a quiet spell the app's own server is asleep as well,
@@ -12,7 +32,7 @@ export const database = doorbell(async () => {
   void fetch(`${process.env.AMPLIFY_BACKEND_URL}/auth/get-session`, { headers: { apikey: process.env.AMPLIFY_BACKEND_PUBLISHABLE_KEY ?? '' } }).catch(() => {});
   const res = await fetch('/api/health');
   if (!res.ok) throw new Error('no answer');
-});
+}, tab);
 
 /**
  * Start waking both, if they may be asleep. Called as soon as there is somebody (a mouse moves or a

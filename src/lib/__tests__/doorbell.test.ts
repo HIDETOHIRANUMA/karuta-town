@@ -56,6 +56,19 @@ describe('doorbell', () => {
     expect((await settle(db.fetch('/rest/cards', { method: 'POST' }))).status).toBe(204);
     expect(ring).toHaveBeenCalledTimes(2);
   });
+  it('remembers the answer on the next page, for as long as the database surely stays up', async () => {
+    const { seen, ring, sleep } = sleeper();
+    let kept = -Infinity;
+    const note = { read: () => kept, write: (at: number) => void (kept = at) };
+    await settle(doorbell(ring, note).awake());
+    vi.advanceTimersByTime(60_000);
+    await doorbell(ring, note).fetch('/rest/cards', { method: 'POST' });
+    expect(seen).toEqual(['ring', 'up', 'POST taken']);
+    vi.advanceTimersByTime(6 * 60_000);
+    sleep();
+    expect((await settle(doorbell(ring, note).fetch('/rest/cards', { method: 'POST' }))).status).toBe(204);
+    expect(ring).toHaveBeenCalledTimes(2);
+  });
   it('sends the write all the same when nobody answers the bell, and rings again next time', async () => {
     const ring = vi.fn(async () => Promise.reject(new Error('no answer')));
     vi.stubGlobal('fetch', async () => new Response(null, { status: 502 }));

@@ -51,4 +51,22 @@ describe('the browser’s ring', () => {
     await database.awake();
     expect(sent).toHaveLength(2);
   });
+
+  it('is remembered by the next page in the same tab, and by nothing when the browser keeps no notes', async () => {
+    const { sent } = answers({ '/api/health': 900, 'https://town.backend.example/auth/get-session': 900 });
+    const kept = new Map<string, string>();
+    vi.stubGlobal('sessionStorage', { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => void kept.set(k, v) });
+    const nextPage = async () => {
+      vi.resetModules();
+      const up = (await import('../client/wake')).database.awake();
+      await vi.runAllTimersAsync();
+      await up;
+    };
+    await nextPage();
+    await nextPage();
+    expect(sent).toHaveLength(2);
+    vi.stubGlobal('sessionStorage', undefined);
+    await nextPage();
+    expect(sent).toHaveLength(4);
+  });
 });
