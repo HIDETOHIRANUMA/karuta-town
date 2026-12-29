@@ -3,6 +3,7 @@ import { SAMPLE_DECKS } from '@/content/sample-decks';
 import { adminClient, check, serviceClient } from '@/lib/server/backend';
 import { LIMITS } from '@/lib/server/env';
 import { body, handle, HttpError, json } from '@/lib/server/http';
+import { laps } from '@/lib/server/laps';
 import { addressOf, spend } from '@/lib/server/limits';
 import { oneTimePassword, sandboxEmail } from '@/lib/server/seats';
 
@@ -11,10 +12,12 @@ import { oneTimePassword, sandboxEmail } from '@/lib/server/seats';
 // The cleanup job deletes it, and both guests, three days later.
 export async function POST(req: Request) {
   return handle(async () => {
+    const { lap, header } = laps();
     const input = await body<{ lang?: string }>(req).catch(() => ({}) as { lang?: string });
     const sample = input.lang === 'ja' ? SAMPLE_DECKS.kazamine : SAMPLE_DECKS['maple-hollow'];
     await spend(addressOf(req), 'sandbox', LIMITS.sandboxPerIp);
     await spend('all', 'sandbox', LIMITS.sandboxAll);
+    lap('limits');
 
     const name = sample.lang === 'ja' ? 'ゲスト' : 'Guest';
     const townName = sample.lang === 'ja' ? `${sample.place}のみなさん` : `${sample.place} folks`;
@@ -30,6 +33,7 @@ export async function POST(req: Request) {
     if (!guest.data?.user || !town.data?.user) throw new HttpError(500, 'sandbox-user', (guest.error ?? town.error)?.message);
     const owner = guest.data.user.id;
     const townId = town.data.user.id;
+    lap('guests');
 
     const db = serviceClient();
     const deck = check(
@@ -49,6 +53,7 @@ export async function POST(req: Request) {
         .single<{ id: string }>(),
       'deck',
     );
+    lap('deck');
     const now = new Date().toISOString();
     const [members, readings, cards] = await Promise.all([
       db
@@ -67,6 +72,7 @@ export async function POST(req: Request) {
     check(members, 'member');
     check(readings, 'readings');
     check(cards, 'cards');
-    return json({ deckId: deck.id, email, password });
+    lap('cards');
+    return json({ deckId: deck.id, email, password }, { headers: header() });
   });
 }
