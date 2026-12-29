@@ -48,7 +48,13 @@ export function SandboxGuide() {
         <ol className={styles.steps} aria-hidden>
           {STEPS.map((s, i) => (
             <li key={s} className={done[i] ? styles.done : i === at ? styles.now : undefined}>
-              {done[i] ? '✓' : i + 1}
+              {done[i] ? (
+                <svg viewBox="0 0 18 18">
+                  <path d="M4 9.6 7.6 13 14 5.6" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              ) : (
+                i + 1
+              )}
             </li>
           ))}
         </ol>

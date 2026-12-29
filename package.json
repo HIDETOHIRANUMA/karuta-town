@@ -20,7 +20,8 @@
     "pretest": "npm run voice:fetch",
     "test": "vitest run src",
     "test:rls": "vitest run tests/rls",
-    "demo:clips": "tsx scripts/make-demo-clips.mts"
+    "demo:clips": "tsx scripts/make-demo-clips.mts",
+    "front:fonts": "tsx scripts/make-front-fonts.mts"
   },
   "dependencies": {
     "@aws-amplifygen3/auth-js": "^1.0.0",

@@ -217,7 +217,7 @@ export function CardVoice({ lang, text, yomi = '', readings, getClip, onTeach, o
           <div className={styles.heard}>
             <span>{t('fix.heard')}</span>
             <button type="button" className="btn btn-small" onClick={hearPicked}>
-              ▶ {says(picked.from, picked.to) || surface}
+              <PlayIcon playing={false} /> {says(picked.from, picked.to) || surface}
             </button>
             {picked.to < spans.length - 1 ? (
               <button type="button" className="btn btn-small btn-quiet" onClick={() => widen(1)}>

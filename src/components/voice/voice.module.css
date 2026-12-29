@@ -170,6 +170,11 @@
 .heard button {
   min-height: 34px;
 }
+.heard svg {
+  width: 0.8em;
+  height: 0.8em;
+  flex: none;
+}
 .q {
   margin-top: 8px;
   font-size: 0.9375rem;

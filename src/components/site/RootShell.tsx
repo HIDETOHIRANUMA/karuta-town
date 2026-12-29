@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
-import { fontVariables } from '@/app/fonts';
 import '@/app/globals.css';
 import { PaperDefs } from '@/components/art/PaperDefs';
 import { LangProvider } from '@/lib/i18n/client';
@@ -32,10 +31,10 @@ export function siteMetadata(lang: UiLang, title?: string): Metadata {
 
 export const siteViewport: Viewport = { themeColor: '#f4eee2' };
 
-/** The document every page sits in. The app has three root layouts, which differ only in how they know the language. */
-export function RootShell({ lang, fonts = '', children }: { lang: UiLang; fonts?: string; children: ReactNode }) {
+/** The document every page sits in. The root layouts differ in how they know the language, and in their fonts. */
+export function RootShell({ lang, fonts, children }: { lang: UiLang; fonts: string; children: ReactNode }) {
   return (
-    <html lang={lang} className={`${fontVariables} ${fonts}`.trim()}>
+    <html lang={lang} className={fonts}>
       <body>
         <PaperDefs />
         <LangProvider lang={lang}>{children}</LangProvider>

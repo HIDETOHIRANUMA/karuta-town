@@ -50,6 +50,10 @@
   background: var(--accent);
   color: var(--accent-ink);
 }
+.steps svg {
+  width: 14px;
+  height: 14px;
+}
 .says {
   flex: 1;
   font-weight: 700;

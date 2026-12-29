@@ -36,7 +36,7 @@ file pinned to one version and checked against its SHA-256.
 
 | Part | By | Licence |
 |---|---|---|
-| Fraunces, Shippori Mincho B1, Zen Kaku Gothic New, Klee One | Their authors, through Google Fonts | SIL Open Font License 1.1 |
+| Fraunces, Shippori Mincho B1, Zen Kaku Gothic New, Klee One | Their authors, through Google Fonts. Two of them, cut down to the letters of the front pages, are in [`src/app/front-fonts`](src/app/front-fonts) with [their licence](src/app/front-fonts/OFL.txt) | SIL Open Font License 1.1 |
 | *Young Women Playing Poem Cards*, Suzuki Harunobu, c. 1766/67 (on the front page) | [The Art Institute of Chicago](https://www.artic.edu/artworks/90463) | CC0 |
 
 ## Licence text for the copied table

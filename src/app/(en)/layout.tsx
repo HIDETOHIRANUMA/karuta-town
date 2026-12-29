@@ -1,3 +1,5 @@
+import { fraunces } from '@/app/font-latin';
+import '@/app/front-fonts/front-fonts.css';
 import { RootShell, siteMetadata, siteViewport } from '@/components/site/RootShell';
 import { LANG_COOKIE } from '@/lib/i18n/lang';
 
@@ -11,7 +13,7 @@ const TO_JAPANESE = `(function(){var c=/(?:^|; )${LANG_COOKIE}=(\\w+)/.exec(docu
 // edge without waking the server, so they stay up whatever happens to the month's allowance.
 export default function EnglishFrontLayout({ children }: { children: React.ReactNode }) {
   return (
-    <RootShell lang="en">
+    <RootShell lang="en" fonts={fraunces.variable}>
       <script dangerouslySetInnerHTML={{ __html: TO_JAPANESE }} />
       {children}
     </RootShell>

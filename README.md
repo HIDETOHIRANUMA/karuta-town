@@ -308,6 +308,10 @@ the one secret and the first deploy.
 the server only for a visitor who types a spelling of their own. They are voiced the same way as a card
 in a real deck: `npm run demo:clips` makes them again.
 
+**The same pages bring their own Japanese fonts**, cut down to the letters they show, so a visitor's
+first words don't wait for a font of 120 files. After changing a text there, run
+`npm run front:fonts`. A test draws the pages and fails if a letter is missing.
+
 ## Built with the Agent Toolkit for AWS
 
 The Amplify skill from the [Agent Toolkit for AWS](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.html)

@@ -5,7 +5,7 @@ import type { UiLang } from '@/lib/i18n/lang';
 export const SOURCES = {
   jomo: {
     url: 'https://www.pref.gunma.jp/page/3793.html',
-    title: { en: 'Gunma Prefecture: Jōmō Karuta (in Japanese)', ja: '群馬県「上毛かるた」' },
+    title: { en: 'Gunma Prefecture: Jomo Karuta (in Japanese)', ja: '群馬県「上毛かるた」' },
   },
   harunobu: {
     url: 'https://www.artic.edu/artworks/90463',
