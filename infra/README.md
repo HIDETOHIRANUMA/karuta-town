@@ -51,7 +51,7 @@ The unused `PowerUserAccess` roles that `create` made can be deleted once
 | Allowance a month (Basic plan) | What uses it here |
 |---|---|
 | 5 hours of active CPU, builds included | Voicing a card for the first time, one to six seconds. The app stops itself at 2.5 hours and lets the visitor's device read instead. A build is under a minute. |
-| 400 GB-hours of compute memory | A server instance stays up for about five minutes after its last request. The front pages and every clip already played come from the edge. Loading a front page starts no server. The first move of a mouse or a finger on it does, so that the sample deck is ready when somebody taps the button. |
+| 400 GB-hours of compute memory | A server instance stays up for five or six minutes after its last request. The front pages and every clip already played come from the edge. Loading a front page starts no server. The first move, touch, scroll or key press on it does, so that the server and the database are up when somebody taps the button. |
 | 100 backend capacity unit hours and 1 GB of database, for each backend | Awake, the smallest backend uses half a unit, so this is 200 hours of open decks. It sleeps after five minutes without a request, and a deck nobody touches for ten minutes stops asking. Photos stop at 1,000. |
 
 Read from the [pricing page](https://aws.amazon.com/amplify/pricing/) on 28 December 2026. Preview
@@ -60,11 +60,12 @@ and production share one backend's allowance. `aws amplifygen3 app get --app <ap
 
 ## Three things to know
 
-- **The server files come to about 213 MB, and Amplify's build stops above 250 MB.** Most of it is
+- **The server files come to about 214 MB, and Amplify's build stops above 250 MB.** Most of it is
   the voice: two models, ONNX Runtime and the dictionaries of both languages.
   [`next.config.ts`](../next.config.ts) lists what to pack, because tracing alone misses the
   runtime's shared library, picks up binaries for other systems and adds 37 MB of image library that
-  no page here uses. CI runs the same build, so files that grow past the line fail there first.
+  no page here uses. CI runs the same build for x64, where the files come to about 235 MB, so a
+  build that grows too big fails there first.
 - **Calls the server signs have a subject.** On the deployed backend `auth.uid()` is the role's ARN
   for them, not null. A rule that means "not a signed-in user" has to ask
   `current_user = 'service_role'`. Ours didn't at first, and the sandbox stopped at three cards. The

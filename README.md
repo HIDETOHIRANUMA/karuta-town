@@ -264,7 +264,7 @@ live site on 28 and 29 December 2026:
 |---|---|---|
 | Voicing a new English card (6.4 s of speech) | 1.4 s of processor time | 5 vCPU-hours, builds included |
 | Voicing a new Japanese card (4.9 s of speech) | 5.2 s of processor time | the same 5 hours |
-| Starting the server after a quiet spell, and the five minutes it stays up | 1.5 to 2.2 s of processor time | the same 5 hours |
+| Starting the server after a quiet spell, and the five or six minutes it stays up | 1.5 to 2.2 s of processor time | the same 5 hours |
 | Playing a card again | one look-up; the edge has the sound | 1 million requests |
 | A ten-minute visit (the database goes back to sleep five minutes later) | 0.125 BCU-hours | 100 BCU-hours, or 200 hours awake |
 | A 44-card deck with a voice and a photo on every card | about 20 MB | 1 GB of database |
@@ -285,11 +285,11 @@ npm ci
 npm run dev:fake        # then open http://localhost:3000/d/demo-maple-hollow
 ```
 
-The voice runs on the processor, so `package.json` tells npm to leave out the 245 MB of graphics-card
-libraries that its runtime fetches on Linux. The npm that comes with Node.js 22 doesn't read that
-setting yet; there, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` does the same.
-`npm audit` names one advisory, in the `better-auth` that AWS's own client pins. It concerns signing up
-by phone number, which this app doesn't offer.
+The voice runs on the processor, so `package.json` tells npm to skip a 245 MB download of
+graphics-card libraries, which its runtime makes on x64 Linux. The npm that comes with Node.js 22
+doesn't read that setting yet; there, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` does the same.
+`npm audit` names one advisory, in the `better-auth` that AWS's own client pins. It is about that
+library's phone-number plugin, which this app doesn't use.
 
 **Checks** (the same ones CI runs):
 

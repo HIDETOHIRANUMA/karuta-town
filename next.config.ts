@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
   outputFileTracingExcludes: {
     ...forVoicing([`${RUNTIME}/{darwin,win32}/**`, `${RUNTIME}/linux/${process.arch === 'arm64' ? 'x64' : 'arm64'}/**`]),
     // Amplify takes 250 MB of server files at most, and the voice is most of ours. No page uses
-    // next/image, so the image library that Next.js puts beside its server (36 MB) stays behind too.
+    // next/image, so the image library that Next.js puts beside its server (37 MB) stays behind too.
     'next-server': ['./node_modules/@img/**', './node_modules/sharp/**'],
   },
   // Without the second setting, a request to /_next/image makes Next.js create a folder for its
