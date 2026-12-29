@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createAmplifyApi } from '../client/amplify-api';
 
-// A backend that has slept long answers one question at once, but needs three seconds for several
-// that arrive at the same moment. So what a page needs first, it asks for in one go.
+// What a page needs first, it asks for in one go.
 describe('the first questions of a page', () => {
   afterEach(() => vi.unstubAllGlobals());
 

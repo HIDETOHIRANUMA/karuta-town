@@ -126,8 +126,7 @@ export function createAmplifyApi(url: string, key: string, locale: string): Api 
     },
 
     async board(deckId) {
-      // One question instead of four. A backend that has slept long answers one at once, but
-      // needs three seconds for several that arrive at the same moment.
+      // One question instead of four, so the board is there sooner.
       const { cards, members, readings, ...deck } = must(
         await backend
           .from('decks')

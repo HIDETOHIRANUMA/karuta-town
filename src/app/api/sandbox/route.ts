@@ -54,8 +54,8 @@ export async function POST(req: Request) {
       'deck',
     );
     lap('deck');
-    // One after the other these three take 0.1 s. Side by side they took three seconds whenever
-    // the backend had slept long.
+    // One after the other these three take 0.1 s. Side by side they took three seconds on a
+    // server just started.
     const now = new Date().toISOString();
     check(
       await db
