@@ -25,12 +25,10 @@ export async function handle(fn: () => Promise<Response>): Promise<Response> {
   }
 }
 
-export async function body<T>(req: Request): Promise<T> {
-  try {
-    return (await req.json()) as T;
-  } catch {
-    throw new HttpError(400, 'bad-json');
-  }
+export async function body<T extends object>(req: Request): Promise<T> {
+  const sent: unknown = await req.json().catch(() => null);
+  if (!sent || typeof sent !== 'object') throw new HttpError(400, 'bad-json');
+  return sent as T;
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;

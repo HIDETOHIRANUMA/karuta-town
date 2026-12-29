@@ -41,7 +41,9 @@ const nextConfig: NextConfig = {
     // next/image, so the image library that Next.js puts beside its server (36 MB) stays behind too.
     'next-server': ['./node_modules/@img/**', './node_modules/sharp/**'],
   },
-  images: { unoptimized: true },
+  // Without the second setting, a request to /_next/image makes Next.js create a folder for its
+  // pictures. The files are read-only on Amplify, and the failure ends the whole server.
+  images: { unoptimized: true, maximumDiskCacheSize: 0 },
   poweredByHeader: false,
   // One static 404 for every address that isn't there (the app has more than one root layout).
   experimental: { globalNotFound: true },
