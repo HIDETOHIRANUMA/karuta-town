@@ -24,7 +24,12 @@ export const SOURCES = {
 } as const;
 
 /** Where the rest of the project lives. A link shows at the foot of the front page once its address is filled in. */
-export const PROJECT: { code?: string; film?: string; story?: string } = {};
+export const PROJECT: { code?: string; film?: string; story?: string } = {
+  code: 'https://github.com/HIDETOHIRANUMA/karuta-town',
+  film: 'https://youtu.be/OhLTZ6Q8eYI',
+  story:
+    'https://builder.aws.com/content/3O8FK01ChKPWgwalz2l918kb03j/karuta-town-every-town-has-words-only-it-knows-how-to-say',
+};
 
 type Copy = {
   eyebrow: string;

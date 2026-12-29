@@ -7,7 +7,8 @@
 **A class, a club or a whole town writes its own karuta card game, one letter per person, and
 teaches the reading voice how to say its own place names.**
 
-[Open the app](https://karuta-town.amplify.app) · [Watch the 3-minute demo](https://youtu.be/OhLTZ6Q8eYI)
+[Open the app](https://karuta-town.amplify.app) · [Watch the 3-minute demo](https://youtu.be/OhLTZ6Q8eYI) ·
+[Read the build story](https://builder.aws.com/content/3O8FK01ChKPWgwalz2l918kb03j/karuta-town-every-town-has-words-only-it-knows-how-to-say)
 
 Category: **Personal Expression** · Runs on AWS Amplify Gen 3's free Basic plan, and on nothing
 else: no voice service, no storage bucket, no API key · MIT licence
