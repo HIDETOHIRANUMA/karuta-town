@@ -285,6 +285,10 @@ npm ci
 npm run dev:fake        # then open http://localhost:3000/d/demo-maple-hollow
 ```
 
+The voice runs on the processor, so `package.json` tells npm to leave out the 245 MB of graphics-card
+libraries that its runtime fetches on Linux. The npm that comes with Node.js 22 doesn't read that
+setting yet; there, `ONNXRUNTIME_NODE_INSTALL=skip npm ci` does the same.
+
 **Checks** (the same ones CI runs):
 
 ```bash
