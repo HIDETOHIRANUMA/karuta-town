@@ -308,8 +308,6 @@ in a real deck: `npm run demo:clips` makes them again.
 
 ## Built with the Agent Toolkit for AWS
 
-<!-- AGENT-TOOLKIT: tell the owner before this section goes public. -->
-
 The Amplify skill from the [Agent Toolkit for AWS](https://docs.aws.amazon.com/agent-toolkit/latest/userguide/skills.html)
 (the competition rules call it the AWS Agent Toolkit) was installed for the coding agent used on
 this project, and its references set several of the decisions above. Details and the install log:
