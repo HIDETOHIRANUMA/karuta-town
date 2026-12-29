@@ -49,8 +49,8 @@ export function Scene({ sky, children, label }: { sky: string; children: ReactNo
   );
 }
 
-/** A hill: a band whose top edge rises and falls through the given points. */
-export function hill(points: [number, number][], bottom = H): string {
+/** A hill: a band whose top edge rises and falls through the given points. It runs on below the card, so its cut edge never shows. */
+export function hill(points: [number, number][], bottom = H + 20): string {
   const [first, ...rest] = points;
   let d = `M-10 ${bottom} L-10 ${first[1]} L${first[0]} ${first[1]}`;
   for (let i = 0; i < rest.length; i++) {

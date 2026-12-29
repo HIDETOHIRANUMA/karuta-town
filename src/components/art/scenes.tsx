@@ -18,7 +18,7 @@ function BridgeSchool() {
       </Layer>
       <Layer>
         {/* the school on the far hill */}
-        <rect x="292" y="232" width="164" height="78" fill={C.paper} />
+        <rect x="292" y="232" width="164" height="88" fill={C.paper} />
         <path d="M280 238 L374 196 L468 238 Z" fill={C.slate} />
         <rect x="358" y="176" width="32" height="34" fill={C.paper} />
         <path d="M352 180 L374 162 L396 180 Z" fill={C.slate} />
@@ -26,7 +26,7 @@ function BridgeSchool() {
         {[306, 334, 402, 430].map((x) => (
           <rect key={x} x={x} y="252" width="16" height="20" fill={C.ink2} />
         ))}
-        <rect x="364" y="268" width="20" height="42" fill={C.ink2} />
+        <rect x="364" y="276" width="20" height="44" fill={C.ink2} />
       </Layer>
       <Layer>
         <path d={hill([[0, 404], [130, 376], [280, 398], [520, 366]])} fill={C.sage2} />
@@ -42,10 +42,12 @@ function BridgeSchool() {
         <path d="M44 540 Q260 404 476 540" stroke={C.red} strokeWidth="18" fill="none" />
         <path d="M54 500 Q260 368 466 500" stroke={C.red} strokeWidth="8" fill="none" />
         {[96, 150, 205, 260, 315, 370, 424].map((x) => {
-          const t = (x - 44) / 432;
-          const yDeck = 540 - 4 * 136 * t * (1 - t);
-          const yRail = 500 - 4 * 132 * t * (1 - t);
-          return <rect key={x} x={x - 3} y={yRail} width="6" height={yDeck - yRail} fill={C.red} />;
+          // Each post stands on the deck's curve and ends under the rail's: y = y0 - 2ht(1 - t).
+          const d = (x - 44) / 432;
+          const r = (x - 54) / 412;
+          const yDeck = r2(540 - 2 * 136 * d * (1 - d));
+          const yRail = r2(500 - 2 * 132 * r * (1 - r));
+          return <rect key={x} x={x - 3} y={yRail} width="6" height={r2(yDeck - yRail)} fill={C.red} />;
         })}
         <rect x="30" y="534" width="34" height="96" fill={C.redDeep} />
         <rect x="456" y="534" width="34" height="96" fill={C.redDeep} />
@@ -123,7 +125,7 @@ function Herons() {
         <Heron x={350} y={600} s={1.05} flip />
       </Layer>
       <Layer soft>
-        <FlyingHeron x={392} y={176} s={1.1} />
+        <FlyingHeron x={400} y={142} s={1.1} />
       </Layer>
       <Layer>
         {[20, 46, 70, 476, 500].map((x, i) => (
@@ -325,9 +327,25 @@ function Paddies() {
         <Walker x={262} y={420} s={0.8} pack={C.red} />
       </Layer>
       <Layer>
-        {/* the frog on a stalk */}
-        <path d="M420 740 Q404 650 412 590" stroke={C.sage4} strokeWidth="8" fill="none" />
+        {/* a tree frog, holding on to the top of a stalk; the empty rects give the soft shadow room beside thin strokes */}
+        <g transform="translate(410 588)" stroke={C.sage3} strokeWidth="13" strokeLinecap="round" fill="none">
+          <rect x="-84" y="-40" width="168" height="160" stroke="none" />
+          <path d="M-22 58 Q-64 40 -54 78 Q-48 96 -12 90" />
+          <path d="M22 58 Q64 40 54 78 Q48 96 14 94" />
+          <path d="M-24 8 Q-44 52 -28 78 Q0 98 28 78 Q44 52 24 8 Z" fill={C.sage3} stroke="none" />
+          <ellipse cx="0" cy="50" rx="20" ry="30" fill={C.leaf} stroke="none" />
+        </g>
+      </Layer>
+      <Layer>
+        <rect x="370" y="560" width="90" height="190" fill="none" />
+        <path d="M424 750 Q406 680 410 600" stroke={C.sage4} strokeWidth="8" fill="none" />
+      </Layer>
+      <Layer>
         <g transform="translate(410 588)">
+          <rect x="-84" y="-60" width="168" height="180" fill="none" />
+          <path d="M-28 18 Q-52 34 -38 48 Q-26 56 -5 50 M28 18 Q52 32 38 44 Q26 52 5 42" stroke={C.sage3} strokeWidth="9" strokeLinecap="round" fill="none" />
+          <circle cx="-4" cy="90" r="6.5" fill={C.sage3} />
+          <circle cx="8" cy="95" r="6.5" fill={C.sage3} />
           <ellipse cx="0" cy="0" rx="40" ry="26" fill={C.sage3} />
           <ellipse cx="0" cy="8" rx="26" ry="14" fill={C.gold} />
           <circle cx="-20" cy="-24" r="11" fill={C.sage3} />
@@ -466,12 +484,12 @@ function BellHall() {
         <path d="M260 306 V292 M260 306 L270 312" stroke={C.ink} strokeWidth="3" />
       </Layer>
       <Layer>
-        <rect x="60" y="360" width="400" height="200" fill={C.brick} />
+        <rect x="60" y="360" width="400" height="244" fill={C.brick} />
         <path d="M40 366 H480 L460 340 H60 Z" fill={C.slate} />
         {[90, 170, 330, 410].map((x) => (
           <rect key={x} x={x} y="400" width="40" height="70" rx="20" fill={C.paper} />
         ))}
-        <rect x="226" y="440" width="68" height="120" rx="34" fill={C.ink2} />
+        <rect x="226" y="440" width="68" height="170" rx="34" fill={C.ink2} />
       </Layer>
       <Layer>
         <path d={hill([[0, 590], [260, 570], [520, 592]])} fill={C.sage2} />
@@ -552,7 +570,7 @@ function MapleMarket() {
       </Layer>
       <Layer soft>
         {[
-          [120, 160],
+          [104, 252],
           [90, 420],
           [460, 420],
           [250, 450],
@@ -570,6 +588,9 @@ function Willows() {
     <Scene sky={C.cream}>
       <Layer>
         <path d={hill([[0, 300], [260, 280], [520, 300]])} fill={C.sage1} />
+        {[90, 420].map((x) => (
+          <path key={x} d={`M${x} 400 V200`} stroke={C.wood} strokeWidth="18" />
+        ))}
       </Layer>
       <Layer>
         <path d="M-10 380 C160 360 360 390 530 370 V740 H-10 Z" fill={C.water} />
@@ -579,7 +600,6 @@ function Willows() {
       <Layer>
         {[90, 420].map((x, k) => (
           <g key={x}>
-            <path d={`M${x} 400 V200`} stroke={C.wood} strokeWidth="18" />
             {Array.from({ length: 9 }, (_, i) => {
               const sx = x - 110 + i * 27;
               return <path key={i} d={`M${x} ${190} Q${sx} ${200 + (i % 3) * 8} ${sx + (k ? -10 : 10)} ${420 + (i % 4) * 22}`} stroke={i % 2 ? C.sage3 : C.sage2} strokeWidth="12" fill="none" strokeLinecap="round" />;
@@ -620,16 +640,19 @@ function Fair() {
           [380, 140, C.red],
         ].map(([x, w, fill]) => (
           <g key={x as number}>
-            <rect x={x as number} y="470" width={w as number} height="120" fill={fill === C.paper ? C.red : C.paper} />
+            <rect x={x as number} y="470" width={w as number} height="142" fill={fill === C.paper ? C.red : C.paper} />
             <path d={`M${(x as number) - 8} 474 L${(x as number) + (w as number) / 2} 410 L${(x as number) + (w as number) + 8} 474 Z`} fill={fill as string} />
           </g>
         ))}
       </Layer>
       <Layer soft>
-        <path d="M-10 230 Q130 280 260 236" stroke={C.ink2} strokeWidth="2" fill="none" />
-        {[20, 60, 100, 140, 180, 220].map((x, i) => (
-          <path key={x} d={`M${x} ${r2(246 + Math.sin(i) * 6)} l12 0 l-6 18 z`} fill={i % 2 ? C.red : C.gold} />
-        ))}
+        {/* bunting, tied to the roof of the middle stall: y = (1 - t)² 292 + 2t(1 - t) 388 + t² 411 */}
+        <path d="M-10 292 Q80 388 205 411" stroke={C.ink2} strokeWidth="2" fill="none" />
+        {[0.12, 0.26, 0.4, 0.54, 0.68, 0.82].map((t, i) => {
+          const x = r2((1 - t) ** 2 * -10 + 2 * t * (1 - t) * 80 + t * t * 205);
+          const y = r2((1 - t) ** 2 * 292 + 2 * t * (1 - t) * 388 + t * t * 411);
+          return <path key={t} d={`M${r2(x - 6)} ${r2(y - 1)} l12 1 l-6 18 z`} fill={i % 2 ? C.red : C.gold} />;
+        })}
       </Layer>
       <Layer>
         <path d={hill([[0, 600], [260, 584], [520, 600]])} fill={C.sage2} />
